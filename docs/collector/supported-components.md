@@ -93,6 +93,7 @@ any resources.
 | --------- | ---------------- |
 | `cgroup_runtime` | `cgroupruntime` |
 | `health_check` |  |
+| `healthcheckv2` |  |
 | `jaeger_query` |  |
 | `k8s_leader_elector` |  |
 | `k8s_observer` |  |
