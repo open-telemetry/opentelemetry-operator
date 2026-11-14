@@ -1337,11 +1337,11 @@ endif
 	xargs -x -n 50 docker save -o "$(IMAGE_ARCHIVE)" <$(IMAGE_LIST_FILE)
 
 ##@ Validation
-# Check markdown files for broken links using linkspector
+# Check markdown files for broken links using lychee
 .PHONY: markdown-link-check
 markdown-link-check:
-	@command -v linkspector >/dev/null 2>&1 || { \
-		echo "Install: npm install -g @umbrelladocs/linkspector"; \
+	@command -v lychee >/dev/null 2>&1 || { \
+		echo "Install: cargo install lychee"; \
 		exit 1; \
 	}
-	linkspector check
+	lychee --config .github/lychee.toml --root-dir "$(CURDIR)" --verbose --no-progress .

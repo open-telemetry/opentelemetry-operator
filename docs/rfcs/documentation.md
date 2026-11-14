@@ -115,4 +115,4 @@ Phase 3 has no dependency on Phase 2 and can land in parallel if a contributor p
 
 ## Limitations
 
-Plain Markdown on GitHub has known constraints versus a site generator: no global search across the docs tree, no versioned docs, and only the cross-link checking that [linkspector](https://github.com/UmbrellaDocs/linkspector) (already configured via `.linkspector.yml`) catches. These are acceptable trade-offs at this stage; revisiting them if the docs outgrow plain Markdown is a separate decision.
+Plain Markdown on GitHub has known constraints versus a site generator: no global search across the docs tree, no versioned docs, and only the cross-link checking that [lychee](https://github.com/lycheeverse/lychee) (already configured via `.github/lychee.toml`) catches. These are acceptable trade-offs at this stage; revisiting them if the docs outgrow plain Markdown is a separate decision.

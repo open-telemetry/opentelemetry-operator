@@ -1,1 +1,7 @@
 max_retries = 3
+accept = ["200", "206", "429"]
+extensions = ["md"]
+hidden = true
+no_ignore = false
+# Documentation includes URLs for local services.
+exclude_loopback = true
