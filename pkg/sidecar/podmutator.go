@@ -42,6 +42,11 @@ func NewMutator(logger logr.Logger, config config.Config, client client.Client) 
 	}
 }
 
+// Name returns the name of the mutator.
+func (*sidecarPodMutator) Name() string {
+	return "sidecar"
+}
+
 func (p *sidecarPodMutator) Mutate(ctx context.Context, ns corev1.Namespace, pod corev1.Pod) (corev1.Pod, error) {
 	logger := p.logger.WithValues("namespace", pod.Namespace, "name", pod.Name)
 
