@@ -17,6 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/version"
 )
 
@@ -717,6 +718,16 @@ func TestNewStandaloneAgentConfigUsesWorkloadRefNameAsHostName(t *testing.T) {
 	assert.True(t, cfg.Capabilities[AcceptsRemoteConfig])
 	assert.Equal(t, []string{"otlp"}, cfg.ComponentsAllowed["receivers"])
 	assert.Equal(t, "test", cfg.AgentDescription.NonIdentifyingAttributes["environment"])
+}
+
+func TestNewStandaloneAgentConfigPreservesTLS(t *testing.T) {
+	cfg := NewConfig(logr.Discard())
+	cfg.TLS = &v1alpha1.OpAMPBridgeTLSConfig{InsecureSkipVerify: true}
+
+	agentCfg := NewStandaloneAgentConfig(cfg, StandaloneAgentConfig{}, "test-cluster-id")
+
+	require.Equal(t, cfg.TLS, agentCfg.TLS)
+	assert.NotSame(t, cfg.TLS, agentCfg.TLS)
 }
 
 func TestNewStandaloneAgentConfigMergesAgentDescription(t *testing.T) {
