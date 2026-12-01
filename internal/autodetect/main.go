@@ -152,7 +152,7 @@ func (a *autoDetect) NamespacedRBACPermissions(ctx context.Context) (autoRBAC.Av
 }
 
 func (a *autoDetect) CertManagerAvailability(ctx context.Context) (certmanager.Availability, error) {
-	apiList, err := a.dcl.ServerGroups()
+	apiList, err := discovery.ToDiscoveryInterfaceWithContext(a.dcl).ServerGroupsWithContext(ctx)
 	if err != nil {
 		return certmanager.NotAvailable, err
 	}
