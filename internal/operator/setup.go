@@ -115,11 +115,14 @@ func SetupManager(cfg *config.Config, configFile string, opts zap.Options, schem
 			DefaultNamespaces: namespaces,
 			ByObject:          cacheByObject(),
 		},
-		Client: client.Options{
+	}
+
+	if len(namespaces) > 0 {
+		mgrOptions.Client = client.Options{
 			Cache: &client.CacheOptions{
 				DisableFor: []client.Object{&corev1.Namespace{}},
 			},
-		},
+		}
 	}
 
 	if leaderElection {
