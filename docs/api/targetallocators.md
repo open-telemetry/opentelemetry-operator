@@ -277,6 +277,19 @@ to express the family of an IP expressed by a type (e.g. service.spec.ipFamilies
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>internalTrafficPolicy</b></td>
+        <td>enum</td>
+        <td>
+          InternalTrafficPolicy specifies how traffic to this service is distributed
+between cluster-internal endpoints. When unset, the operator uses Local
+for DaemonSet mode and Cluster for every other mode.
+https://kubernetes.io/docs/concepts/services-networking/service-traffic-policy/
+This is only applicable to Service resources.<br/>
+          <br/>
+            <i>Enum</i>: Cluster, Local<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#targetallocatorspeclifecycle">lifecycle</a></b></td>
         <td>object</td>
         <td>

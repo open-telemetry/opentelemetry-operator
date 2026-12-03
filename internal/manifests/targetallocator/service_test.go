@@ -96,3 +96,34 @@ func TestServiceWithSessionAffinity(t *testing.T) {
 		assert.Nil(t, s.Spec.SessionAffinityConfig)
 	})
 }
+
+func TestServiceWithInternalTrafficPolicy(t *testing.T) {
+	targetAllocator := targetAllocatorInstance()
+
+	t.Run("should set InternalTrafficPolicy when specified", func(t *testing.T) {
+		internalTrafficPolicy := v1.ServiceInternalTrafficPolicyLocal
+		targetAllocator.Spec.InternalTrafficPolicy = &internalTrafficPolicy
+		params := Params{
+			TargetAllocator: targetAllocator,
+			Config:          config.New(),
+			Log:             logger,
+		}
+
+		s := Service(params)
+
+		assert.Equal(t, &internalTrafficPolicy, s.Spec.InternalTrafficPolicy)
+	})
+
+	t.Run("should not set InternalTrafficPolicy when not specified", func(t *testing.T) {
+		targetAllocator.Spec.InternalTrafficPolicy = nil
+		params := Params{
+			TargetAllocator: targetAllocator,
+			Config:          config.New(),
+			Log:             logger,
+		}
+
+		s := Service(params)
+
+		assert.Nil(t, s.Spec.InternalTrafficPolicy)
+	})
+}
