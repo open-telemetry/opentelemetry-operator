@@ -228,8 +228,11 @@ func (c *Config) GetInstanceId() uuid.UUID {
 	return c.instanceId
 }
 
-// SetOperatorInstanceID derives the startup UID from the cluster and OpAMPBridge UIDs.
-func (c *Config) SetOperatorInstanceID(clusterID string) {
+// MaybeSetOperatorInstanceID derives the startup UID from the cluster and OpAMPBridge UIDs when the resource UID is available.
+func (c *Config) MaybeSetOperatorInstanceID(clusterID string) {
+	if c.bridgeUID == "" {
+		return
+	}
 	c.instanceId = uuid.NewSHA1(uuid.NameSpaceURL, fmt.Appendf(nil, "%s/OpAMPBridge/%s", clusterID, c.bridgeUID))
 }
 
@@ -501,8 +504,6 @@ func (c *Config) GetRestConfig() *rest.Config {
 
 const bridgeUIDEnv = "OPAMP_BRIDGE_RESOURCE_UID"
 
-var errMissingBridgeUID = errors.New(bridgeUIDEnv + " is required in operator mode")
-
 func Load(logger logr.Logger, args []string) (*Config, error) {
 	flagSet := GetFlagSet(pflag.ExitOnError)
 	err := flagSet.Parse(args)
@@ -533,9 +534,6 @@ func Load(logger logr.Logger, args []string) (*Config, error) {
 	}
 	if !cfg.IsStandaloneMode() {
 		cfg.bridgeUID = os.Getenv(bridgeUIDEnv)
-		if cfg.bridgeUID == "" {
-			return nil, errMissingBridgeUID
-		}
 	}
 
 	return cfg, nil

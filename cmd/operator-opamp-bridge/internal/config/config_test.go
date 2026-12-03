@@ -764,11 +764,11 @@ func TestNewStandaloneAgentConfigMergesAgentDescription(t *testing.T) {
 	}})
 }
 
-func TestSetOperatorInstanceID(t *testing.T) {
+func TestMaybeSetOperatorInstanceID(t *testing.T) {
 	instanceID := func(clusterID, bridgeUID string) uuid.UUID {
 		cfg := NewConfig(logr.Discard())
 		cfg.bridgeUID = bridgeUID
-		cfg.SetOperatorInstanceID(clusterID)
+		cfg.MaybeSetOperatorInstanceID(clusterID)
 		return cfg.GetInstanceId()
 	}
 
@@ -778,13 +778,18 @@ func TestSetOperatorInstanceID(t *testing.T) {
 	assert.NotEqual(t, initial, instanceID("cluster-a", "bridge-b"))
 }
 
-func TestLoadRequiresOperatorBridgeUID(t *testing.T) {
+func TestOperatorInstanceIDWithoutBridgeUID(t *testing.T) {
 	t.Setenv(bridgeUIDEnv, "")
-	_, err := Load(GetLogger(), []string{
+	cfg, err := Load(GetLogger(), []string{
 		"--" + configFilePathFlagName + "=./testdata/agent.yaml",
 		"--" + kubeConfigPathFlagName + "=./testdata/kubeconfig.yaml",
 	})
-	require.ErrorIs(t, err, errMissingBridgeUID)
+	require.NoError(t, err)
+	initial := cfg.GetInstanceId()
+	require.Equal(t, uuid.Version(7), initial.Version())
+
+	cfg.MaybeSetOperatorInstanceID("cluster-a")
+	assert.Equal(t, initial, cfg.GetInstanceId())
 }
 
 func TestNewStandaloneAgentConfigGeneratesInstanceIDFromAgentIdentity(t *testing.T) {
