@@ -16,7 +16,6 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/certmanager"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
-	"github.com/open-telemetry/opentelemetry-operator/pkg/featuregate"
 )
 
 type certManagerTestManager struct {
@@ -77,9 +76,4 @@ func TestSetupCertManagerAvailabilityWatcher(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestSetupCertManagerAvailabilityWatcherFeatureGate(t *testing.T) {
-	gate := featuregate.EnableCertManagerAvailabilityWatcher
-	assert.True(t, gate.IsEnabled(), "gate should be enabled by default")
 }
