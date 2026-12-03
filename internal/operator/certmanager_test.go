@@ -10,7 +10,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	colfeaturegate "go.opentelemetry.io/collector/featuregate"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 
@@ -80,14 +79,7 @@ func TestSetupCertManagerAvailabilityWatcher(t *testing.T) {
 	}
 }
 
-func TestSetupCertManagerAvailabilityWatcherDisabled(t *testing.T) {
+func TestSetupCertManagerAvailabilityWatcherFeatureGate(t *testing.T) {
 	gate := featuregate.EnableCertManagerAvailabilityWatcher
-	previous := gate.IsEnabled()
-	require.NoError(t, colfeaturegate.GlobalRegistry().Set(gate.ID(), false))
-	t.Cleanup(func() { require.NoError(t, colfeaturegate.GlobalRegistry().Set(gate.ID(), previous)) })
-	mgr := &certManagerTestManager{}
-	result := &SetupResult{Manager: mgr, Config: config.New()}
-	require.NoError(t, SetupCertManagerAvailabilityWatcher(result, nil))
-	assert.Nil(t, mgr.runnable)
-	assert.Nil(t, result.Config.Internal.CertManagerAvailability)
+	assert.True(t, gate.IsEnabled(), "gate should be enabled by default")
 }

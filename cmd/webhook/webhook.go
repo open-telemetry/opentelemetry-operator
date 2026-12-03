@@ -77,7 +77,9 @@ func runWebhookServer(cfg config.Config, configFile string, opts zap.Options, sc
 		utilruntime.Must(routev1.Install(scheme))
 	}
 	utilruntime.Must(cmv1.AddToScheme(scheme))
-	if err := operatorsetup.SetupCertManagerAvailabilityWatcher(result, nil); err != nil {
+	if !featuregate.EnableCertManagerAvailabilityWatcher.IsEnabled() {
+		setupLog.Info("cert-manager availability watcher disabled")
+	} else if err := operatorsetup.SetupCertManagerAvailabilityWatcher(result, nil); err != nil {
 		setupLog.Error(err, "unable to setup cert-manager availability watcher")
 		os.Exit(1)
 	}

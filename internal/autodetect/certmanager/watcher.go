@@ -58,7 +58,7 @@ func (w *AvailabilityWatcher) check(ctx context.Context) {
 	logger := ctrl.LoggerFrom(ctx).WithName("cert-manager")
 	if err != nil && !errors.Is(err, ErrMissingPermissions) {
 		if ctx.Err() == nil {
-			logger.Error(err, "failed to check cert-manager availability")
+			logger.V(1).Info("failed to check cert-manager availability", "error", err)
 		}
 		return
 	}
