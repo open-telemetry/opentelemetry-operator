@@ -2,6 +2,39 @@
 
 <!-- next version -->
 
+## 0.165.0
+
+### 🧰 Bug fixes 🧰
+
+- `collector`: Fix a data race in the multi-protocol receiver port parser that could give a Service the wrong port names when collectors are processed concurrently. (#5989)
+  The parsers for receivers such as otlp, jaeger and loki wrote the port name into a default shared by every caller. They now work on a copy.
+  
+- `auto-instrumentation`: Keep volume mounts that only contain the Nginx or Apache Httpd config path as a substring when injecting the agent. (#2846)
+  Only the config directory itself and mounts below it are now moved to the clone init container.
+  A mount such as `/opt/app-root/etc/nginx/conf.d` stays on the application container.
+  
+- `opamp`: Preserve TLS settings for connections made by the standalone OpAMP Bridge. (#6006)
+- `collector`: Use a `port-<number>` port name when the component name would give an invalid Kubernetes port name. (#5808)
+  Component names with uppercase letters, dots or consecutive hyphens, such as `otlp/A` or `statsd/v1.2`,
+  produced port names that Kubernetes does not accept, and the collector webhook rejected the configuration.
+  
+- `target allocator`: Apply `--annotations-filter` to the TargetAllocator generated from an OpenTelemetryCollector. (#5996)
+- `target allocator`: Set default PodDisruptionBudget for TargetAllocator with per-node allocation strategy (#5974)
+
+### Components
+
+* [OpenTelemetry Collector - v0.165.0](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.165.0)
+* [OpenTelemetry Contrib - v0.165.0](https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.165.0)
+* [Java auto-instrumentation - v2.34.0-1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v2.34.0)
+* [.NET auto-instrumentation - v1.20.0-1](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/v1.20.0)
+* [Node.JS - v0.83.1-2](https://github.com/open-telemetry/opentelemetry-js-contrib/releases/tag/auto-instrumentations-node-v0.83.1)
+* [Python - v0.66b3-1](https://github.com/open-telemetry/opentelemetry-python-contrib/releases/tag/v0.66b3)
+* [Ruby - v0.1.0](https://github.com/open-telemetry/opentelemetry-ruby-instrumentation/releases/tag/v0.1.0)
+* [Go - v0.24.0](https://github.com/open-telemetry/opentelemetry-go-instrumentation/releases/tag/v0.24.0)
+* [PHP - 1.5.0](https://packagist.org/packages/open-telemetry/ext-opentelemetry/#1.5.0)
+* [ApacheHTTPD - 1.0.4-5](https://github.com/open-telemetry/opentelemetry-cpp-contrib/releases/tag/webserver%2Fv1.0.4)
+* [Nginx - 1.0.4-5](https://github.com/open-telemetry/opentelemetry-cpp-contrib/releases/tag/webserver%2Fv1.0.4)
+
 ## 0.164.0
 
 ### 🛑 Breaking changes 🛑
