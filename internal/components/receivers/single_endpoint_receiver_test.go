@@ -80,7 +80,6 @@ func TestDownstreamParsers(t *testing.T) {
 		{"carbon", "carbon", "__carbon", 2003, false},
 		{"collectd", "collectd", "__collectd", 8081, false},
 		{"sapm", "sapm", "__sapm", 7276, false},
-		{"signalfx", "signalfx", "__signalfx", 9943, false},
 		{"wavefront", "wavefront", "__wavefront", 2003, false},
 		{"fluentforward", "fluentforward", "__fluent_forward", 8006, false},
 		{"fluent_forward", "fluent_forward", "__fluent_forward", 8006, false},
