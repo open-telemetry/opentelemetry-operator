@@ -23,7 +23,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.27.0"
 
 	"github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/config"
-	"github.com/open-telemetry/opentelemetry-operator/internal/version"
+	"github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/version"
 )
 
 // SetupMeterProvider builds the Target Allocator's meter provider, sets it as the global
@@ -221,7 +221,7 @@ func telemetryResource(ctx context.Context) (*resource.Resource, error) {
 		resource.WithTelemetrySDK(),
 		resource.WithAttributes(
 			semconv.ServiceName("target-allocator"),
-			semconv.ServiceVersion(version.TargetAllocator()),
+			semconv.ServiceVersion(version.Version()),
 			semconv.ServiceInstanceID(hostname),
 		),
 		// Applied last so environment configuration wins on conflict.
