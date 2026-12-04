@@ -22,6 +22,7 @@ import (
 )
 
 func TestConfigLoadPriority(t *testing.T) {
+	t.Setenv(bridgeUIDEnv, "bridge-uid")
 	t.Run("default values when nothing is set except config yaml", func(t *testing.T) {
 		args := []string{
 			"--" + configFilePathFlagName + "=./testdata/agent.yaml",
@@ -69,6 +70,7 @@ func TestConfigLoadPriority(t *testing.T) {
 }
 
 func TestLoadValidatesProxyConfig(t *testing.T) {
+	t.Setenv(bridgeUIDEnv, "bridge-uid")
 	tests := []struct {
 		name          string
 		proxyConfig   string
@@ -771,6 +773,34 @@ func TestNewStandaloneAgentConfigMergesAgentDescription(t *testing.T) {
 	assert.NotContains(t, desc.NonIdentifyingAttributes, &protobufs.KeyValue{Key: "k8s.workload.name", Value: &protobufs.AnyValue{
 		Value: &protobufs.AnyValue_StringValue{StringValue: "user-supplied-workload-name"},
 	}})
+}
+
+func TestMaybeSetOperatorInstanceID(t *testing.T) {
+	instanceID := func(clusterID, bridgeUID string) uuid.UUID {
+		cfg := NewConfig(logr.Discard())
+		cfg.bridgeUID = bridgeUID
+		cfg.MaybeSetOperatorInstanceID(clusterID)
+		return cfg.GetInstanceId()
+	}
+
+	initial := instanceID("cluster-a", "bridge-a")
+	assert.Equal(t, uuid.NewSHA1(uuid.NameSpaceURL, []byte("cluster-a/OpAMPBridge/bridge-a")), initial)
+	assert.NotEqual(t, initial, instanceID("cluster-b", "bridge-a"))
+	assert.NotEqual(t, initial, instanceID("cluster-a", "bridge-b"))
+}
+
+func TestOperatorInstanceIDWithoutBridgeUID(t *testing.T) {
+	t.Setenv(bridgeUIDEnv, "")
+	cfg, err := Load(GetLogger(), []string{
+		"--" + configFilePathFlagName + "=./testdata/agent.yaml",
+		"--" + kubeConfigPathFlagName + "=./testdata/kubeconfig.yaml",
+	})
+	require.NoError(t, err)
+	initial := cfg.GetInstanceId()
+	require.Equal(t, uuid.Version(7), initial.Version())
+
+	cfg.MaybeSetOperatorInstanceID("cluster-a")
+	assert.Equal(t, initial, cfg.GetInstanceId())
 }
 
 func TestNewStandaloneAgentConfigGeneratesInstanceIDFromAgentIdentity(t *testing.T) {
