@@ -81,22 +81,44 @@ spec:
 
 ### Migration
 
-There is no need for any immediate user action. The operator will continue to support existing `v1alpha1` resources.
+Starting with v0.164.0, the Operator's CRD stops serving the `v1alpha1` API for
+`OpenTelemetryCollector`. Before upgrading, update manifests and API clients
+to use `opentelemetry.io/v1beta1`. See [Structured Configuration](#structured-configuration)
+for how to convert `spec.config` from a string to an object.
 
-In addition, any newly applied `v1alpha1` resource will be converted to `v1beta1` and stored in the new API version.
+Migrate stored objects while the installed Operator still supports conversion
+from `v1alpha1`. Reading an object through the `v1beta1` API leaves its stored
+representation unchanged.
 
-The plan is to remove support for `v1alpha1` in a future operator version, so users should migrate promptly. In order to migrate fully to `v1beta1`:
+1. Confirm that `v1beta1` is marked as the storage version in the
+   `opentelemetrycollectors.opentelemetry.io` CRD.
+2. Rewrite the stored objects across all namespaces.
+   - If the [Kubernetes storage version migration API][storage_version_migration]
+     is enabled, create a `StorageVersionMigration` for the
+     `opentelemetrycollectors` resource in the `opentelemetry.io` group.
+     Wait until its `Succeeded` condition is `True` before continuing.
+   - To migrate manually, list the collectors first. If the list contains
+     objects, write them back unchanged through the `v1beta1` API.
 
-1. Update any manifests you have stored outside the cluster, for example in your infrastructure git repository.
-2. Apply them, so they're all stored as `v1beta1`.
-3. Update the OpenTelemetryCollector CRD to only store `v1beta1`
+     ```bash
+     kubectl get opentelemetrycollectors.v1beta1.opentelemetry.io --all-namespaces -o json |
+       kubectl replace -f -
+     ```
+
+3. Confirm that every object was rewritten. If you migrated manually and
+   `status.storedVersions` still lists `v1alpha1`, remove it once all
+   replacements have succeeded.
+
    ```bash
-   kubectl patch customresourcedefinitions opentelemetrycollectors.opentelemetry.io  \
+   kubectl patch customresourcedefinitions opentelemetrycollectors.opentelemetry.io \
      --subresource='status' \
      --type='merge' \
      -p '{"status":{"storedVersions":["v1beta1"]}}'
    ```
-For a more thorough explanation of how and why this migration works, see the relevant [Kubernetes documentation][crd_migration_guide].
+
+Check that `status.storedVersions` contains only `v1beta1` before installing a CRD
+that drops `v1alpha1` entirely. For more details, see the
+[Kubernetes CRD migration guide][crd_migration_guide].
 
 #### Operator Lifecycle Manager
 
@@ -230,3 +252,4 @@ Our intent is to eventually use this distribution as our default collector image
 [k8s_distro]: https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/distributions/otelcol-k8s
 [k8s_issue]: https://github.com/open-telemetry/opentelemetry-operator/issues/2835
 [crd_migration_guide]: https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#upgrade-existing-objects-to-a-new-stored-version
+[storage_version_migration]: https://kubernetes.io/docs/tasks/manage-kubernetes-objects/storage-version-migration/
