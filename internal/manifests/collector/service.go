@@ -189,6 +189,10 @@ func Service(params manifests.Params) (*corev1.Service, error) {
 	if params.OtelCol.Spec.Mode == v1beta1.ModeDaemonSet {
 		trafficPolicy = corev1.ServiceInternalTrafficPolicyLocal
 	}
+	if params.OtelCol.Spec.InternalTrafficPolicy != nil {
+		// An explicit value wins over the mode-based default.
+		trafficPolicy = *params.OtelCol.Spec.InternalTrafficPolicy
+	}
 
 	return &corev1.Service{
 		ObjectMeta: metav1.ObjectMeta{

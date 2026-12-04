@@ -2136,6 +2136,11 @@ spec:
                   - name
                   type: object
                 type: array
+              internalTrafficPolicy:
+                enum:
+                - Cluster
+                - Local
+                type: string
               ipFamilies:
                 items:
                   type: string

@@ -45,6 +45,7 @@ func Service(params Params) *corev1.Service {
 			IPFamilies:            params.TargetAllocator.Spec.IpFamilies,
 			IPFamilyPolicy:        params.TargetAllocator.Spec.IpFamilyPolicy,
 			TrafficDistribution:   params.TargetAllocator.Spec.TrafficDistribution,
+			InternalTrafficPolicy: params.TargetAllocator.Spec.InternalTrafficPolicy,
 			SessionAffinity:       sessionAffinity(params),
 			SessionAffinityConfig: params.TargetAllocator.Spec.SessionAffinityConfig,
 		},

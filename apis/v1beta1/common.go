@@ -258,6 +258,14 @@ type OpenTelemetryCommonFields struct {
 	// This is only applicable to Service resources.
 	// +optional
 	TrafficDistribution *string `json:"trafficDistribution,omitempty"`
+	// InternalTrafficPolicy specifies how traffic to this service is distributed
+	// between cluster-internal endpoints. When unset, the operator uses Local
+	// for DaemonSet mode and Cluster for every other mode.
+	// https://kubernetes.io/docs/concepts/services-networking/service-traffic-policy/
+	// This is only applicable to Service resources.
+	// +kubebuilder:validation:Enum=Cluster;Local
+	// +optional
+	InternalTrafficPolicy *v1.ServiceInternalTrafficPolicy `json:"internalTrafficPolicy,omitempty"`
 	// SessionAffinity specifies the session affinity type for the Service.
 	// This is only applicable to Service resources.
 	// +optional

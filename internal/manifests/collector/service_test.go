@@ -644,3 +644,32 @@ func TestServiceWithTrafficDistribution(t *testing.T) {
 		assert.Nil(t, actual.Spec.TrafficDistribution)
 	})
 }
+
+func TestServiceWithInternalTrafficPolicy(t *testing.T) {
+	t.Run("should set InternalTrafficPolicy when specified", func(t *testing.T) {
+		params := deploymentParams()
+		internalTrafficPolicy := v1.ServiceInternalTrafficPolicyCluster
+		params.OtelCol.Spec.InternalTrafficPolicy = &internalTrafficPolicy
+		actual, err := Service(params)
+		assert.NoError(t, err)
+		assert.Equal(t, &internalTrafficPolicy, actual.Spec.InternalTrafficPolicy)
+	})
+
+	t.Run("should default to Local in DaemonSet mode when not specified", func(t *testing.T) {
+		params := deploymentParams()
+		params.OtelCol.Spec.Mode = v1beta1.ModeDaemonSet
+		actual, err := Service(params)
+		assert.NoError(t, err)
+		assert.Equal(t, v1.ServiceInternalTrafficPolicyLocal, *actual.Spec.InternalTrafficPolicy)
+	})
+
+	t.Run("should use the explicit value over the mode default", func(t *testing.T) {
+		params := deploymentParams()
+		params.OtelCol.Spec.Mode = v1beta1.ModeDaemonSet
+		internalTrafficPolicy := v1.ServiceInternalTrafficPolicyCluster
+		params.OtelCol.Spec.InternalTrafficPolicy = &internalTrafficPolicy
+		actual, err := Service(params)
+		assert.NoError(t, err)
+		assert.Equal(t, v1.ServiceInternalTrafficPolicyCluster, *actual.Spec.InternalTrafficPolicy)
+	})
+}
