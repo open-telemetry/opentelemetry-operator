@@ -14,7 +14,7 @@ Reorganize the operator's user documentation into a structured `docs/` tree, fil
 The current state has four problems:
 
 - The root [`README.md`](../../README.md) is ~970 lines, with most user-facing documentation living several headings deep inside it.
-- `docs/` is a small set of standalone files with no coherent organization ([`compatibility.md`](../compatibility.md), [`cluster-observability.md`](../cluster-observability.md), [`crd-changelog.md`](../crd-changelog.md), [`api/`](../api/), `rfcs/`).
+- `docs/` is a small set of standalone files with no coherent organization ([`compatibility.md`](../getting-started/compatibility.md), [`cluster-observability.md`](../collector/cluster-observability.md), [`crd-changelog.md`](../reference/crd-changelog.md), [`api/`](../api/), `rfcs/`).
 - Target Allocator user documentation lives at [`cmd/otel-allocator/README.md`](../../cmd/otel-allocator/README.md), next to its code, where users don't look.
 - Substantial topics are simply missing: RBAC of the operator and of the components in the Kubernetes collector distribution, TLS between operator/collectors/Target Allocator, end-to-end guides for collecting logs/traces/Prometheus metrics, tail sampling, and reference deployment architectures.
 
@@ -115,4 +115,4 @@ Phase 3 has no dependency on Phase 2 and can land in parallel if a contributor p
 
 ## Limitations
 
-Plain Markdown on GitHub has known constraints versus a site generator: no global search across the docs tree, no versioned docs, and only the cross-link checking that [linkspector](https://github.com/UmbrellaDocs/linkspector) (already configured via `.linkspector.yml`) catches. These are acceptable trade-offs at this stage; revisiting them if the docs outgrow plain Markdown is a separate decision.
+Plain Markdown on GitHub has known constraints versus a site generator: no global search across the docs tree, no versioned docs, and only the cross-link checking that [lychee](https://github.com/lycheeverse/lychee) (already configured via `.github/lychee.toml`) catches. These are acceptable trade-offs at this stage; revisiting them if the docs outgrow plain Markdown is a separate decision.
