@@ -43,6 +43,8 @@ type podMutationWebhook struct {
 
 // PodMutator mutates a pod.
 type PodMutator interface {
+	// Name identifies the mutator in the pod mutation metrics.
+	Name() string
 	Mutate(ctx context.Context, ns corev1.Namespace, pod corev1.Pod) (corev1.Pod, error)
 }
 
@@ -58,9 +60,11 @@ func NewWebhookHandler(cfg config.Config, logger logr.Logger, decoder admission.
 }
 
 func (p *podMutationWebhook) Handle(ctx context.Context, req admission.Request) admission.Response {
+	requestsTotal.Inc()
 	pod := corev1.Pod{}
 	err := p.decoder.Decode(req, &pod)
 	if err != nil {
+		recordError(stageDecode, "")
 		return admission.Errored(http.StatusBadRequest, err)
 	}
 
@@ -68,6 +72,7 @@ func (p *podMutationWebhook) Handle(ctx context.Context, req admission.Request) 
 	ns := corev1.Namespace{}
 	err = p.client.Get(ctx, types.NamespacedName{Name: req.Namespace, Namespace: ""}, &ns)
 	if err != nil {
+		recordError(stageNamespaceLookup, "")
 		res := admission.Errored(http.StatusInternalServerError, err)
 		// By default, admission.Errored sets Allowed to false which blocks pod creation even though the failurePolicy=ignore.
 		// Allowed set to true makes sure failure does not block pod creation in case of an error.
@@ -81,6 +86,7 @@ func (p *podMutationWebhook) Handle(ctx context.Context, req admission.Request) 
 	for _, m := range p.podMutators {
 		pod, err = m.Mutate(ctx, ns, pod)
 		if err != nil {
+			recordError(stageMutate, m.Name())
 			res := admission.Errored(http.StatusInternalServerError, err)
 			res.Allowed = true
 			return res
@@ -89,6 +95,7 @@ func (p *podMutationWebhook) Handle(ctx context.Context, req admission.Request) 
 
 	marshaledPod, err := json.Marshal(pod)
 	if err != nil {
+		recordError(stageMarshal, "")
 		res := admission.Errored(http.StatusInternalServerError, err)
 		res.Allowed = true
 		return res

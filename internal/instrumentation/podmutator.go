@@ -220,6 +220,11 @@ func NewMutator(logger logr.Logger, client client.Client, recorder events.EventR
 	}
 }
 
+// Name returns the name of the mutator.
+func (*instPodMutator) Name() string {
+	return "instrumentation"
+}
+
 func (pm *instPodMutator) Mutate(ctx context.Context, ns corev1.Namespace, pod corev1.Pod) (corev1.Pod, error) {
 	logger := pm.Logger.WithValues("namespace", pod.Namespace)
 	if pod.Name != "" {
