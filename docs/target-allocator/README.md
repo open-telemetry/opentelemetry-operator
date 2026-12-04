@@ -531,6 +531,8 @@ cert-manager provisions the CA, server, and client certificates automatically.
   - If you create the allocator from an `OpenTelemetryCollector`, set `spec.targetAllocator.mtls.enabled: true` there instead; the operator forwards it into the generated `TargetAllocator` resource.
   - `useCertManager` defaults to `true`, so cert-manager provisions the serving and client certificates unless you explicitly disable it.
 
+The operator and standalone webhook recheck cert-manager API availability and their service account's permissions approximately every minute. The beta feature gate `operator.certmanager.availabilitywatcher` enables these checks by default. Disable it with `FEATURE_GATES=-operator.certmanager.availabilitywatcher` to retain startup-only detection and manual restarts. Include any other configured gates in the same comma-separated value.
+
 #### Without cert-manager (user-provided certificates)
 
 Set `useCertManager: false` and reference your own certificates through the `mtls.tls` block. cert-manager is not required; the operator mounts the referenced Secrets and ConfigMaps into the target allocator and collector pods.
