@@ -16,8 +16,9 @@ import (
 const (
 	envOtelTargetExe = "OTEL_GO_AUTO_TARGET_EXE"
 
-	kernelDebugVolumeName = "kernel-debug"
-	kernelDebugVolumePath = "/sys/kernel/debug"
+	kernelDebugVolumeName   = "kernel-debug"
+	kernelDebugVolumePath   = "/sys/kernel/debug"
+	golangInitContainerName = "opentelemetry-auto-instrumentation"
 )
 
 func injectGoSDK(goSpec v1alpha1.Go, pod corev1.Pod, cfg config.Config, instSpec v1alpha1.InstrumentationSpec) (corev1.Pod, error) {
@@ -61,7 +62,9 @@ func injectGoSDK(goSpec v1alpha1.Go, pod corev1.Pod, cfg config.Config, instSpec
 			},
 		},
 		ImagePullPolicy: instSpec.ImagePullPolicy,
-		RestartPolicy:   new(corev1.ContainerRestartPolicyAlways),
+	}
+	if cfg.Internal.NativeSidecarSupport {
+		goAgent.RestartPolicy = new(corev1.ContainerRestartPolicyAlways)
 	}
 
 	// Annotation takes precedence for OTEL_GO_AUTO_TARGET_EXE
@@ -77,7 +80,11 @@ func injectGoSDK(goSpec v1alpha1.Go, pod corev1.Pod, cfg config.Config, instSpec
 	// For Go, env vars must be added to the agent contain
 	goAgent.Env = appendIfNotSet(goAgent.Env, goSpec.Env...)
 
-	pod.Spec.InitContainers = append(pod.Spec.InitContainers, goAgent)
+	if cfg.Internal.NativeSidecarSupport {
+		pod.Spec.InitContainers = append(pod.Spec.InitContainers, goAgent)
+	} else {
+		pod.Spec.Containers = append(pod.Spec.Containers, goAgent)
+	}
 	pod.Spec.Volumes = append(pod.Spec.Volumes, corev1.Volume{
 		Name: kernelDebugVolumeName,
 		VolumeSource: corev1.VolumeSource{
