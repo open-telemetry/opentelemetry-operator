@@ -11,6 +11,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
+	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/constants"
 )
 
@@ -70,6 +71,7 @@ func TestAutoInstrumentationInjected(t *testing.T) {
 	tests := []struct {
 		name     string
 		pod      corev1.Pod
+		cfg      config.Config
 		expected bool
 	}{
 		{
@@ -126,6 +128,29 @@ func TestAutoInstrumentationInjected(t *testing.T) {
 					},
 				},
 			},
+			cfg: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: false,
+				},
+			},
+			expected: true,
+		},
+		{
+			name: "AutoInstrumentation_Already_Inject_go_native_sidecar",
+			pod: corev1.Pod{
+				Spec: corev1.PodSpec{
+					InitContainers: []corev1.Container{
+						{
+							Name: sideCarName,
+						},
+					},
+				},
+			},
+			cfg: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
+				},
+			},
 			expected: true,
 		},
 		{
@@ -172,7 +197,7 @@ func TestAutoInstrumentationInjected(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result := isAutoInstrumentationInjected(test.pod)
+			result := isAutoInstrumentationInjected(test.pod, &test.cfg)
 			assert.Equal(t, test.expected, result)
 		})
 	}

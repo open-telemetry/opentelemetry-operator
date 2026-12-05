@@ -16,10 +16,6 @@ import (
 )
 
 func TestInjectGoSDK(t *testing.T) {
-	falsee := false
-	truee := true
-	zero := int64(0)
-
 	tests := []struct {
 		name string
 		v1alpha1.Go
@@ -33,12 +29,12 @@ func TestInjectGoSDK(t *testing.T) {
 			Go:   v1alpha1.Go{Image: "foo/bar:1", Env: []corev1.EnvVar{}},
 			pod: corev1.Pod{
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &falsee,
+					ShareProcessNamespace: new(false),
 				},
 			},
 			expected: corev1.Pod{
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &falsee,
+					ShareProcessNamespace: new(false),
 				},
 			},
 			err: errors.New("shared process namespace has been explicitly disabled"),
@@ -62,7 +58,7 @@ func TestInjectGoSDK(t *testing.T) {
 			},
 			err: errors.New("go instrumentation cannot be injected into a pod, multiple containers configured"),
 			config: config.Config{
-				EnableMultiInstrumentation: truee,
+				EnableMultiInstrumentation: true,
 			},
 		},
 		{
@@ -110,15 +106,15 @@ func TestInjectGoSDK(t *testing.T) {
 					},
 				},
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &truee,
+					ShareProcessNamespace: new(true),
 					Containers: []corev1.Container{
 						{
 							Name:      sideCarName,
 							Resources: testResourceRequirements,
 							Image:     "foo/bar:1",
 							SecurityContext: &corev1.SecurityContext{
-								RunAsUser:  &zero,
-								Privileged: &truee,
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
@@ -144,6 +140,80 @@ func TestInjectGoSDK(t *testing.T) {
 							},
 						},
 					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: false,
+				},
+			},
+		},
+		{
+			name: "pod annotation takes precedence (native sidecar containers)",
+			Go: v1alpha1.Go{
+				Image: "foo/bar:1",
+				Env: []corev1.EnvVar{
+					{
+						Name:  "OTEL_GO_AUTO_TARGET_EXE",
+						Value: "foo",
+					},
+				},
+				Resources: testResourceRequirements,
+			},
+			pod: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/otel-go-auto-target-exe": "bar",
+					},
+				},
+			},
+			expected: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/otel-go-auto-target-exe": "bar",
+					},
+				},
+				Spec: corev1.PodSpec{
+					ShareProcessNamespace: new(true),
+					InitContainers: []corev1.Container{
+						{
+							Name:      sideCarName,
+							Resources: testResourceRequirements,
+							Image:     "foo/bar:1",
+							SecurityContext: &corev1.SecurityContext{
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
+							},
+							VolumeMounts: []corev1.VolumeMount{
+								{
+									MountPath: "/sys/kernel/debug",
+									Name:      kernelDebugVolumeName,
+								},
+							},
+							Env: []corev1.EnvVar{
+								{
+									Name:  "OTEL_GO_AUTO_TARGET_EXE",
+									Value: "bar",
+								},
+							},
+							RestartPolicy: new(corev1.ContainerRestartPolicyAlways),
+						},
+					},
+					Volumes: []corev1.Volume{
+						{
+							Name: kernelDebugVolumeName,
+							VolumeSource: corev1.VolumeSource{
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: kernelDebugVolumePath,
+								},
+							},
+						},
+					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
 				},
 			},
 		},
@@ -172,14 +242,14 @@ func TestInjectGoSDK(t *testing.T) {
 					},
 				},
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &truee,
+					ShareProcessNamespace: new(true),
 					Containers: []corev1.Container{
 						{
 							Name:  sideCarName,
 							Image: "foo/bar:1",
 							SecurityContext: &corev1.SecurityContext{
-								RunAsUser:  &zero,
-								Privileged: &truee,
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
@@ -207,6 +277,78 @@ func TestInjectGoSDK(t *testing.T) {
 					},
 				},
 			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: false,
+				},
+			},
+		},
+		{
+			name: "use instrumentation env var (native sidecar containers)",
+			Go: v1alpha1.Go{
+				Image: "foo/bar:1",
+				Env: []corev1.EnvVar{
+					{
+						Name:  "OTEL_GO_AUTO_TARGET_EXE",
+						Value: "foo",
+					},
+				},
+			},
+			pod: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/go-container-names": "foo",
+					},
+				},
+			},
+			expected: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/go-container-names": "foo",
+					},
+				},
+				Spec: corev1.PodSpec{
+					ShareProcessNamespace: new(true),
+					InitContainers: []corev1.Container{
+						{
+							Name:  sideCarName,
+							Image: "foo/bar:1",
+							SecurityContext: &corev1.SecurityContext{
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
+							},
+							VolumeMounts: []corev1.VolumeMount{
+								{
+									MountPath: "/sys/kernel/debug",
+									Name:      kernelDebugVolumeName,
+								},
+							},
+							Env: []corev1.EnvVar{
+								{
+									Name:  "OTEL_GO_AUTO_TARGET_EXE",
+									Value: "foo",
+								},
+							},
+							RestartPolicy: new(corev1.ContainerRestartPolicyAlways),
+						},
+					},
+					Volumes: []corev1.Volume{
+						{
+							Name: kernelDebugVolumeName,
+							VolumeSource: corev1.VolumeSource{
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: kernelDebugVolumePath,
+								},
+							},
+						},
+					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
+				},
+			},
 		},
 		{
 			name: "inject env vars",
@@ -226,14 +368,14 @@ func TestInjectGoSDK(t *testing.T) {
 			pod: corev1.Pod{},
 			expected: corev1.Pod{
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &truee,
+					ShareProcessNamespace: new(true),
 					Containers: []corev1.Container{
 						{
 							Name:  sideCarName,
 							Image: "foo/bar:1",
 							SecurityContext: &corev1.SecurityContext{
-								RunAsUser:  &zero,
-								Privileged: &truee,
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
@@ -263,6 +405,75 @@ func TestInjectGoSDK(t *testing.T) {
 							},
 						},
 					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: false,
+				},
+			},
+		},
+		{
+			name: "inject env vars (native sidecar containers)",
+			Go: v1alpha1.Go{
+				Image: "foo/bar:1",
+				Env: []corev1.EnvVar{
+					{
+						Name:  "OTEL_1",
+						Value: "foo",
+					},
+					{
+						Name:  "OTEL_2",
+						Value: "bar",
+					},
+				},
+			},
+			pod: corev1.Pod{},
+			expected: corev1.Pod{
+				Spec: corev1.PodSpec{
+					ShareProcessNamespace: new(true),
+					InitContainers: []corev1.Container{
+						{
+							Name:  sideCarName,
+							Image: "foo/bar:1",
+							SecurityContext: &corev1.SecurityContext{
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
+							},
+							VolumeMounts: []corev1.VolumeMount{
+								{
+									MountPath: "/sys/kernel/debug",
+									Name:      kernelDebugVolumeName,
+								},
+							},
+							Env: []corev1.EnvVar{
+								{
+									Name:  "OTEL_1",
+									Value: "foo",
+								},
+								{
+									Name:  "OTEL_2",
+									Value: "bar",
+								},
+							},
+							RestartPolicy: new(corev1.ContainerRestartPolicyAlways),
+						},
+					},
+					Volumes: []corev1.Volume{
+						{
+							Name: kernelDebugVolumeName,
+							VolumeSource: corev1.VolumeSource{
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: kernelDebugVolumePath,
+								},
+							},
+						},
+					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
 				},
 			},
 		},
