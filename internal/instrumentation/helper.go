@@ -14,6 +14,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
+	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/naming"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/constants"
 )
@@ -31,28 +32,39 @@ func isInitContainerMissing(pod corev1.Pod, containerName string) bool {
 }
 
 // Checks if Pod is already instrumented by checking Instrumentation InitContainer presence.
-func isAutoInstrumentationInjected(pod corev1.Pod) bool {
+func isAutoInstrumentationInjected(pod corev1.Pod, cfg config.Config) bool {
+	autoInstrumentationInitContainerNames := []string{
+		dotnetInitContainerName,
+		javaInitContainerName,
+		nodejsInitContainerName,
+		pythonInitContainerName,
+		rubyInitContainerName,
+		phpInitContainerName,
+		apacheAgentInitContainerName,
+		apacheAgentCloneContainerName,
+		nginxAgentInitContainerName,
+		nginxAgentCloneContainerName,
+	}
+
+	if cfg.Internal.NativeSidecarSupport {
+		autoInstrumentationInitContainerNames = append(
+			autoInstrumentationInitContainerNames,
+			golangInitContainerName,
+		)
+	}
+
 	for _, cont := range pod.Spec.InitContainers {
-		if slices.Contains([]string{
-			dotnetInitContainerName,
-			javaInitContainerName,
-			nodejsInitContainerName,
-			pythonInitContainerName,
-			rubyInitContainerName,
-			phpInitContainerName,
-			apacheAgentInitContainerName,
-			apacheAgentCloneContainerName,
-			nginxAgentInitContainerName,
-			nginxAgentCloneContainerName,
-		}, cont.Name) {
+		if slices.Contains(autoInstrumentationInitContainerNames, cont.Name) {
 			return true
 		}
 	}
 
 	for _, cont := range pod.Spec.Containers {
-		// Go uses a sidecar
-		if cont.Name == sideCarName {
-			return true
+		if !cfg.Internal.NativeSidecarSupport {
+			// Go uses a sidecar
+			if cont.Name == sideCarName {
+				return true
+			}
 		}
 
 		// This environment variable is set in the sidecar and in the
