@@ -108,6 +108,12 @@ func runOperator(cfg config.Config, configFile string, opts zap.Options, feature
 
 	mgr := result.Manager
 	clientset := result.Clientset
+	if !featuregate.EnableCertManagerAvailabilityWatcher.IsEnabled() {
+		setupLog.Info("cert-manager availability watcher disabled")
+	} else if err := operatorsetup.SetupCertManagerAvailabilityWatcher(result, cancel); err != nil {
+		setupLog.Error(err, "unable to setup cert-manager availability watcher")
+		os.Exit(1)
+	}
 
 	if result.Config.OpenshiftCreateDashboard {
 		dashErr := mgr.Add(openshiftDashboards.NewDashboardManagement(clientset))

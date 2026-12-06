@@ -269,6 +269,7 @@ func NewStandaloneAgentConfig(base *Config, agent StandaloneAgentConfig, cluster
 		instanceId:         uuid.NewSHA1(uuid.NameSpaceURL, fmt.Appendf(nil, "%s/%s/%s/%s/%s", clusterID, agent.Namespace, agent.WorkloadRef.Kind, agent.WorkloadRef.Name, agent.Type)),
 		ComponentsAllowed:  cloneStringSliceMap(base.ComponentsAllowed),
 		Endpoint:           base.Endpoint,
+		TLS:                base.TLS.DeepCopy(),
 		Proxy:              cloneProxyConfig(base.Proxy),
 		Headers:            headers,
 		Capabilities:       capabilities,

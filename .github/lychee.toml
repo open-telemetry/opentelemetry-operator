@@ -1,0 +1,20 @@
+max_retries = 3
+accept = ["200", "206", "429"]
+extensions = ["md"]
+hidden = true
+no_ignore = false
+# Documentation includes URLs for local services.
+exclude_loopback = true
+
+# These OpenShift documentation pages return 403 to lychee.
+exclude = [
+  '^https://docs\.openshift\.com/$',
+  '^https://docs\.openshift\.com/container-platform/4\.16/support/gathering-cluster-data\.html$',
+]
+
+# Generated API docs contain links from upstream Kubernetes descriptions.
+remap = [
+  '^https://kubernetes\.io/docs/reference/generated/kubernetes-api/v1\.20/#objectmeta-v1-meta$ https://kubernetes.io/docs/reference/kubernetes-api/definitions/object-meta-v1-meta/',
+  '^https://examples\.k8s\.io/volumes/(cephfs|rbd)/README\.md(.*)$ https://github.com/kubernetes/examples/blob/master/_archived/volumes/$1/README.md$2',
+  '^https://examples\.k8s\.io/mysql-cinder-pd/README\.md$ https://github.com/kubernetes/examples/blob/master/databases/mysql-cinder-pd/README.md',
+]
