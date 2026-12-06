@@ -214,7 +214,7 @@ SED ?= $(shell which gsed 2>/dev/null || which sed)
 .DEFAULT_GOAL := help
 # Show this help message
 .PHONY: help
-help: 
+help:
 	@echo -e "\033[1;3;34mOpenTelemetry Operator.\033[0m\n"
 	@echo 'Usage: make [target]'
 	@echo ''
@@ -241,7 +241,7 @@ help:
 
 ##@ PR
 # Verify generated code, manifests, bundles, and API docs are up to date
-.PHONY: ensure-update-is-noop 
+.PHONY: ensure-update-is-noop
 ensure-update-is-noop: VERSION=$(OPERATOR_VERSION)
 ensure-update-is-noop: DOCKER_USER=open-telemetry
 ensure-update-is-noop: set-image-controller update
@@ -564,7 +564,12 @@ e2e-instrumentation-default: e2e-instrumentation
 # instrumentation end-to-tests
 .PHONY: e2e-instrumentation
 e2e-instrumentation: chainsaw
-	$(CHAINSAW) test --test-dir ./tests/e2e-instrumentation --report-name e2e-instrumentation
+	$(CHAINSAW) test --test-dir ./tests/e2e-instrumentation --report-name e2e-instrumentation --selector '!sidecar'
+
+# go-instrumentation end-to-tests
+.PHONY: e2e-instrumentation-go-sidecar
+e2e-instrumentation-go-sidecar: chainsaw
+	$(CHAINSAW) test --test-dir ./tests/e2e-instrumentation --report-name e2e-instrumentation-go-sidecar $(CHAINSAW_SELECTOR)
 
 # no-crds end-to-tests
 .PHONY: e2e-no-crds
@@ -616,7 +621,12 @@ e2e-multi-instrumentation-default: e2e-multi-instrumentation
 # end-to-tests for multi-instrumentation
 .PHONY: e2e-multi-instrumentation
 e2e-multi-instrumentation: chainsaw
-	$(CHAINSAW) test --test-dir ./tests/e2e-multi-instrumentation --report-name e2e-multi-instrumentation
+	$(CHAINSAW) test --test-dir ./tests/e2e-multi-instrumentation --report-name e2e-multi-instrumentation --selector '!sidecar'
+
+# end-to-tests for go-multi-instrumentation
+.PHONY: e2e-multi-instrumentation-go-sidecar
+e2e-multi-instrumentation-go-sidecar: chainsaw
+	$(CHAINSAW) test --test-dir ./tests/e2e-multi-instrumentation --report-name e2e-multi-instrumentation-go-sidecar $(CHAINSAW_SELECTOR)
 
 # OpAMPBridge CR end-to-tests
 .PHONY: e2e-opampbridge
@@ -645,7 +655,7 @@ e2e-targetallocator-cr: chainsaw
 
 # Add cert-manager permissions for mTLS testing
 .PHONY: add-certmanager-permissions
-add-certmanager-permissions: 
+add-certmanager-permissions:
 	# Kustomize only allows patches in the folder where the kustomization is located
 	# This folder is ignored by .gitignore
 	cp -r tests/e2e-ta-collector-mtls/certmanager-permissions config/rbac/certmanager-permissions

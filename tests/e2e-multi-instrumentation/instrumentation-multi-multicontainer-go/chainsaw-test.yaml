@@ -4,6 +4,8 @@ kind: Test
 metadata:
   creationTimestamp: null
   name: instrumentation-multi-multicontainer-go
+  labels:
+    sidecar: legacy
 spec:
   steps:
   - name: Add OpenShift namespace annotations
