@@ -69,6 +69,17 @@ var (
 		featuregate.WithRegisterDescription("enables the ClusterObservability controller for managed observability deployment"),
 		featuregate.WithRegisterFromVersion("v0.134.0"),
 	)
+	// EnableInstrumentationInjector is the feature gate that activates .NET auto-instrumentation via the
+	// opentelemetry-injector (https://github.com/open-telemetry/opentelemetry-injector) instead of setting
+	// the CORECLR_*/DOTNET_* environment variables on containers. The injector shared object ships in the
+	// .NET auto-instrumentation image and is loaded into application processes via LD_PRELOAD.
+	// See open-telemetry/opentelemetry-operator#2375.
+	EnableInstrumentationInjector = featuregate.GlobalRegistry().MustRegister(
+		"operator.autoinstrumentation.injector",
+		featuregate.StageAlpha,
+		featuregate.WithRegisterDescription("use the opentelemetry-injector LD_PRELOAD object to activate auto-instrumentation instead of setting runtime-specific environment variables directly (currently .NET only)"),
+		featuregate.WithRegisterFromVersion("v0.166.0"),
+	)
 	// UseCollectorDefaultTelemetryShape, when enabled (stable, always on), makes
 	// the operator-injected Prometheus telemetry reader use collector defaults
 	// for without_type_suffix, without_units, and without_scope_info — metric

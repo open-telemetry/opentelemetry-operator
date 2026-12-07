@@ -10,9 +10,11 @@ import (
 	corev1 "k8s.io/api/core/v1"
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
+	"github.com/open-telemetry/opentelemetry-operator/pkg/featuregate"
 )
 
 const (
+	envDotNetAgentPathPrefix            = "DOTNET_AUTO_INSTRUMENTATION_AGENT_PATH_PREFIX"
 	envDotNetCoreClrEnableProfiling     = "CORECLR_ENABLE_PROFILING"
 	envDotNetCoreClrProfiler            = "CORECLR_PROFILER"
 	envDotNetCoreClrProfilerPath        = "CORECLR_PROFILER_PATH"
@@ -31,6 +33,7 @@ const (
 	dotnetVolumeName                    = volumeName + "-dotnet"
 	dotnetInitContainerName             = initContainerName + "-dotnet"
 	dotnetInstrMountPath                = "/otel-auto-instrumentation-dotnet"
+	dotNetInjectorLibPath               = dotnetInstrMountPath + "/" + injectorLibName
 )
 
 // Supported .NET runtime identifiers (https://learn.microsoft.com/en-us/dotnet/core/rid-catalog), can be set by instrumentation.opentelemetry.io/inject-dotnet.
@@ -42,7 +45,13 @@ const (
 func injectDotNetSDKToContainer(dotNetSpec v1alpha1.DotNet, container *corev1.Container, runtime string) error {
 	volume := instrVolume(dotNetSpec.VolumeClaimTemplate, dotnetVolumeName, dotNetSpec.VolumeSizeLimit)
 
-	err := validateContainerEnv(container.Env, envDotNetStartupHook, envDotNetAdditionalDeps, envDotNetSharedStore)
+	// The injector overwrites the CORECLR_*/DOTNET_* variables in-process, so only
+	// LD_PRELOAD needs to be validated in injector mode.
+	envsToValidate := []string{envDotNetStartupHook, envDotNetAdditionalDeps, envDotNetSharedStore}
+	if featuregate.EnableInstrumentationInjector.IsEnabled() {
+		envsToValidate = []string{envLdPreload}
+	}
+	err := validateContainerEnv(container.Env, envsToValidate...)
 	if err != nil {
 		return err
 	}
@@ -111,6 +120,14 @@ func injectDotNetSDK(dotNetSpec v1alpha1.DotNet, pod *corev1.Pod, containers []*
 }
 
 func injectDefaultDotNetEnvVars(container *corev1.Container, runtime string) {
+	// The injector sets the CORECLR_*/DOTNET_* variables in-process and detects the libc
+	// flavor and CPU architecture on its own, so the runtime annotation is not used.
+	if featuregate.EnableInstrumentationInjector.IsEnabled() {
+		addInjectorToLdPreload(container, dotNetInjectorLibPath)
+		setDotNetEnvVar(container, envDotNetAgentPathPrefix, dotnetInstrMountPath, false)
+		return
+	}
+
 	coreClrProfilerPath := ""
 	switch runtime {
 	case "", dotNetRuntimeLinuxGlibc:
