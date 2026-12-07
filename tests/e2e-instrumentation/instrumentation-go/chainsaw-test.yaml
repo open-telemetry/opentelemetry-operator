@@ -3,6 +3,8 @@ apiVersion: chainsaw.kyverno.io/v1alpha1
 kind: Test
 metadata:
   name: instrumentation-go
+  labels:
+    sidecar: legacy
 spec:
   bindings:
     - name: podLabelSelector

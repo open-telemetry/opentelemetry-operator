@@ -1868,10 +1868,6 @@ func TestInjectDotNet(t *testing.T) {
 }
 
 func TestInjectGo(t *testing.T) {
-	falsee := false
-	truee := true
-	zero := int64(0)
-
 	tests := []struct {
 		name     string
 		insts    languageInstrumentations
@@ -1895,7 +1891,7 @@ func TestInjectGo(t *testing.T) {
 			},
 			pod: corev1.Pod{
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &falsee,
+					ShareProcessNamespace: new(false),
 					Containers: []corev1.Container{
 						{
 							Name: "app",
@@ -1905,7 +1901,7 @@ func TestInjectGo(t *testing.T) {
 			},
 			expected: corev1.Pod{
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &falsee,
+					ShareProcessNamespace: new(false),
 					Containers: []corev1.Container{
 						{
 							Name: "app",
@@ -1979,7 +1975,7 @@ func TestInjectGo(t *testing.T) {
 			},
 			expected: corev1.Pod{
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &truee,
+					ShareProcessNamespace: new(true),
 					Containers: []corev1.Container{
 						{
 							Name:  "app",
@@ -1989,8 +1985,8 @@ func TestInjectGo(t *testing.T) {
 							Name:  sideCarName,
 							Image: "otel/go:1",
 							SecurityContext: &corev1.SecurityContext{
-								RunAsUser:  &zero,
-								Privileged: &truee,
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
@@ -2061,6 +2057,127 @@ func TestInjectGo(t *testing.T) {
 			},
 		},
 		{
+			name: "OTEL_GO_AUTO_TARGET_EXE set by inst (native sidecar containers)",
+			insts: languageInstrumentations{
+				Go: instrumentationWithContainers{
+					Containers: []string{"app"},
+					Instrumentation: &v1alpha1.Instrumentation{
+						Spec: v1alpha1.InstrumentationSpec{
+							Go: v1alpha1.Go{
+								Image: "otel/go:1",
+								Env: []corev1.EnvVar{
+									{
+										Name:  "OTEL_GO_AUTO_TARGET_EXE",
+										Value: "foo",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			pod: corev1.Pod{
+				Spec: corev1.PodSpec{
+					Containers: []corev1.Container{
+						{
+							Name:  "app",
+							Image: "app:latest",
+						},
+					},
+				},
+			},
+			expected: corev1.Pod{
+				Spec: corev1.PodSpec{
+					ShareProcessNamespace: new(true),
+					InitContainers: []corev1.Container{
+						{
+							Name:  golangInitContainerName,
+							Image: "otel/go:1",
+							SecurityContext: &corev1.SecurityContext{
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
+							},
+							VolumeMounts: []corev1.VolumeMount{
+								{
+									MountPath: "/sys/kernel/debug",
+									Name:      kernelDebugVolumeName,
+								},
+							},
+							RestartPolicy: new(corev1.ContainerRestartPolicyAlways),
+							Env: []corev1.EnvVar{
+								{
+									Name: "OTEL_NODE_IP",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "status.hostIP",
+										},
+									},
+								},
+								{
+									Name: "OTEL_POD_IP",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "status.podIP",
+										},
+									},
+								},
+								{
+									Name:  "OTEL_GO_AUTO_TARGET_EXE",
+									Value: "foo",
+								},
+
+								{
+									Name:  "OTEL_SERVICE_NAME",
+									Value: "app",
+								},
+								{
+									Name: "OTEL_RESOURCE_ATTRIBUTES_POD_NAME",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "metadata.name",
+										},
+									},
+								},
+								{
+									Name: "OTEL_RESOURCE_ATTRIBUTES_NODE_NAME",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "spec.nodeName",
+										},
+									},
+								},
+								{
+									Name:  "OTEL_RESOURCE_ATTRIBUTES",
+									Value: "k8s.container.name=app,k8s.namespace.name=ns,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),service.instance.id=ns.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).app,service.namespace=ns,service.version=latest",
+								},
+							},
+						},
+					},
+					Containers: []corev1.Container{
+						{
+							Name:  "app",
+							Image: "app:latest",
+						},
+					},
+					Volumes: []corev1.Volume{
+						{
+							Name: kernelDebugVolumeName,
+							VolumeSource: corev1.VolumeSource{
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: kernelDebugVolumePath,
+								},
+							},
+						},
+					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
+				},
+			},
+		},
+		{
 			name: "OTEL_GO_AUTO_TARGET_EXE set by annotation",
 			insts: languageInstrumentations{
 				Go: instrumentationWithContainers{
@@ -2096,7 +2213,7 @@ func TestInjectGo(t *testing.T) {
 					},
 				},
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &truee,
+					ShareProcessNamespace: new(true),
 					Containers: []corev1.Container{
 						{
 							Name:  "app",
@@ -2106,8 +2223,8 @@ func TestInjectGo(t *testing.T) {
 							Name:  sideCarName,
 							Image: "otel/go:1",
 							SecurityContext: &corev1.SecurityContext{
-								RunAsUser:  &zero,
-								Privileged: &truee,
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
@@ -2174,6 +2291,131 @@ func TestInjectGo(t *testing.T) {
 							},
 						},
 					},
+				},
+			},
+		},
+		{
+			name: "OTEL_GO_AUTO_TARGET_EXE set by annotation (native sidecar containers)",
+			insts: languageInstrumentations{
+				Go: instrumentationWithContainers{
+					Containers: []string{"app"},
+					Instrumentation: &v1alpha1.Instrumentation{
+						Spec: v1alpha1.InstrumentationSpec{
+							Go: v1alpha1.Go{
+								Image: "otel/go:1",
+							},
+						},
+					},
+				},
+			},
+			pod: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/otel-go-auto-target-exe": "foo",
+					},
+				},
+				Spec: corev1.PodSpec{
+					Containers: []corev1.Container{
+						{
+							Name:  "app",
+							Image: "app:latest",
+						},
+					},
+				},
+			},
+			expected: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/otel-go-auto-target-exe": "foo",
+					},
+				},
+				Spec: corev1.PodSpec{
+					ShareProcessNamespace: new(true),
+					InitContainers: []corev1.Container{
+						{
+							Name:  golangInitContainerName,
+							Image: "otel/go:1",
+							SecurityContext: &corev1.SecurityContext{
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
+							},
+							VolumeMounts: []corev1.VolumeMount{
+								{
+									MountPath: "/sys/kernel/debug",
+									Name:      kernelDebugVolumeName,
+								},
+							},
+							RestartPolicy: new(corev1.ContainerRestartPolicyAlways),
+							Env: []corev1.EnvVar{
+								{
+									Name: "OTEL_NODE_IP",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "status.hostIP",
+										},
+									},
+								},
+								{
+									Name: "OTEL_POD_IP",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "status.podIP",
+										},
+									},
+								},
+								{
+									Name:  "OTEL_GO_AUTO_TARGET_EXE",
+									Value: "foo",
+								},
+
+								{
+									Name:  "OTEL_SERVICE_NAME",
+									Value: "app",
+								},
+								{
+									Name: "OTEL_RESOURCE_ATTRIBUTES_POD_NAME",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "metadata.name",
+										},
+									},
+								},
+								{
+									Name: "OTEL_RESOURCE_ATTRIBUTES_NODE_NAME",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "spec.nodeName",
+										},
+									},
+								},
+								{
+									Name:  "OTEL_RESOURCE_ATTRIBUTES",
+									Value: "k8s.container.name=app,k8s.namespace.name=ns,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),service.instance.id=ns.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).app,service.namespace=ns,service.version=latest",
+								},
+							},
+						},
+					},
+					Containers: []corev1.Container{
+						{
+							Name:  "app",
+							Image: "app:latest",
+						},
+					},
+					Volumes: []corev1.Volume{
+						{
+							Name: kernelDebugVolumeName,
+							VolumeSource: corev1.VolumeSource{
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: kernelDebugVolumePath,
+								},
+							},
+						},
+					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
 				},
 			},
 		},
@@ -2219,7 +2461,7 @@ func TestInjectGo(t *testing.T) {
 					},
 				},
 				Spec: corev1.PodSpec{
-					ShareProcessNamespace: &truee,
+					ShareProcessNamespace: new(true),
 					Containers: []corev1.Container{
 						{
 							Name:  "istio-proxy",
@@ -2233,8 +2475,8 @@ func TestInjectGo(t *testing.T) {
 							Name:  sideCarName,
 							Image: "otel/go:1",
 							SecurityContext: &corev1.SecurityContext{
-								RunAsUser:  &zero,
-								Privileged: &truee,
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
@@ -2301,6 +2543,141 @@ func TestInjectGo(t *testing.T) {
 							},
 						},
 					},
+				},
+			},
+		},
+		{
+			name: "instrumentation with annotation in pod with multiple containers (native sidecar containers)",
+			insts: languageInstrumentations{
+				Go: instrumentationWithContainers{
+					Containers: []string{"app"},
+					Instrumentation: &v1alpha1.Instrumentation{
+						Spec: v1alpha1.InstrumentationSpec{
+							Go: v1alpha1.Go{
+								Image: "otel/go:1",
+							},
+						},
+					},
+				},
+			},
+			pod: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/go-container-names":      "app",
+						"instrumentation.opentelemetry.io/otel-go-auto-target-exe": "foo",
+					},
+				},
+				Spec: corev1.PodSpec{
+					Containers: []corev1.Container{
+						{
+							Name:  "istio-proxy",
+							Image: "docker.io/istio/proxyv2:1.20.1",
+						},
+						{
+							Name:  "app",
+							Image: "app:latest",
+						},
+					},
+				},
+			},
+			expected: corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						"instrumentation.opentelemetry.io/go-container-names":      "app",
+						"instrumentation.opentelemetry.io/otel-go-auto-target-exe": "foo",
+					},
+				},
+				Spec: corev1.PodSpec{
+					ShareProcessNamespace: new(true),
+					InitContainers: []corev1.Container{
+						{
+							Name:  golangInitContainerName,
+							Image: "otel/go:1",
+							SecurityContext: &corev1.SecurityContext{
+								RunAsUser:  new(int64(0)),
+								Privileged: new(true),
+							},
+							VolumeMounts: []corev1.VolumeMount{
+								{
+									MountPath: "/sys/kernel/debug",
+									Name:      kernelDebugVolumeName,
+								},
+							},
+							RestartPolicy: new(corev1.ContainerRestartPolicyAlways),
+							Env: []corev1.EnvVar{
+								{
+									Name: "OTEL_NODE_IP",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "status.hostIP",
+										},
+									},
+								},
+								{
+									Name: "OTEL_POD_IP",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "status.podIP",
+										},
+									},
+								},
+								{
+									Name:  "OTEL_GO_AUTO_TARGET_EXE",
+									Value: "foo",
+								},
+
+								{
+									Name:  "OTEL_SERVICE_NAME",
+									Value: "app",
+								},
+								{
+									Name: "OTEL_RESOURCE_ATTRIBUTES_POD_NAME",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "metadata.name",
+										},
+									},
+								},
+								{
+									Name: "OTEL_RESOURCE_ATTRIBUTES_NODE_NAME",
+									ValueFrom: &corev1.EnvVarSource{
+										FieldRef: &corev1.ObjectFieldSelector{
+											FieldPath: "spec.nodeName",
+										},
+									},
+								},
+								{
+									Name:  "OTEL_RESOURCE_ATTRIBUTES",
+									Value: "k8s.container.name=app,k8s.namespace.name=ns,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),service.instance.id=ns.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).app,service.namespace=ns,service.version=latest",
+								},
+							},
+						},
+					},
+					Containers: []corev1.Container{
+						{
+							Name:  "istio-proxy",
+							Image: "docker.io/istio/proxyv2:1.20.1",
+						},
+						{
+							Name:  "app",
+							Image: "app:latest",
+						},
+					},
+					Volumes: []corev1.Volume{
+						{
+							Name: kernelDebugVolumeName,
+							VolumeSource: corev1.VolumeSource{
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: kernelDebugVolumePath,
+								},
+							},
+						},
+					},
+				},
+			},
+			config: config.Config{
+				Internal: config.Internal{
+					NativeSidecarSupport: true,
 				},
 			},
 		},

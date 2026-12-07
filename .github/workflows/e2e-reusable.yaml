@@ -94,6 +94,7 @@ jobs:
         - e2e-instrumentation
         - e2e-instrumentation-go
         - e2e-instrumentation-go-default
+        - e2e-instrumentation-go-sidecar
         - e2e-no-crds
         - e2e-opampbridge
         - e2e-pdb
@@ -105,6 +106,7 @@ jobs:
         - e2e-upgrade
         - e2e-multi-instrumentation-default
         - e2e-multi-instrumentation
+        - e2e-multi-instrumentation-go-sidecar
         - e2e-metadata-filters
         - e2e-ta-collector-mtls
         - e2e-crd-validations
@@ -122,8 +124,12 @@ jobs:
           setup: "add-instrumentation-params prepare-e2e"
         - group: e2e-instrumentation-go-default
           setup: "add-instrumentation-params prepare-e2e"
+        - group: e2e-instrumentation-go-sidecar
+          setup: "add-instrumentation-params add-instrumentation-images prepare-e2e"
         - group: e2e-multi-instrumentation-default
           setup: "add-instrumentation-params prepare-e2e"
+        - group: e2e-multi-instrumentation-go-sidecar
+          setup: "add-instrumentation-params add-instrumentation-images prepare-e2e"
         - group: e2e-multi-instrumentation
           setup: "add-instrumentation-params add-instrumentation-images prepare-e2e"
         - group: e2e-metadata-filters
