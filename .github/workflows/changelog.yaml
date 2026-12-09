@@ -19,4 +19,4 @@ jobs:
       pull-requests: read
     uses: open-telemetry/shared-workflows/.github/workflows/chloggen.yml@38321f3f264e820a68c4d8dc4bb207638626bc54 # v0.27.0
     with:
-      go-version: "~1.27.4"
+      go-version: "~1.27.5"
