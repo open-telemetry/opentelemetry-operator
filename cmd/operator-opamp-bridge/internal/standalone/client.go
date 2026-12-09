@@ -436,7 +436,7 @@ func (s *scopedApplier) ListInstances() ([]operator.CollectorInstance, error) {
 		}
 		configMap[remoteName] = operator.ConfigFile{
 			Body:        body,
-			ContentType: "yaml",
+			ContentType: "text/yaml",
 		}
 	}
 	if len(configMap) == 0 {
