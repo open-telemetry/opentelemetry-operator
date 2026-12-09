@@ -27,7 +27,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       id: setup-go
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     # This job is the only one that saves the Go caches. Other jobs that use Go,
@@ -120,7 +120,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       id: setup-go
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     - name: Restore Go module cache
@@ -168,7 +168,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     - name: Restore Go module cache
@@ -203,7 +203,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       id: setup-go
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     - name: Restore Go module cache
