@@ -47,6 +47,11 @@ func unmarshalExtensions(data []byte, knownKeys ...string) (map[string]json.RawM
 // The operator serializes it to a YAML file and mounts it into the workload.
 // See https://opentelemetry.io/docs/specs/otel/configuration/
 //
+// Typed Go fields cover all stable schema properties. Each extension-point
+// type carries an Extensions field (map[string]json.RawMessage) that
+// preserves /development properties and SDK plugin entries so they round-trip
+// through the API server without loss. The +kubebuilder:pruning:PreserveUnknownFields
+// marker on these types tells the CRD to accept the extra keys.
 // +kubebuilder:pruning:PreserveUnknownFields
 type DeclarativeConfig struct {
 	// FileFormat is the OTel configuration schema version (e.g. "0.4", "1.0").
@@ -90,8 +95,7 @@ type DeclarativeConfig struct {
 	// +optional
 	Distribution *AnyConfig `json:"distribution,omitempty"`
 
-	// Extensions holds properties not covered by the typed fields,
-	// including /development experimental properties and SDK extension plugins.
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -318,6 +322,7 @@ type TextMapPropagator struct {
 	// +optional
 	B3Multi *B3MultiPropagator `json:"b3multi,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -382,6 +387,7 @@ type SDKSampler struct {
 	// +optional
 	TraceIDRatioBased *TraceIDRatioBasedSampler `json:"trace_id_ratio_based,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -446,6 +452,7 @@ type SpanProcessor struct {
 	// +optional
 	Simple *SimpleSpanProcessor `json:"simple,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -499,6 +506,7 @@ type SpanExporter struct {
 	// +optional
 	Console *ConsoleExporterConfig `json:"console,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -547,6 +555,7 @@ type IDGenerator struct {
 	// +optional
 	Random *RandomIDGenerator `json:"random,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -651,6 +660,7 @@ type PushMetricExporter struct {
 	// +optional
 	Console *ConsoleMetricExporter `json:"console,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -678,6 +688,7 @@ func (e PushMetricExporter) MarshalJSON() ([]byte, error) {
 //
 // +kubebuilder:pruning:PreserveUnknownFields
 type PullMetricExporter struct {
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -705,6 +716,7 @@ type MetricProducer struct {
 	// +optional
 	OpenCensus *OpenCensusMetricProducer `json:"opencensus,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -892,6 +904,7 @@ type LogRecordProcessor struct {
 	// +optional
 	Simple *SimpleLogRecordProcessor `json:"simple,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
@@ -945,6 +958,7 @@ type LogRecordExporter struct {
 	// +optional
 	Console *ConsoleExporterConfig `json:"console,omitempty"`
 
+	// Extensions holds /development experimental properties and SDK extension plugins.
 	Extensions map[string]json.RawMessage `json:"-"`
 }
 
