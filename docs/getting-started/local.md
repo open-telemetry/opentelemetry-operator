@@ -5,6 +5,9 @@ into a local `kind` cluster using the `prepare-e2e` target. (If you only want to
 operator binary against an existing cluster without webhooks, see
 [Deployment with webhooks](../../CONTRIBUTING.md#deployment-with-webhooks).)
 
+This guide is scoped to running the operator in a local cluster. For unit tests and the
+e2e suites, see [Testing](../../CONTRIBUTING.md#testing).
+
 ## Prerequisites
 
 - Docker (or a compatible container runtime)
