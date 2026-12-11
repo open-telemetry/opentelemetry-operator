@@ -67,23 +67,25 @@ var ownedUnreferencedRBACTypes = []client.Object{
 // OpenTelemetryCollectorReconciler reconciles a OpenTelemetryCollector object.
 type OpenTelemetryCollectorReconciler struct {
 	client.Client
-	recorder events.EventRecorder
-	scheme   *runtime.Scheme
-	log      logr.Logger
-	config   config.Config
-	reviewer *internalRbac.Reviewer
-	upgrade  *upgrade.VersionUpgrade
+	recorder       events.EventRecorder
+	scheme         *runtime.Scheme
+	log            logr.Logger
+	config         config.Config
+	reviewer       *internalRbac.Reviewer
+	authzKeySource internalRbac.AuthorizationKeySource
+	upgrade        *upgrade.VersionUpgrade
 }
 
 // Params is the set of options to build a new OpenTelemetryCollectorReconciler.
 type Params struct {
 	client.Client
-	Recorder events.EventRecorder
-	Scheme   *runtime.Scheme
-	Log      logr.Logger
-	Config   config.Config
-	Reviewer *internalRbac.Reviewer
-	Version  version.Version
+	Recorder       events.EventRecorder
+	Scheme         *runtime.Scheme
+	Log            logr.Logger
+	Config         config.Config
+	Reviewer       *internalRbac.Reviewer
+	AuthzKeySource internalRbac.AuthorizationKeySource
+	Version        version.Version
 }
 
 func (r *OpenTelemetryCollectorReconciler) findOtelOwnedObjects(ctx context.Context, params manifests.Params) (map[types.UID]client.Object, error) {
@@ -163,7 +165,10 @@ func (r *OpenTelemetryCollectorReconciler) GetParams(ctx context.Context, instan
 		Log:      r.log,
 		Scheme:   r.scheme,
 		Recorder: r.recorder,
-		Reviewer: r.reviewer,
+	}
+	// A nil *Reviewer stored in the interface would not compare equal to nil.
+	if r.reviewer != nil {
+		p.Reviewer = r.reviewer
 	}
 
 	// generate the target allocator CR from the collector CR
@@ -239,13 +244,14 @@ func NewReconciler(p Params) *OpenTelemetryCollectorReconciler {
 	}
 
 	r := &OpenTelemetryCollectorReconciler{
-		Client:   p.Client,
-		log:      p.Log,
-		scheme:   p.Scheme,
-		config:   p.Config,
-		recorder: p.Recorder,
-		reviewer: p.Reviewer,
-		upgrade:  up,
+		Client:         p.Client,
+		log:            p.Log,
+		scheme:         p.Scheme,
+		config:         p.Config,
+		recorder:       p.Recorder,
+		reviewer:       p.Reviewer,
+		authzKeySource: p.AuthzKeySource,
+		upgrade:        up,
 	}
 	return r
 }
@@ -328,6 +334,11 @@ func (r *OpenTelemetryCollectorReconciler) Reconcile(ctx context.Context, req ct
 	}
 
 	desiredObjects, buildErr := BuildCollector(params)
+	if buildErr == nil {
+		// Reconciliation has no requesting user, so automatic RBAC is limited to what an
+		// authorized admission approved or what it granted before.
+		desiredObjects, buildErr = collector.AuthorizeRBACManifests(ctx, params, r.authzKeySource, desiredObjects)
+	}
 	if buildErr != nil {
 		return collectorStatus.HandleReconcileStatus(ctx, log, params, instance, buildErr)
 	}

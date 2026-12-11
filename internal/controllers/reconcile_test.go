@@ -49,6 +49,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/controllers"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/internal/naming"
+	"github.com/open-telemetry/opentelemetry-operator/internal/otelconfig"
 	"github.com/open-telemetry/opentelemetry-operator/internal/version"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/collector/upgrade"
 )
@@ -1223,6 +1224,12 @@ service:
 
 	clientErr = reconciler.Create(t.Context(), otelcol)
 	require.NoError(t, clientErr)
+
+	// The collector has no authorization annotation, so the operator keeps the RBAC that
+	// automatic RBAC granted it earlier and grants nothing new.
+	rules, err := otelconfig.GetAllRbacRules(&otelConfig, logger)
+	require.NoError(t, err)
+	createGrantedClusterRBAC(t, reconciler, cfg, otelcol, rules)
 
 	nsn := types.NamespacedName{Name: otelcol.Name, Namespace: otelcol.Namespace}
 	req := k8sreconcile.Request{

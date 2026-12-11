@@ -11,7 +11,33 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
+	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 )
+
+func TestAnnotationsExcludeRBACAuthorizationStamp(t *testing.T) {
+	// The authorization stamp must not reach child objects or the pod template, regardless of the
+	// annotations filter.
+	otelcol := v1beta1.OpenTelemetryCollector{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "my-instance",
+			Namespace: "my-ns",
+			Annotations: map[string]string{
+				rbac.AuthorizedRulesAnnotation: "deadbeefdeadbeef",
+				"keep-me":                      "yes",
+			},
+		},
+	}
+
+	annotations, err := Annotations(otelcol, nil)
+	require.NoError(t, err)
+	assert.NotContains(t, annotations, rbac.AuthorizedRulesAnnotation, "the stamp must not reach child objects")
+	assert.Equal(t, "yes", annotations["keep-me"], "other annotations must still propagate")
+
+	podAnnotations, err := PodAnnotations(otelcol, nil)
+	require.NoError(t, err)
+	assert.NotContains(t, podAnnotations, rbac.AuthorizedRulesAnnotation, "the stamp must not reach the pod template")
+	assert.Equal(t, "yes", podAnnotations["keep-me"], "other annotations must still propagate to pods")
+}
 
 func TestDefaultAnnotations(t *testing.T) {
 	// prepare

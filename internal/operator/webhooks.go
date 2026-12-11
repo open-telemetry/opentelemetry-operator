@@ -33,7 +33,7 @@ import (
 // SetupWebhooks registers all webhooks on the given manager. The bv parameter can be nil
 // to skip manifest build validation (e.g. in standalone webhook-server mode, pass
 // NewStandaloneBuildValidator; in operator mode, pass the reconciler-based callback).
-func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, autodetector autodetect.AutoDetect, bv wh.BuildValidator) error {
+func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, autodetector autodetect.AutoDetect, bv wh.BuildValidator, authzKey rbac.AuthorizationKeySource) error {
 	logger := ctrl.Log
 
 	var crdMetrics *metrics.Metrics
@@ -57,7 +57,7 @@ func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, rev
 			logger.Info("Fips disabled components", "receivers", receivers, "exporters", exporters, "processors", processors, "extensions", extensions)
 			fipsCheck = fips.NewFipsCheck(receivers, exporters, processors, extensions)
 		}
-		if err := wh.SetupCollectorWebhook(mgr, cfg, reviewer, crdMetrics, bv, fipsCheck); err != nil {
+		if err := wh.SetupCollectorWebhook(mgr, cfg, reviewer, crdMetrics, bv, fipsCheck, authzKey); err != nil {
 			return err
 		}
 	}

@@ -1,0 +1,62 @@
+# annotation-limited-user: may manage OpenTelemetryCollectors, but does not hold the
+# cluster-level get/list/watch on events that the k8s_events receiver requires.
+# annotation-permitted-user: may manage OpenTelemetryCollectors and holds those permissions.
+# The user names are unique to this test, because users are cluster-wide and other tests
+# bind their own users concurrently.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: otc-creator
+rules:
+- apiGroups: ["opentelemetry.io"]
+  resources: ["opentelemetrycollectors"]
+  verbs: ["create", "get", "list", "watch", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: annotation-limited-user-otc-creator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: otc-creator
+subjects:
+- kind: User
+  name: annotation-limited-user
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: annotation-permitted-user-otc-creator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: otc-creator
+subjects:
+- kind: User
+  name: annotation-permitted-user
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: (join('-', [$namespace, 'events-reader']))
+rules:
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: (join('-', [$namespace, 'annotation-permitted-user-events']))
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: (join('-', [$namespace, 'events-reader']))
+subjects:
+- kind: User
+  name: annotation-permitted-user
+  apiGroup: rbac.authorization.k8s.io

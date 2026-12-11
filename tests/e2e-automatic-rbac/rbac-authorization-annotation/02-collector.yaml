@@ -1,0 +1,23 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: annotation-test
+  annotations:
+    # A value the requester wrote. The webhook removes it, because the requester does not
+    # hold the permissions the collector requires.
+    opentelemetry.io/rbac-authorized: forged
+spec:
+  # The operator does not reconcile the collector until step missing-permissions-are-not-granted,
+  # so it cannot act on the permissions the ServiceAccount holds before step
+  # remove-serviceaccount-permissions removes them.
+  managementState: unmanaged
+  config:
+    receivers:
+      k8s_events: {}
+    exporters:
+      debug: {}
+    service:
+      pipelines:
+        logs:
+          receivers: [k8s_events]
+          exporters: [debug]

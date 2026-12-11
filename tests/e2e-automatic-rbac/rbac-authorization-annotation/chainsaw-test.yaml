@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: rbac-authorization-annotation
+spec:
+  # This test verifies the opentelemetry.io/rbac-authorized annotation:
+  #   1. The webhook removes an annotation value that a requester without the required
+  #      permissions writes.
+  #   2. The operator does not grant a collector without a valid annotation permissions it did
+  #      not grant before, and reports them in a Warning event. A collector applied before
+  #      automatic RBAC was enabled is in this state; here the ServiceAccount's permissions are
+  #      also removed while the collector is unmanaged, so that it holds none at all.
+  #   3. Annotating the collector as a user who holds the permissions sets a valid annotation,
+  #      and the operator then grants them.
+  steps:
+  - name: setup-test-subjects
+    try:
+    - apply:
+        file: 01-install.yaml
+    - script:
+        timeout: 60s
+        content: |
+          # With this binding the operator would grant the ServiceAccount nothing new, so
+          # annotation-limited-user may create the collector.
+          kubectl create clusterrolebinding "$NAMESPACE-annotation-sa-events" \
+            --clusterrole="$NAMESPACE-events-reader" \
+            --serviceaccount="$NAMESPACE:annotation-test-collector"
+          for i in $(seq 1 30); do
+            if kubectl auth can-i watch events -A --as=annotation-permitted-user >/dev/null 2>&1 &&
+               kubectl auth can-i watch events -A --as=system:serviceaccount:$NAMESPACE:annotation-test-collector >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "RBAC propagation timed out"
+          exit 1
+    cleanup:
+    - script:
+        content: |
+          kubectl delete clusterrolebinding "$NAMESPACE-annotation-sa-events" --ignore-not-found
+  - name: limited-user-annotation-is-removed
+    try:
+    - script:
+        timeout: 60s
+        content: |
+          # Retry while the webhook endpoint is not ready yet right after the operator rolls out.
+          for i in $(seq 1 30); do
+            if out=$(kubectl apply \
+                --namespace $NAMESPACE \
+                --as=annotation-limited-user \
+                -f 02-collector.yaml 2>&1); then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "the collector was not created within the timeout: $out"
+          exit 1
+    - script:
+        content: |
+          kubectl get opentelemetrycollector annotation-test \
+            --namespace $NAMESPACE \
+            -o jsonpath='{.metadata.annotations.opentelemetry\.io/rbac-authorized}'
+        check:
+          ($error == null): true
+          ($stdout): ''
+  - name: remove-serviceaccount-permissions
+    try:
+    - script:
+        timeout: 60s
+        content: |
+          kubectl delete clusterrolebinding "$NAMESPACE-annotation-sa-events"
+          for i in $(seq 1 30); do
+            if [ "$(kubectl auth can-i watch events -A --as=system:serviceaccount:$NAMESPACE:annotation-test-collector 2>/dev/null)" = no ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "the ServiceAccount still holds the events permissions"
+          exit 1
+  - name: missing-permissions-are-not-granted
+    try:
+    - patch:
+        file: 04-managed.yaml
+    - assert:
+        file: 04-assert.yaml
+    - error:
+        file: 04-error.yaml
+    - script:
+        content: |
+          answer=$(kubectl auth can-i watch events -A --as=system:serviceaccount:$NAMESPACE:annotation-test-collector 2>/dev/null)
+          if [ "$answer" != no ]; then
+            echo "expected the ServiceAccount not to hold the events permissions, got: $answer"
+            exit 1
+          fi
+    - script:
+        timeout: 60s
+        content: |
+          for i in $(seq 1 30); do
+            message=$(kubectl get events --namespace $NAMESPACE \
+              --field-selector involvedObject.name=annotation-test,reason=RBACPermissionsWithheld \
+              -o jsonpath='{.items[*].message}')
+            case "$message" in
+              *"opentelemetry.io/rbac-authorized=update"*) exit 0 ;;
+            esac
+            sleep 2
+          done
+          echo "no RBACPermissionsWithheld event on the collector: $message"
+          exit 1
+  - name: authorized-user-annotation-grants-permissions
+    try:
+    - script:
+        content: |
+          kubectl annotate opentelemetrycollector annotation-test \
+            --namespace $NAMESPACE \
+            --as=annotation-permitted-user \
+            --overwrite \
+            opentelemetry.io/rbac-authorized=update
+        check:
+          ($error == null): true
+    - assert:
+        file: 05-assert.yaml
+    - script:
+        content: |
+          kubectl get opentelemetrycollector annotation-test \
+            --namespace $NAMESPACE \
+            -o jsonpath='{.metadata.annotations.opentelemetry\.io/rbac-authorized}'
+        check:
+          ($error == null): true
+          ($stdout != '' && $stdout != 'update'): true

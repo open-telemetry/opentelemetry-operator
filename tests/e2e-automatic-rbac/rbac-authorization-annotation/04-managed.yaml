@@ -1,0 +1,6 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: annotation-test
+spec:
+  managementState: managed

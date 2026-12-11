@@ -31,6 +31,7 @@ import (
 
 	"github.com/open-telemetry/opentelemetry-operator/internal/apiserverendpoints"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect"
+	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/autodetectutils"
 	"github.com/open-telemetry/opentelemetry-operator/internal/components"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
@@ -39,11 +40,16 @@ import (
 
 var setupLog = ctrl.Log.WithName("setup")
 
+// authorizationKeySecretName is the Secret in the operator namespace that holds the key of the
+// RBAC authorization stamp.
+const authorizationKeySecretName = "opentelemetry-operator-rbac-authz"
+
 // SetupResult holds the results of common manager setup, shared between operator and webhook commands.
 type SetupResult struct {
 	Manager           ctrl.Manager
 	Clientset         kubernetes.Interface
 	Reviewer          *rbac.Reviewer
+	AuthzKeySource    rbac.AuthorizationKeySource
 	Config            config.Config
 	RestConfig        *rest.Config
 	InitialTLSProfile configv1.TLSProfileSpec
@@ -140,6 +146,15 @@ func SetupManager(cfg *config.Config, configFile string, opts zap.Options, schem
 
 	reviewer := rbac.NewReviewer(clientset)
 
+	// The authorization key is kept in a Secret in the operator namespace so that the webhook and
+	// the controller agree on it when they run as separate deployments.
+	var authzKeySource rbac.AuthorizationKeySource
+	if operatorNamespace, nsErr := autodetectutils.GetOperatorNamespace(); nsErr == nil && operatorNamespace != "" {
+		authzKeySource = rbac.NewSecretAuthorizationKeySource(clientset, operatorNamespace, authorizationKeySecretName)
+	} else {
+		setupLog.Info("the operator namespace is unknown, automatic RBAC grants only permissions that ServiceAccounts already hold", "error", nsErr)
+	}
+
 	configLog := ctrl.Log.WithName("config")
 	ad, err := autodetect.New(restConfig, reviewer)
 	if err != nil {
@@ -159,6 +174,7 @@ func SetupManager(cfg *config.Config, configFile string, opts zap.Options, schem
 		Manager:           mgr,
 		Clientset:         clientset,
 		Reviewer:          reviewer,
+		AuthzKeySource:    authzKeySource,
 		Config:            *cfg,
 		RestConfig:        restConfig,
 		InitialTLSProfile: initialTLSProfile,

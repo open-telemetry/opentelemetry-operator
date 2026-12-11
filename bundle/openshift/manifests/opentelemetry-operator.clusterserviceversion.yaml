@@ -89,7 +89,7 @@ metadata:
     categories: Logging & Tracing,Monitoring,Observability
     certified: "false"
     containerImage: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator
-    createdAt: "2026-12-02T20:56:35Z"
+    createdAt: "2026-12-11T17:35:51Z"
     description: Provides the OpenTelemetry components, including the Collector
     operators.operatorframework.io/builder: operator-sdk-v1.29.0
     operators.operatorframework.io/project_layout: go.kubebuilder.io/v3
@@ -673,6 +673,13 @@ spec:
                   secretName: opentelemetry-operator-webhook-service-cert
       permissions:
       - rules:
+        - apiGroups:
+          - ""
+          resources:
+          - secrets
+          verbs:
+          - get
+          - create
         - apiGroups:
           - ""
           resources:

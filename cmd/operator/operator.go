@@ -179,13 +179,14 @@ func runOperator(cfg config.Config, configFile string, opts zap.Options, feature
 	var collectorReconciler *controllers.OpenTelemetryCollectorReconciler
 	if result.Config.CollectorAvailability == collector.Available {
 		collectorReconciler = controllers.NewReconciler(controllers.Params{
-			Client:   mgr.GetClient(),
-			Log:      ctrl.Log.WithName("controllers").WithName("OpenTelemetryCollector"),
-			Scheme:   mgr.GetScheme(),
-			Config:   result.Config,
-			Recorder: mgr.GetEventRecorder("opentelemetry-operator"),
-			Reviewer: result.Reviewer,
-			Version:  v,
+			Client:         mgr.GetClient(),
+			Log:            ctrl.Log.WithName("controllers").WithName("OpenTelemetryCollector"),
+			Scheme:         mgr.GetScheme(),
+			Config:         result.Config,
+			Recorder:       mgr.GetEventRecorder("opentelemetry-operator"),
+			Reviewer:       result.Reviewer,
+			AuthzKeySource: result.AuthzKeySource,
+			Version:        v,
 		})
 
 		if err := collectorReconciler.SetupWithManager(mgr); err != nil {
@@ -299,7 +300,7 @@ func runOperator(cfg config.Config, configFile string, opts zap.Options, feature
 				return warnings
 			}
 		}
-		if err := operatorsetup.SetupWebhooks(ctx, mgr, result.Config, result.Reviewer, result.Autodetector, bv); err != nil {
+		if err := operatorsetup.SetupWebhooks(ctx, mgr, result.Config, result.Reviewer, result.Autodetector, bv, result.AuthzKeySource); err != nil {
 			setupLog.Error(err, "unable to setup webhooks")
 			os.Exit(1)
 		}

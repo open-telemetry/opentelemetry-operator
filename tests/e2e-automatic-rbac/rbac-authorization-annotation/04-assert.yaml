@@ -1,0 +1,13 @@
+# The operator reconciled the collector: the Deployment exists, and the status is set after
+# all the collector's objects, the ClusterRole included, were applied.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: annotation-test-collector
+---
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: annotation-test
+status:
+  (version != null): true
