@@ -305,3 +305,57 @@ func parseInt32List(v string) ([]int32, error) {
 func envVarError(name, value string, err error) error {
 	return fmt.Errorf("invalid value %q for %s: %w", value, name, err)
 }
+
+// DocField is a documentation view of one configurable field, used by the config-docs
+// generator. It is produced from the same tags that drive the runtime consumers.
+// issue: https://github.com/open-telemetry/opentelemetry-operator/issues/3565
+type DocField struct {
+	Group   string
+	YAML    string
+	Flag    string
+	Env     string
+	Default string
+	Usage   string
+}
+
+// DocFields returns the documentable fields.
+func DocFields() []DocField {
+	var out []DocField
+	walkConfig(reflect.ValueOf(New()), "", func(fs fieldSpec) {
+		if fs.group == "" {
+			return
+		}
+		def := defaultString(fs.value)
+		if fs.manual {
+			def = ""
+		}
+		out = append(out, DocField{
+			Group:   fs.group,
+			YAML:    fs.yaml,
+			Flag:    fs.flag,
+			Env:     fs.env,
+			Default: def,
+			Usage:   fs.usage,
+		})
+	})
+	return out
+}
+
+func defaultString(v reflect.Value) string {
+	switch v.Kind() {
+	case reflect.String:
+		return v.String()
+	case reflect.Bool:
+		return strconv.FormatBool(v.Bool())
+	case reflect.Int, reflect.Int32, reflect.Int64:
+		return strconv.FormatInt(v.Int(), 10)
+	case reflect.Slice:
+		values := make([]string, 0, v.Len())
+		for i := 0; i < v.Len(); i++ {
+			values = append(values, defaultString(v.Index(i)))
+		}
+		return strings.Join(values, ",")
+	default:
+		return ""
+	}
+}
