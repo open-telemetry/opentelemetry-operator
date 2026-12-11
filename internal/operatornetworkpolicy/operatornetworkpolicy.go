@@ -41,6 +41,7 @@ type networkPolicy struct {
 	operatorPodName            string
 	webhookPort                int32
 	metricsPort                int32
+	endpointSlicePort          int32
 	apiServerPodSelector       *metav1.LabelSelector
 	apiServerNamespaceSelector *metav1.LabelSelector
 
@@ -143,6 +144,7 @@ func (n *networkPolicy) Start(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	n.endpointSlicePort = n.tracker.EndpointSlicePort()
 	n.apiServerEndpoints = endpoints
 
 	if err := n.createOrUpdateNetworkPolicy(ctx, ownerRef, endpoints); err != nil {
@@ -211,11 +213,14 @@ func (n *networkPolicy) handleEndpointSliceEvent(ctx context.Context, ownerRef [
 	n.logger.Info("API server endpoints changed, updating NetworkPolicy")
 
 	oldEndpoints := n.apiServerEndpoints
+	oldPort := n.endpointSlicePort
+	n.endpointSlicePort = n.tracker.EndpointSlicePort()
 	n.apiServerEndpoints = newEndpoints
 
 	if err := n.createOrUpdateNetworkPolicy(ctx, ownerRef, newEndpoints); err != nil {
 		n.logger.Error(err, "Failed to update NetworkPolicy after endpoint change")
 		n.apiServerEndpoints = oldEndpoints
+		n.endpointSlicePort = oldPort
 	}
 }
 
@@ -259,8 +264,8 @@ func (n *networkPolicy) buildNetworkPolicy(ownerRef []metav1.OwnerReference, end
 	}
 
 	if n.apiServerPodSelector != nil || n.apiServerNamespaceSelector != nil {
-		if len(endpoints) > 0 {
-			port := intstr.FromInt32(endpoints[0].Port)
+		if n.endpointSlicePort > 0 {
+			port := intstr.FromInt32(n.endpointSlicePort)
 			np.Spec.Egress = append(np.Spec.Egress, networkingv1.NetworkPolicyEgressRule{
 				Ports: []networkingv1.NetworkPolicyPort{
 					{Protocol: &tcp, Port: &port},

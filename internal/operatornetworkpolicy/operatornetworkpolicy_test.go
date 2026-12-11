@@ -138,6 +138,12 @@ func apiServerEndpointSlice(port int32, addresses ...string) *discoveryv1.Endpoi
 	}
 }
 
+func withEndpointSlicePort(port int32) Option {
+	return func(s *networkPolicy) {
+		s.endpointSlicePort = port
+	}
+}
+
 // buildAndCapture creates a networkPolicy with the given options and returns the built NetworkPolicy.
 func buildAndCapture(t *testing.T, clientset *fake.Clientset, scheme *runtime.Scheme, endpoints []apiserverendpoints.Endpoint, opts ...Option) *networkingv1.NetworkPolicy {
 	t.Helper()
@@ -211,6 +217,7 @@ func TestBuild_CombinedIPBlockAndSelectors(t *testing.T) {
 		WithOperatorPodName(testPodName),
 		WithAPISererPodLabelSelector(podSelector),
 		WithAPISererNamespaceLabelSelector(nsSelector),
+		withEndpointSlicePort(6443),
 	)
 
 	tcp := corev1.ProtocolTCP
@@ -314,6 +321,7 @@ func TestBuild_FullOpenShiftConfig(t *testing.T) {
 		WithAPISererNamespaceLabelSelector(nsSelector),
 		WithWebhookPort(9443),
 		WithMetricsPort(8443),
+		withEndpointSlicePort(6443),
 	)
 
 	tcp := corev1.ProtocolTCP
@@ -339,6 +347,68 @@ func TestBuild_FullOpenShiftConfig(t *testing.T) {
 				},
 			},
 			Egress: []networkingv1.NetworkPolicyEgressRule{
+				{
+					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
+					To: []networkingv1.NetworkPolicyPeer{
+						{IPBlock: &networkingv1.IPBlock{CIDR: "10.0.0.1/32"}},
+						{IPBlock: &networkingv1.IPBlock{CIDR: "10.0.0.2/32"}},
+					},
+				},
+				{
+					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
+					To:    []networkingv1.NetworkPolicyPeer{{PodSelector: podSelector, NamespaceSelector: nsSelector}},
+				},
+			},
+			PolicyTypes: []networkingv1.PolicyType{networkingv1.PolicyTypeIngress, networkingv1.PolicyTypeEgress},
+		},
+	}
+
+	assert.Equal(t, expected, np)
+}
+
+func TestBuild_MixedPortsWithSelectors(t *testing.T) {
+	const namespace = "openshift-opentelemetry-operator"
+	clientset := fake.NewClientset(operatorObjects(namespace)...)
+
+	podSelector := &metav1.LabelSelector{
+		MatchLabels: map[string]string{"apiserver": "true"},
+	}
+	nsSelector := &metav1.LabelSelector{
+		MatchLabels: map[string]string{"kubernetes.io/metadata.name": "openshift-kube-apiserver"},
+	}
+
+	endpoints := []apiserverendpoints.Endpoint{
+		{IP: "10.96.0.1", Port: 443},
+		{IP: "10.0.0.1", Port: 6443},
+		{IP: "10.0.0.2", Port: 6443},
+	}
+	np := buildAndCapture(t, clientset, newTestScheme(), endpoints,
+		WithOperatorNamespace(namespace),
+		WithOperatorPodName(testPodName),
+		WithAPISererPodLabelSelector(podSelector),
+		WithAPISererNamespaceLabelSelector(nsSelector),
+		withEndpointSlicePort(6443),
+	)
+
+	tcp := corev1.ProtocolTCP
+	clusterIPPort := intstr.FromInt32(443)
+	apiServerPort := intstr.FromInt32(6443)
+	expected := &networkingv1.NetworkPolicy{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:            "opentelemetry-operator",
+			Namespace:       namespace,
+			OwnerReferences: ownerRef(),
+		},
+		Spec: networkingv1.NetworkPolicySpec{
+			PodSelector: metav1.LabelSelector{
+				MatchLabels: map[string]string{"app.kubernetes.io/name": "opentelemetry-operator"},
+			},
+			Ingress: []networkingv1.NetworkPolicyIngressRule{{}},
+			Egress: []networkingv1.NetworkPolicyEgressRule{
+				{
+					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &clusterIPPort}},
+					To:    []networkingv1.NetworkPolicyPeer{{IPBlock: &networkingv1.IPBlock{CIDR: "10.96.0.1/32"}}},
+				},
 				{
 					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
 					To: []networkingv1.NetworkPolicyPeer{
