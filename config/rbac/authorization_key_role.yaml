@@ -1,0 +1,15 @@
+# The operator reads, and on first use creates, the Secret holding the automatic RBAC authorization
+# key in its own namespace. "create" cannot be restricted by resourceName, so it is granted by a Role
+# in the operator namespace instead of the cluster-scoped secrets permission.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: authorization-key-role
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  verbs:
+  - get
+  - create

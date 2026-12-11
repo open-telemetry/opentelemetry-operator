@@ -128,7 +128,9 @@ func Build(params manifests.Params) ([]client.Object, error) {
 		resourceManifests = append(resourceManifests, httpRoute)
 	}
 
-	return resourceManifests, nil
+	// Reconciliation has no requesting user, so automatic RBAC is limited to what an authorized
+	// admission approved or the ServiceAccount already holds.
+	return authorizeRBACManifests(params, resourceManifests)
 }
 
 func needsCheckSaPermissions(params manifests.Params) bool {

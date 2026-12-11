@@ -15,6 +15,7 @@ import (
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	authzv1 "k8s.io/api/authorization/v1"
 	v1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
@@ -26,8 +27,10 @@ import (
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	"k8s.io/apimachinery/pkg/util/uuid"
 	"k8s.io/client-go/kubernetes"
+	fakeclientset "k8s.io/client-go/kubernetes/fake"
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
+	kubeTesting "k8s.io/client-go/testing"
 	"k8s.io/client-go/tools/events"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -213,7 +216,7 @@ func TestMain(m *testing.M) {
 	}
 	reviewer := rbac.NewReviewer(clientset)
 
-	if err = wh.SetupCollectorWebhook(mgr, config.New(), reviewer, nil, nil, nil); err != nil {
+	if err = wh.SetupCollectorWebhook(mgr, config.New(), reviewer, nil, nil, nil, nil); err != nil {
 		fmt.Printf("failed to SetupWebhookWithManager: %v", err)
 		os.Exit(1)
 	}
@@ -522,4 +525,19 @@ func populateObjectIfExists(t testing.TB, object client.Object, namespacedName t
 
 func getConfigMapSHAFromString(cfg v1beta1.Config) (string, error) {
 	return manifestutils.GetConfigMapSHA(cfg)
+}
+
+// allowAllReviewer returns an rbac.Reviewer that approves every SubjectAccessReview, so the
+// ServiceAccount is seen as already holding the rules automatic RBAC would grant.
+func allowAllReviewer() *rbac.Reviewer {
+	c := fakeclientset.NewClientset()
+	c.PrependReactor("create", "subjectaccessreviews", func(action kubeTesting.Action) (bool, runtime.Object, error) {
+		sar, ok := action.(kubeTesting.CreateAction).GetObject().DeepCopyObject().(*authzv1.SubjectAccessReview)
+		if !ok || sar == nil {
+			return false, nil, nil
+		}
+		sar.Status = authzv1.SubjectAccessReviewStatus{Allowed: true}
+		return true, sar, nil
+	})
+	return rbac.NewReviewer(c)
 }

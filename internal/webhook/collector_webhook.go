@@ -22,6 +22,7 @@ import (
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
+	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/autodetectutils"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/certmanager"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
@@ -59,6 +60,10 @@ type CollectorWebhook struct {
 	bv       BuildValidator
 	fips     fips.FIPSCheck
 	recorder events.EventRecorder
+	// authzKey provides the key of the RBAC authorization stamp. Without a key no stamp is set.
+	authzKey rbac.AuthorizationKeySource
+	// operatorUser is the username of the operator's ServiceAccount, or empty when unknown.
+	operatorUser string
 }
 
 func (c CollectorWebhook) Default(ctx context.Context, otelcol *v1beta1.OpenTelemetryCollector) error {
@@ -115,6 +120,10 @@ func (c CollectorWebhook) Default(ctx context.Context, otelcol *v1beta1.OpenTele
 	// restarts after a cluster TLS profile change.
 	events, err := otelconfig.ApplyDefaults(&otelcol.Spec.Config, c.logger)
 	if err != nil {
+		return err
+	}
+	// Runs after ApplyDefaults so that the configuration, and with it the required RBAC, is final.
+	if err := c.setAuthorizationStamp(ctx, otelcol); err != nil {
 		return err
 	}
 	if c.recorder != nil {
@@ -589,19 +598,40 @@ func NewCollectorWebhook(
 	fips fips.FIPSCheck,
 ) *CollectorWebhook {
 	return &CollectorWebhook{
-		logger:   logger,
-		scheme:   scheme,
-		cfg:      cfg,
-		reviewer: reviewer,
-		recorder: recorder,
-		metrics:  metrics,
-		bv:       bv,
-		fips:     fips,
+		logger:       logger,
+		scheme:       scheme,
+		cfg:          cfg,
+		reviewer:     reviewer,
+		recorder:     recorder,
+		metrics:      metrics,
+		bv:           bv,
+		fips:         fips,
+		operatorUser: operatorUserFromEnv(),
 	}
 }
 
-func SetupCollectorWebhook(mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, metrics *metrics.Metrics, bv BuildValidator, fipsCheck fips.FIPSCheck) error {
-	cvw := NewCollectorWebhook(mgr.GetLogger().WithValues("handler", "CollectorWebhook", "version", "v1beta1"), mgr.GetScheme(), cfg, reviewer, mgr.GetEventRecorder("opentelemetry-operator"), metrics, bv, fipsCheck)
+// WithAuthorizationKey sets the source of the RBAC authorization stamp key.
+func (c *CollectorWebhook) WithAuthorizationKey(authzKey rbac.AuthorizationKeySource) *CollectorWebhook {
+	c.authzKey = authzKey
+	return c
+}
+
+// operatorUserFromEnv returns the username of the operator's ServiceAccount, built from the
+// NAMESPACE and SERVICE_ACCOUNT_NAME environment variables, or "" when either is unset.
+func operatorUserFromEnv() string {
+	ns, err := autodetectutils.GetOperatorNamespace()
+	if err != nil || ns == "" {
+		return ""
+	}
+	sa, err := autodetectutils.GetOperatorServiceAccount()
+	if err != nil || sa == "" {
+		return ""
+	}
+	return fmt.Sprintf("system:serviceaccount:%s:%s", ns, sa)
+}
+
+func SetupCollectorWebhook(mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, metrics *metrics.Metrics, bv BuildValidator, fipsCheck fips.FIPSCheck, authzKey rbac.AuthorizationKeySource) error {
+	cvw := NewCollectorWebhook(mgr.GetLogger().WithValues("handler", "CollectorWebhook", "version", "v1beta1"), mgr.GetScheme(), cfg, reviewer, mgr.GetEventRecorder("opentelemetry-operator"), metrics, bv, fipsCheck).WithAuthorizationKey(authzKey)
 	return ctrl.NewWebhookManagedBy(mgr, &v1beta1.OpenTelemetryCollector{}).
 		WithValidator(cvw).
 		WithDefaulter(cvw).

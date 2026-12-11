@@ -27,5 +27,8 @@ type Params struct {
 	ClusterObservability v1alpha1.ClusterObservability
 	Config               config.Config
 	Reviewer             rbac.SAReviewer
-	ErrorAsWarning       bool
+	// AuthzKeySource provides the key of the RBAC authorization stamp. Without a key no stamp is
+	// valid.
+	AuthzKeySource rbac.AuthorizationKeySource
+	ErrorAsWarning bool
 }

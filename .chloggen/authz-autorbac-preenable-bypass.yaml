@@ -1,0 +1,27 @@
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: bug_fix
+
+# The name of the component, or a single word describing the area of concern, (e.g. collector, target allocator, auto-instrumentation, opamp, github action)
+component: collector
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Grant automatic RBAC to a collector's ServiceAccount only when a user allowed to grant it applied the collector.
+
+# One or more tracking issues related to the change
+issues: [6041]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+# These lines will be padded with 2 spaces and then inserted directly into the document.
+# Use pipe (|) for multiline entries.
+subtext: |
+  The permission check of automatic RBAC ran only when a collector was applied while the operator
+  could create RBAC. A collector applied earlier was granted its permissions without any check once
+  the operator was allowed to create RBAC.
+  The collector webhook now records an `opentelemetry.io/rbac-authorized` annotation when the user
+  holds all the permissions the collector requires, and the operator grants permissions the
+  collector's ServiceAccount does not hold only for collectors with a valid annotation.
+  The annotation is keyed by a Secret the operator creates in its namespace, so the operator needs
+  get and create permissions on Secrets in its namespace.
+  After an upgrade, permissions the collector's ServiceAccount holds are kept. Missing permissions,
+  including those a new operator version requires, are granted after a user who holds them sets the
+  annotation on the collector. See docs/collector/security.md.

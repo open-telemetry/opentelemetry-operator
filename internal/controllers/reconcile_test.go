@@ -49,6 +49,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/controllers"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/internal/naming"
+	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/version"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/collector/upgrade"
 )
@@ -1640,6 +1641,11 @@ func IsOwnedBy(obj metav1.Object, owner *v1beta1.OpenTelemetryCollector) bool {
 
 func createTestReconcilerWithVersion(t *testing.T, ctx context.Context, cfg config.Config, v version.Version) *controllers.OpenTelemetryCollectorReconciler {
 	t.Helper()
+	return createTestReconcilerWithReviewer(t, ctx, cfg, v, allowAllReviewer())
+}
+
+func createTestReconcilerWithReviewer(t *testing.T, ctx context.Context, cfg config.Config, v version.Version, reviewer *rbac.Reviewer) *controllers.OpenTelemetryCollectorReconciler {
+	t.Helper()
 	// we need to set up caches for our reconciler
 	runtimeCluster, err := runtimecluster.New(restCfg, func(options *runtimecluster.Options) {
 		options.Scheme = testScheme
@@ -1661,6 +1667,7 @@ func createTestReconcilerWithVersion(t *testing.T, ctx context.Context, cfg conf
 		Recorder: events.NewFakeRecorder(20),
 		Config:   cfg,
 		Version:  v,
+		Reviewer: reviewer,
 	})
 	err = reconciler.SetupCaches(runtimeCluster)
 	require.NoError(t, err)

@@ -233,6 +233,8 @@ func TestBuild(t *testing.T) {
 			name: "rbac available adds cluster role manifests",
 			params: manifests.Params{
 				Log: logger,
+				// The ServiceAccount already holds the rules, so they are granted without a stamp.
+				Reviewer: &fakeAuthzReviewer{allow: allowAll},
 				OtelCol: v1beta1.OpenTelemetryCollector{
 					Spec: v1beta1.OpenTelemetryCollectorSpec{
 						Mode: v1beta1.ModeDeployment,
@@ -259,6 +261,40 @@ func TestBuild(t *testing.T) {
 				},
 			},
 			expectedObjects: 7,
+			wantErr:         false,
+		},
+		{
+			name: "rbac available without authorization adds no cluster role manifests",
+			params: manifests.Params{
+				Log: logger,
+				// No authorization stamp, and the ServiceAccount does not hold the rules.
+				Reviewer: &fakeAuthzReviewer{allow: denyAll},
+				OtelCol: v1beta1.OpenTelemetryCollector{
+					Spec: v1beta1.OpenTelemetryCollectorSpec{
+						Mode: v1beta1.ModeDeployment,
+						Config: v1beta1.Config{
+							Processors: &v1beta1.AnyConfig{
+								Object: map[string]any{
+									"k8sattributes": map[string]any{},
+								},
+							},
+							Service: v1beta1.Service{
+								Pipelines: map[string]*v1beta1.Pipeline{
+									"traces": {
+										Processors: []string{"k8sattributes"},
+									},
+								},
+							},
+						},
+					},
+				},
+				Config: config.Config{
+					Internal: config.Internal{
+						CreateClusterRBACPermissions: autoRbac.Available,
+					},
+				},
+			},
+			expectedObjects: 5,
 			wantErr:         false,
 		},
 		{

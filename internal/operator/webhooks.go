@@ -33,7 +33,7 @@ import (
 // SetupWebhooks registers all webhooks on the given manager. The bv parameter can be nil
 // to skip manifest build validation (e.g. in standalone webhook-server mode, pass
 // NewStandaloneBuildValidator; in operator mode, pass the reconciler-based callback).
-func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, autodetector autodetect.AutoDetect, bv wh.BuildValidator) error {
+func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, autodetector autodetect.AutoDetect, bv wh.BuildValidator, authzKey rbac.AuthorizationKeySource) error {
 	logger := ctrl.Log
 
 	var crdMetrics *metrics.Metrics
@@ -57,7 +57,7 @@ func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, rev
 			logger.Info("Fips disabled components", "receivers", receivers, "exporters", exporters, "processors", processors, "extensions", extensions)
 			fipsCheck = fips.NewFipsCheck(receivers, exporters, processors, extensions)
 		}
-		if err := wh.SetupCollectorWebhook(mgr, cfg, reviewer, crdMetrics, bv, fipsCheck); err != nil {
+		if err := wh.SetupCollectorWebhook(mgr, cfg, reviewer, crdMetrics, bv, fipsCheck, authzKey); err != nil {
 			return err
 		}
 	}
@@ -92,7 +92,7 @@ func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, rev
 
 // NewStandaloneBuildValidator creates a BuildValidator that works without the collector
 // reconciler. It constructs manifests.Params directly from the manager and config.
-func NewStandaloneBuildValidator(mgr ctrl.Manager, cfg config.Config, reviewer rbac.SAReviewer) wh.BuildValidator {
+func NewStandaloneBuildValidator(mgr ctrl.Manager, cfg config.Config, reviewer rbac.SAReviewer, authzKey rbac.AuthorizationKeySource) wh.BuildValidator {
 	return func(ctx context.Context, col v1beta1.OpenTelemetryCollector) admission.Warnings {
 		var warnings admission.Warnings
 		p := manifests.Params{
@@ -103,6 +103,7 @@ func NewStandaloneBuildValidator(mgr ctrl.Manager, cfg config.Config, reviewer r
 			Scheme:         mgr.GetScheme(),
 			Recorder:       mgr.GetEventRecorder("opentelemetry-operator"),
 			Reviewer:       reviewer,
+			AuthzKeySource: authzKey,
 			ErrorAsWarning: true,
 		}
 		p.Config.CertManagerAvailability = cfg.GetCertManagerAvailability()
