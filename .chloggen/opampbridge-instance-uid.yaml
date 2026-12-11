@@ -1,0 +1,8 @@
+change_type: enhancement
+component: opamp
+note: Preserve the OpAMP Bridge instance UID across pod replacements.
+issues: [5902]
+subtext: |
+  When OPAMP_BRIDGE_RESOURCE_UID is set, the startup UID is derived from the Kubernetes cluster and OpAMPBridge resource UIDs.
+  Existing operator-mode bridges report a new instance UID the first time they start with this variable set.
+  Bridges started without it, including those managed by older Operator versions, generate a random UUIDv7 at startup (the existing behavior).
