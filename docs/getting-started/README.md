@@ -1,5 +1,6 @@
 # Getting started
 
+- [Running the operator in a local cluster](local.md)
 - [Upgrading](upgrading.md)
 - [Compatibility & support](compatibility.md)
 

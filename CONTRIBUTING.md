@@ -105,6 +105,13 @@ Build the manifests, install the CRD and run the operator as a local process:
 make install run
 ```
 
+### Run the operator in a local cluster
+
+`make install run` needs a Kubernetes API server on the host and leaves the webhooks
+ineffective, as [Deployment with webhooks](#deployment-with-webhooks) explains. To run
+the operator in a kind cluster on your laptop, with its webhooks served by cert-manager,
+see [Running the operator in a local cluster](docs/getting-started/local.md).
+
 ### Deployment with webhooks
 
 When running `make run`, the webhooks aren't effective as it starts the manager in the local machine instead of in-cluster. To test the webhooks, you'll need to:
