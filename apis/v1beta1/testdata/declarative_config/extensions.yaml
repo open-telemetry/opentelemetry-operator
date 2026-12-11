@@ -1,0 +1,18 @@
+file_format: "0.4"
+experimental_field/development:
+  key: value
+custom_extension: 42
+tracer_provider:
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: http://collector:4318
+          zipkin:
+            endpoint: http://zipkin:9411/api/v2/spans
+  sampler:
+    parent_based:
+      root:
+        always_on: {}
+    custom_sampler:
+      rate: 0.1
