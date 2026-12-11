@@ -8,7 +8,7 @@ component: operator
 note: Fix operator NetworkPolicy pod-based egress rule using the ClusterIP service port (443) instead of the EndpointSlice port (6443).
 
 # One or more tracking issues related to the change
-issues: []
+issues: [6040]
 
 # (Optional) One or more lines of additional information to render under the primary note.
 # These lines will be padded with 2 spaces and then inserted directly into the document.
