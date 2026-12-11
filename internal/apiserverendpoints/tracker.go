@@ -123,6 +123,17 @@ func (t *Tracker) Endpoints(ctx context.Context) ([]Endpoint, time.Duration, err
 	return sortEndpoints(live), expiresIn, nil
 }
 
+// EndpointSlicePort returns the port from the most recently read EndpointSlices,
+// or zero if no EndpointSlice entries have been read yet.
+func (t *Tracker) EndpointSlicePort() int32 {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for ep := range t.present {
+		return ep.Port
+	}
+	return 0
+}
+
 // WaitForEndpoints is like Endpoints, but first waits for the cache to start and sync. Use it outside of
 // reconcilers, which only run after the cache is synced.
 func (t *Tracker) WaitForEndpoints(ctx context.Context) ([]Endpoint, time.Duration, error) {
