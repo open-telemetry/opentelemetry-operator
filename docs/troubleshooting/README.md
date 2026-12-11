@@ -32,3 +32,12 @@ Running the Operator with the parameters `--zap-encoder=json`, `--zap-message-ke
 {"severity":"INFO","timestamp":"2024-05-07T16:23:35+02:00","msg":"Webhooks are disabled, operator is running an unsupported mode","ENABLE_WEBHOOKS":"false"}
 {"severity":"INFO","timestamp":"2024-05-07T16:23:35+02:00","logger":"setup","msg":"starting manager"}
 ```
+
+## Pod Mutation Metrics
+
+The pod mutation webhook, which handles sidecar injection and auto-instrumentation, never blocks pod creation. When it fails to handle a request, the pod is created without the change and the failure is only visible in the Operator logs and events. The Operator metrics endpoint exposes two counters that can be used to alert on these failures:
+
+- `opentelemetry_operator_pod_mutation_requests_total`: pod admission requests handled by the webhook.
+- `opentelemetry_operator_pod_mutation_errors_total`: requests the webhook failed to handle. The `stage` label is one of `decode`, `namespace_lookup`, `mutate` or `marshal`. For the `mutate` stage, the `mutator` label is `sidecar` or `instrumentation`.
+
+For example, `sum(rate(opentelemetry_operator_pod_mutation_errors_total{mutator="instrumentation"}[5m]))` shows how often auto-instrumentation failed.
