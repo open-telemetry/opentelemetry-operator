@@ -11,8 +11,10 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 	"time"
 
+	"github.com/gofrs/flock"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/rest"
@@ -44,6 +46,9 @@ type Environment struct {
 //   - BinaryAssetsDirectory is populated from SetupEnvtestDefaultBinaryAssetsDirectory.
 //   - The kube-apiserver advertise-address is set to 127.0.0.1 so that sandbox
 //     environments without a default network route work correctly.
+//
+// Calls to Start from test processes that share BinaryAssetsDirectory run one
+// at a time, see lockBinaryAssetsDirectory.
 func Start(env *ctrlenvtest.Environment, scheme *runtime.Scheme) (*Environment, error) {
 	binaryAssetsDir, err := ctrlenvtest.SetupEnvtestDefaultBinaryAssetsDirectory()
 	if err != nil {
@@ -64,6 +69,15 @@ func Start(env *ctrlenvtest.Environment, scheme *runtime.Scheme) (*Environment, 
 	env.ControlPlane.GetAPIServer().Configure().Set("advertise-address", "127.0.0.1")
 	env.ControlPlane.GetAPIServer().Configure().Set("endpoint-reconciler-type", "none")
 
+	if binaryAssetsDir != "" {
+		unlock, lockErr := lockBinaryAssetsDirectory(binaryAssetsDir)
+		if lockErr != nil {
+			fmt.Printf("starting without the envtest binary assets lock: %v\n", lockErr)
+		} else {
+			defer unlock()
+		}
+	}
+
 	cfg, err := env.Start()
 	if err != nil {
 		return nil, fmt.Errorf("failed to start testEnv: %w", err)
@@ -79,6 +93,22 @@ func Start(env *ctrlenvtest.Environment, scheme *runtime.Scheme) (*Environment, 
 		Config: cfg,
 		Client: k8sClient,
 	}, nil
+}
+
+// lockBinaryAssetsDirectory takes an exclusive file lock in dir and returns a
+// function that releases it. envtest writes downloaded binaries into dir in
+// place and uses any file it finds there, so processes that share dir must not
+// start at the same time: one could run a kube-apiserver that another is still
+// writing ("text file busy").
+func lockBinaryAssetsDirectory(dir string) (func(), error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, fmt.Errorf("failed to create envtest binary assets directory %s: %w", dir, err)
+	}
+	lock := flock.New(filepath.Join(dir, ".lock"))
+	if err := lock.Lock(); err != nil {
+		return nil, fmt.Errorf("failed to lock envtest binary assets directory %s: %w", dir, err)
+	}
+	return func() { _ = lock.Unlock() }, nil
 }
 
 // Stop stops the test environment and returns any error.
