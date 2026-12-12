@@ -1,0 +1,8 @@
+change_type: bug_fix
+component: collector
+note: Fix collector deletion hanging when the operator may create only cluster-scoped or only namespace-scoped RBAC.
+issues: [6044]
+subtext: |
+  The collector finalizer listed ClusterRoles, ClusterRoleBindings, Roles and RoleBindings, including types the operator
+  may not list. Such a list never returned, so the collector stayed in deletion and the operator stopped reconciling
+  all other collectors. The finalizer now lists only the RBAC types the operator may create.

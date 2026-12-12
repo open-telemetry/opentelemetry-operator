@@ -23,18 +23,21 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	policyV1 "k8s.io/api/policy/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"k8s.io/client-go/kubernetes/scheme"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/events"
 	controllerruntime "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	k8sconfig "sigs.k8s.io/controller-runtime/pkg/client/config"
 	runtimecluster "sigs.k8s.io/controller-runtime/pkg/cluster"
+	ctrlenvtest "sigs.k8s.io/controller-runtime/pkg/envtest"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	k8sreconcile "sigs.k8s.io/controller-runtime/pkg/reconcile"
 	"sigs.k8s.io/yaml"
@@ -1261,6 +1264,132 @@ service:
 	require.Error(t, clientErr)
 }
 
+// TestOpenTelemetryCollectorReconciler_FinalizerWithPartialRBACPermissions checks that a collector is deleted when the
+// operator may manage only one scope of RBAC, cluster or namespaced. Listing a type the operator may not list through
+// the cached client never returns: its informer waits for a sync that a forbidden list never completes.
+func TestOpenTelemetryCollectorReconciler_FinalizerWithPartialRBACPermissions(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		// rbacResources are the RBAC resources the operator may manage.
+		rbacResources []string
+		internal      config.Internal
+		// filterNamespace makes the k8sattributes processor watch another namespace, which gets a Role.
+		filterNamespace bool
+	}{
+		{
+			name:          "cluster-rbac-only",
+			rbacResources: []string{"clusterroles", "clusterrolebindings"},
+			internal: config.Internal{
+				CreateClusterRBACPermissions:    autoRBAC.Available,
+				CreateNamespacedRBACPermissions: autoRBAC.NotAvailable,
+			},
+		},
+		{
+			name:          "namespaced-rbac-only",
+			rbacResources: []string{"roles", "rolebindings"},
+			internal: config.Internal{
+				CreateClusterRBACPermissions:    autoRBAC.NotAvailable,
+				CreateNamespacedRBACPermissions: autoRBAC.Available,
+			},
+			filterNamespace: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			testCtx := t.Context()
+			ns, err := createRandomNamespace(testCtx, k8sClient)
+			require.NoError(t, err)
+			watchedNs, err := createRandomNamespace(testCtx, k8sClient)
+			require.NoError(t, err)
+
+			userName := "operator-" + tc.name
+			grant := &rbacv1.ClusterRole{
+				ObjectMeta: metav1.ObjectMeta{Name: userName},
+				Rules: []rbacv1.PolicyRule{
+					{
+						APIGroups: []string{"", "apps", "autoscaling", "policy", "networking.k8s.io", "opentelemetry.io", "route.openshift.io"},
+						Resources: []string{"*"},
+						Verbs:     []string{"*"},
+					},
+					{
+						APIGroups: []string{"rbac.authorization.k8s.io"},
+						Resources: tc.rbacResources,
+						Verbs:     []string{"*"},
+					},
+				},
+			}
+			require.NoError(t, k8sClient.Create(testCtx, grant))
+			binding := &rbacv1.ClusterRoleBinding{
+				ObjectMeta: metav1.ObjectMeta{Name: userName},
+				RoleRef:    rbacv1.RoleRef{APIGroup: rbacv1.GroupName, Kind: "ClusterRole", Name: userName},
+				Subjects:   []rbacv1.Subject{{APIGroup: rbacv1.GroupName, Kind: rbacv1.UserKind, Name: userName}},
+			}
+			require.NoError(t, k8sClient.Create(testCtx, binding))
+			t.Cleanup(func() {
+				_ = k8sClient.Delete(context.Background(), binding)
+				_ = k8sClient.Delete(context.Background(), grant)
+			})
+			user, err := testEnv.AddUser(ctrlenvtest.User{Name: userName}, restCfg)
+			require.NoError(t, err)
+
+			processor := map[string]any{}
+			if tc.filterNamespace {
+				processor["filter"] = map[string]any{"namespace": watchedNs.Name}
+			}
+			otelcol := &v1beta1.OpenTelemetryCollector{
+				ObjectMeta: metav1.ObjectMeta{Name: "otel-k8sattrs", Namespace: ns.Name},
+				Spec: v1beta1.OpenTelemetryCollectorSpec{
+					Mode: v1beta1.ModeDeployment,
+					Config: v1beta1.Config{
+						Receivers:  v1beta1.AnyConfig{Object: map[string]any{"otlp": map[string]any{"protocols": map[string]any{"grpc": map[string]any{}}}}},
+						Processors: &v1beta1.AnyConfig{Object: map[string]any{"k8sattributes": processor}},
+						Exporters:  v1beta1.AnyConfig{Object: map[string]any{"debug": map[string]any{}}},
+						Service: v1beta1.Service{Pipelines: map[string]*v1beta1.Pipeline{
+							"traces": {Receivers: []string{"otlp"}, Processors: []string{"k8sattributes"}, Exporters: []string{"debug"}},
+						}},
+					},
+				},
+			}
+			cfg := config.Config{
+				CollectorImage:          "default-collector",
+				TargetAllocatorImage:    "default-ta-allocator",
+				CollectorConfigMapEntry: "collector.yaml",
+				Internal:                tc.internal,
+			}
+			reconciler := createTestReconcilerWithRestConfig(t, testCtx, user.Config(), cfg, version.Get())
+			require.NoError(t, reconciler.Create(testCtx, otelcol))
+
+			req := k8sreconcile.Request{NamespacedName: types.NamespacedName{Name: otelcol.Name, Namespace: otelcol.Namespace}}
+			_, err = reconciler.Reconcile(testCtx, req)
+			require.NoError(t, err)
+
+			var rbacObject client.Object
+			var rbacKey types.NamespacedName
+			if tc.filterNamespace {
+				rbacObject = &rbacv1.Role{}
+				rbacKey = types.NamespacedName{Name: naming.Role(otelcol.Name, watchedNs.Name), Namespace: watchedNs.Name}
+			} else {
+				rbacObject = &rbacv1.ClusterRole{}
+				rbacKey = types.NamespacedName{Name: naming.ClusterRole(otelcol.Name, otelcol.Namespace)}
+			}
+			require.NoError(t, k8sClient.Get(testCtx, rbacKey, rbacObject), "the collector's RBAC was not created")
+
+			require.NoError(t, reconciler.Delete(testCtx, otelcol))
+			// A reconcile that waits for an informer that never syncs only returns when its context ends.
+			deleteCtx, cancelDelete := context.WithTimeout(testCtx, 15*time.Second)
+			defer cancelDelete()
+			_, err = reconciler.Reconcile(deleteCtx, req)
+			require.NoError(t, err)
+
+			assert.EventuallyWithT(t, func(collect *assert.CollectT) {
+				getErr := k8sClient.Get(testCtx, req.NamespacedName, &v1beta1.OpenTelemetryCollector{})
+				assert.True(collect, apierrors.IsNotFound(getErr), "collector still exists: %v", getErr)
+			}, 10*time.Second, 100*time.Millisecond)
+			err = k8sClient.Get(testCtx, rbacKey, rbacObject)
+			assert.True(t, apierrors.IsNotFound(err), "the collector's RBAC was not deleted: %v", err)
+		})
+	}
+}
+
 func TestUpgrade(t *testing.T) {
 	testCtx := t.Context()
 
@@ -1640,8 +1769,15 @@ func IsOwnedBy(obj metav1.Object, owner *v1beta1.OpenTelemetryCollector) bool {
 
 func createTestReconcilerWithVersion(t *testing.T, ctx context.Context, cfg config.Config, v version.Version) *controllers.OpenTelemetryCollectorReconciler {
 	t.Helper()
+	return createTestReconcilerWithRestConfig(t, ctx, restCfg, cfg, v)
+}
+
+// createTestReconcilerWithRestConfig creates a reconciler whose cached client uses the given REST configuration, so
+// tests can run it as a user with limited permissions.
+func createTestReconcilerWithRestConfig(t *testing.T, ctx context.Context, rc *rest.Config, cfg config.Config, v version.Version) *controllers.OpenTelemetryCollectorReconciler {
+	t.Helper()
 	// we need to set up caches for our reconciler
-	runtimeCluster, err := runtimecluster.New(restCfg, func(options *runtimecluster.Options) {
+	runtimeCluster, err := runtimecluster.New(rc, func(options *runtimecluster.Options) {
 		options.Scheme = testScheme
 		options.Client.Cache = &client.CacheOptions{
 			EnableReadYourWritesConsistency: new(true),
