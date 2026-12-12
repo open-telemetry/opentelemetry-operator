@@ -52,16 +52,27 @@ import (
 
 const collectorOwnerKind = "OpenTelemetryCollector"
 
-// ownedUnreferencedRBACTypes lists RBAC object types that do not carry an
-// owner reference: cluster-scoped objects (ClusterRole, ClusterRoleBinding)
-// and namespace-scoped objects created in a different namespace than the
-// collector CR (Role, RoleBinding for filter.namespace). These are cleaned
-// up explicitly by the finalizer.
-var ownedUnreferencedRBACTypes = []client.Object{
-	&rbacv1.ClusterRole{},
-	&rbacv1.ClusterRoleBinding{},
-	&rbacv1.Role{},
-	&rbacv1.RoleBinding{},
+// unreferencedRBACTypes returns the RBAC object types that do not carry an
+// owner reference and that the operator may manage: cluster-scoped objects
+// (ClusterRole, ClusterRoleBinding) and namespace-scoped objects created in a
+// different namespace than the collector CR (Role, RoleBinding for
+// filter.namespace). These are cleaned up explicitly by the finalizer.
+// A type the operator may not list is left out, and its kind is returned in
+// skippedKinds: the cached client waits for its informer to sync, which never
+// happens when the list is forbidden.
+// See open-telemetry/opentelemetry-operator#6044.
+func unreferencedRBACTypes(cfg config.Config) (objectTypes []client.Object, skippedKinds []string) {
+	if cfg.Internal.CreateClusterRBACPermissions == rbac.Available {
+		objectTypes = append(objectTypes, &rbacv1.ClusterRole{}, &rbacv1.ClusterRoleBinding{})
+	} else {
+		skippedKinds = append(skippedKinds, "ClusterRole", "ClusterRoleBinding")
+	}
+	if cfg.Internal.CreateNamespacedRBACPermissions == rbac.Available {
+		objectTypes = append(objectTypes, &rbacv1.Role{}, &rbacv1.RoleBinding{})
+	} else {
+		skippedKinds = append(skippedKinds, "Role", "RoleBinding")
+	}
+	return objectTypes, skippedKinds
 }
 
 // OpenTelemetryCollectorReconciler reconciles a OpenTelemetryCollector object.
@@ -112,13 +123,12 @@ func (r *OpenTelemetryCollectorReconciler) findOtelOwnedObjects(ctx context.Cont
 
 // findUnreferencedRBACObjects finds RBAC objects that do not carry an owner
 // reference (cluster-scoped and cross-namespace namespace-scoped objects).
-func (r *OpenTelemetryCollectorReconciler) findUnreferencedRBACObjects(ctx context.Context, params manifests.Params) (map[types.UID]client.Object, error) {
+func (r *OpenTelemetryCollectorReconciler) findUnreferencedRBACObjects(ctx context.Context, params manifests.Params, objectTypes []client.Object) (map[types.UID]client.Object, error) {
 	ownedObjects := map[types.UID]client.Object{}
 	listOps := &client.ListOptions{
-		LabelSelector: labels.SelectorFromSet(
-			manifestutils.SelectorLabels(params.OtelCol.ObjectMeta, collector.ComponentOpenTelemetryCollector)),
+		LabelSelector: unreferencedRBACSelector(params),
 	}
-	for _, objectType := range ownedUnreferencedRBACTypes {
+	for _, objectType := range objectTypes {
 		objs, err := getList(ctx, r, objectType, listOps)
 		if err != nil {
 			return nil, err
@@ -126,6 +136,11 @@ func (r *OpenTelemetryCollectorReconciler) findUnreferencedRBACObjects(ctx conte
 		maps.Copy(ownedObjects, objs)
 	}
 	return ownedObjects, nil
+}
+
+// unreferencedRBACSelector selects the RBAC objects created for the collector.
+func unreferencedRBACSelector(params manifests.Params) labels.Selector {
+	return labels.SelectorFromSet(manifestutils.SelectorLabels(params.OtelCol.ObjectMeta, collector.ComponentOpenTelemetryCollector))
 }
 
 // getCollectorConfigMapsToKeep gets ConfigMaps the controller would normally delete, but which we want to keep around
@@ -406,14 +421,21 @@ func rbacEnabled(cfg config.Config) bool {
 
 func (r *OpenTelemetryCollectorReconciler) finalizeCollector(ctx context.Context, params manifests.Params) error {
 	// RBAC objects without owner references need to be deleted explicitly.
-	if rbacEnabled(params.Config) {
-		objects, err := r.findUnreferencedRBACObjects(ctx, params)
-		if err != nil {
-			return err
-		}
-		return deleteObjects(ctx, r.Client, r.log, objects)
+	objectTypes, skippedKinds := unreferencedRBACTypes(params.Config)
+	if len(skippedKinds) > 0 {
+		r.log.Info("The operator cannot manage these RBAC kinds, so objects of these kinds created for the collector earlier, if any, are not deleted",
+			"opentelemetrycollector", client.ObjectKeyFromObject(&params.OtelCol),
+			"kinds", skippedKinds,
+			"selector", unreferencedRBACSelector(params).String())
 	}
-	return nil
+	if len(objectTypes) == 0 {
+		return nil
+	}
+	objects, err := r.findUnreferencedRBACObjects(ctx, params, objectTypes)
+	if err != nil {
+		return err
+	}
+	return deleteObjects(ctx, r.Client, r.log, objects)
 }
 
 func maybeAddFinalizer(params manifests.Params, instance *v1beta1.OpenTelemetryCollector) bool {
