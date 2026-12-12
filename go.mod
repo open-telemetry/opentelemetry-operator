@@ -26,7 +26,7 @@ require (
 	github.com/oklog/run v1.2.0
 	github.com/oklog/ulid/v2 v2.1.2
 	github.com/open-telemetry/opamp-go v0.25.0
-	github.com/openshift/api v0.0.0-20261123012947-9ac77f18ba5d
+	github.com/openshift/api v0.0.0-20261212112708-0310bd2fdb3b
 	github.com/operator-framework/api v0.47.1
 	github.com/operator-framework/operator-lib v0.19.0
 	github.com/prometheus-operator/prometheus-operator v0.94.2
