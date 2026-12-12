@@ -107,9 +107,6 @@ var componentParsers = []components.Parser{
 	components.NewSinglePortParserBuilder("sapm", 7276).
 		WithTargetPort(7276).
 		MustBuild(),
-	components.NewSinglePortParserBuilder("signalfx", 9943).
-		WithTargetPort(9943).
-		MustBuild(),
 	components.NewSinglePortParserBuilder("splunk_hec", 8088).
 		WithTargetPort(8088).
 		MustBuild(),
