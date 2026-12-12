@@ -52,16 +52,23 @@ import (
 
 const collectorOwnerKind = "OpenTelemetryCollector"
 
-// ownedUnreferencedRBACTypes lists RBAC object types that do not carry an
-// owner reference: cluster-scoped objects (ClusterRole, ClusterRoleBinding)
-// and namespace-scoped objects created in a different namespace than the
-// collector CR (Role, RoleBinding for filter.namespace). These are cleaned
-// up explicitly by the finalizer.
-var ownedUnreferencedRBACTypes = []client.Object{
-	&rbacv1.ClusterRole{},
-	&rbacv1.ClusterRoleBinding{},
-	&rbacv1.Role{},
-	&rbacv1.RoleBinding{},
+// unreferencedRBACTypes returns the RBAC object types that do not carry an
+// owner reference and that the operator may manage: cluster-scoped objects
+// (ClusterRole, ClusterRoleBinding) and namespace-scoped objects created in a
+// different namespace than the collector CR (Role, RoleBinding for
+// filter.namespace). These are cleaned up explicitly by the finalizer.
+// A type the operator may not list is left out: the cached client waits for
+// its informer to sync, which never happens when the list is forbidden.
+// See open-telemetry/opentelemetry-operator#6044.
+func unreferencedRBACTypes(cfg config.Config) []client.Object {
+	var objectTypes []client.Object
+	if cfg.Internal.CreateClusterRBACPermissions == rbac.Available {
+		objectTypes = append(objectTypes, &rbacv1.ClusterRole{}, &rbacv1.ClusterRoleBinding{})
+	}
+	if cfg.Internal.CreateNamespacedRBACPermissions == rbac.Available {
+		objectTypes = append(objectTypes, &rbacv1.Role{}, &rbacv1.RoleBinding{})
+	}
+	return objectTypes
 }
 
 // OpenTelemetryCollectorReconciler reconciles a OpenTelemetryCollector object.
@@ -118,7 +125,7 @@ func (r *OpenTelemetryCollectorReconciler) findUnreferencedRBACObjects(ctx conte
 		LabelSelector: labels.SelectorFromSet(
 			manifestutils.SelectorLabels(params.OtelCol.ObjectMeta, collector.ComponentOpenTelemetryCollector)),
 	}
-	for _, objectType := range ownedUnreferencedRBACTypes {
+	for _, objectType := range unreferencedRBACTypes(params.Config) {
 		objs, err := getList(ctx, r, objectType, listOps)
 		if err != nil {
 			return nil, err
