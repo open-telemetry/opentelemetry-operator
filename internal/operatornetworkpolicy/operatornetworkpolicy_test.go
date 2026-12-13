@@ -642,6 +642,54 @@ func TestHandleEndpointSliceEvent_UpdatesOnIPChange(t *testing.T) {
 	assert.Equal(t, "10.0.0.6/32", np.Spec.Egress[0].To[1].IPBlock.CIDR)
 }
 
+func TestHandleEndpointSliceEvent_UpdatesPortFromTracker(t *testing.T) {
+	const namespace = "openshift-opentelemetry-operator"
+
+	tracker := newTestTracker(t, apiServerEndpointSlice(6443, "10.0.0.5", "10.0.0.6"))
+	clientset := fake.NewClientset(operatorObjects(namespace)...)
+
+	podSelector := &metav1.LabelSelector{
+		MatchLabels: map[string]string{"apiserver": "true"},
+	}
+	nsSelector := &metav1.LabelSelector{
+		MatchLabels: map[string]string{"kubernetes.io/metadata.name": "openshift-kube-apiserver"},
+	}
+
+	n := NewOperatorNetworkPolicy(clientset, newTestScheme(),
+		WithOperatorNamespace(namespace),
+		WithOperatorPodName(testPodName),
+		WithTracker(tracker),
+		WithAPISererPodLabelSelector(podSelector),
+		WithAPISererNamespaceLabelSelector(nsSelector),
+		WithLogger(logr.Discard()),
+	).(*networkPolicy)
+
+	ctx := context.Background()
+	ref, err := n.getOwnerReference(ctx)
+	require.NoError(t, err)
+
+	oldEndpoints := []apiserverendpoints.Endpoint{
+		{IP: "10.0.0.1", Port: 6443},
+	}
+	n.apiServerEndpoints = oldEndpoints
+	n.endpointSlicePort = 9999
+	err = n.createOrUpdateNetworkPolicy(ctx, ref, oldEndpoints)
+	require.NoError(t, err)
+
+	n.handleEndpointSliceEvent(ctx, ref)
+
+	assert.Equal(t, int32(6443), n.endpointSlicePort, "endpointSlicePort should be updated from the tracker")
+
+	np, err := clientset.NetworkingV1().NetworkPolicies(namespace).Get(ctx, networkPolicyName, metav1.GetOptions{})
+	require.NoError(t, err)
+	require.Len(t, np.Spec.Egress, 2, "should have IP-block rule and pod-selector rule")
+
+	tcp := corev1.ProtocolTCP
+	expectedPort := intstr.FromInt32(6443)
+	assert.Equal(t, []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &expectedPort}}, np.Spec.Egress[1].Ports,
+		"pod-selector egress rule should use the port from the tracker")
+}
+
 func TestHandleEndpointSliceEvent_NoUpdateWhenEndpointsSame(t *testing.T) {
 	const namespace = "test-ns"
 
