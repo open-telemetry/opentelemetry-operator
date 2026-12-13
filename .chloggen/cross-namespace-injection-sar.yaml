@@ -1,0 +1,47 @@
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: breaking
+
+# The name of the component, or a single word describing the area of concern, (e.g. collector, target allocator, auto-instrumentation, opamp, github action)
+component: collector, auto-instrumentation
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Add SubjectAccessReview authorization for cross-namespace sidecar and auto-instrumentation injection, controlled by the operator.injection.crossnamespace.authorization feature gate (enabled by default).
+
+# One or more tracking issues related to the change
+issues: [6051]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+# These lines will be padded with 2 spaces and then inserted directly into the document.
+# Use pipe (|) for multiline entries.
+subtext: |
+  When a pod annotation references a Collector or Instrumentation in a different namespace, the operator
+  now checks that the pod's ServiceAccount has get access on the referenced resource in the target namespace.
+  If the check fails, injection is skipped and a warning is logged. Same-namespace injection is unaffected.
+
+  To authorize cross-namespace sidecar injection, create a Role and RoleBinding in the Collector's namespace:
+  ```yaml
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: Role
+  metadata:
+    name: otel-collector-reader
+    namespace: otel-system # namespace where the OpenTelemetryCollector lives
+  rules:
+  - apiGroups: ["opentelemetry.io"]
+    resources: ["opentelemetrycollectors"]
+    verbs: ["get"]
+  ---
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    name: allow-sidecar-injection
+    namespace: otel-system # namespace where the OpenTelemetryCollector lives
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: otel-collector-reader
+  subjects:
+  - kind: ServiceAccount
+    name: default # the pod's ServiceAccount
+    namespace: app-namespace # namespace where the pod runs
+  ```
+  For auto-instrumentation, replace `opentelemetrycollectors` with `instrumentations` in the Role.

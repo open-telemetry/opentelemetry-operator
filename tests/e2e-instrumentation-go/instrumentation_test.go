@@ -22,6 +22,7 @@ import (
 	"go.opentelemetry.io/collector/pdata/ptrace"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
+	rbacv1 "k8s.io/api/rbac/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/e2e-framework/pkg/envconf"
@@ -334,6 +335,16 @@ func instrumentationFeature(tc testCase, appData func(context.Context, *testing.
 			e2e.DumpNamespaceOnFailure(ctx, t, cfg, ns)
 			e2e.AllowSampleAppIDsOnOpenShift(ctx, t, cfg, ns)
 
+			// Cross-namespace injection requires the pod's SA to have get access
+			// on the Instrumentation in the target namespace (SAR check).
+			if tc.externalInstrumentation {
+				if inject, ok := data["Inject"]; ok {
+					if instNS, _, ok := strings.Cut(inject, "/"); ok {
+						grantCrossNamespaceAccess(ctx, t, cfg, instNS, ns)
+					}
+				}
+			}
+
 			sink = e2e.DeployOTLPSink(ctx, t, cfg, ns, sinkImage)
 			if !tc.externalInstrumentation {
 				e2e.Apply(ctx, t, cfg, ns, render(tc.instrumentation, instrumentationImages))
@@ -367,6 +378,37 @@ func instrumentationFeature(tc testCase, appData func(context.Context, *testing.
 			return ctx
 		}).
 		Feature()
+}
+
+// grantCrossNamespaceAccess creates a Role and RoleBinding in instNS that
+// allows the default ServiceAccount in appNS to get Instrumentations. This
+// satisfies the cross-namespace injection SAR check.
+func grantCrossNamespaceAccess(ctx context.Context, t *testing.T, cfg *envconf.Config, instNS, appNS string) {
+	t.Helper()
+	roleName := "inst-reader"
+	e2e.ApplyObjects(ctx, t, cfg, instNS,
+		&rbacv1.Role{
+			ObjectMeta: metav1.ObjectMeta{Name: roleName},
+			Rules: []rbacv1.PolicyRule{{
+				APIGroups: []string{"opentelemetry.io"},
+				Resources: []string{"instrumentations"},
+				Verbs:     []string{"get"},
+			}},
+		},
+		&rbacv1.RoleBinding{
+			ObjectMeta: metav1.ObjectMeta{Name: roleName},
+			RoleRef: rbacv1.RoleRef{
+				APIGroup: "rbac.authorization.k8s.io",
+				Kind:     "Role",
+				Name:     roleName,
+			},
+			Subjects: []rbacv1.Subject{{
+				Kind:      "ServiceAccount",
+				Name:      "default",
+				Namespace: appNS,
+			}},
+		},
+	)
 }
 
 // caseByName returns a copy of the named table entry, for tests that derive a

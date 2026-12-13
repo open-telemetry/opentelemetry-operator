@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: cross-namespace-injection-sar
+spec:
+  # This test verifies the cross-namespace injection SAR authorization check.
+  #
+  # Scenario 1 (denied): A deployment references a collector in another namespace
+  # but the pod's ServiceAccount has no RBAC to get the collector. The sidecar
+  # must NOT be injected.
+  #
+  # Scenario 2 (allowed): After granting the ServiceAccount get access on
+  # opentelemetrycollectors in the collector namespace, a new deployment
+  # referencing the same collector must get the sidecar injected.
+  steps:
+  - name: install-collector-in-other-namespace
+    try:
+    - apply:
+        file: 00-install.yaml
+  - name: deploy-without-rbac
+    try:
+    - script:
+        timeout: 30s
+        content: |
+          COLLECTOR_NS="${NAMESPACE}-collector"
+          sed "s/__COLLECTOR_NS__/$COLLECTOR_NS/g" 01-deploy-without-rbac.yaml | \
+            kubectl apply --namespace "$NAMESPACE" -f -
+    - script:
+        timeout: 120s
+        content: |
+          kubectl rollout status deployment/app-without-rbac --namespace "$NAMESPACE" --timeout=90s
+    - script:
+        timeout: 30s
+        content: |
+          ALL_CONTAINERS=$(kubectl get pods -l app=app-without-rbac --namespace "$NAMESPACE" \
+            -o jsonpath='{.items[0].spec.containers[*].name} {.items[0].spec.initContainers[*].name}')
+          echo "All containers: $ALL_CONTAINERS"
+          if echo "$ALL_CONTAINERS" | grep -q "otc-container"; then
+            echo "FAIL: sidecar was injected without RBAC"
+            exit 1
+          fi
+          echo "PASS: sidecar was not injected (SAR denied)"
+  - name: install-rbac
+    try:
+    - script:
+        timeout: 30s
+        content: |
+          COLLECTOR_NS="${NAMESPACE}-collector"
+          sed -e "s/__COLLECTOR_NS__/$COLLECTOR_NS/g" -e "s/__APP_NS__/$NAMESPACE/g" \
+            02-install-rbac.yaml | kubectl apply -f -
+    - script:
+        timeout: 60s
+        content: |
+          COLLECTOR_NS="${NAMESPACE}-collector"
+          for i in $(seq 1 30); do
+            if kubectl auth can-i get opentelemetrycollectors.opentelemetry.io \
+              --as="system:serviceaccount:${NAMESPACE}:default" -n "$COLLECTOR_NS" 2>/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "RBAC propagation timed out"
+          exit 1
+  - name: deploy-with-rbac
+    try:
+    - script:
+        timeout: 30s
+        content: |
+          COLLECTOR_NS="${NAMESPACE}-collector"
+          sed "s/__COLLECTOR_NS__/$COLLECTOR_NS/g" 03-deploy-with-rbac.yaml | \
+            kubectl apply --namespace "$NAMESPACE" -f -
+    - assert:
+        file: 03-assert-sidecar.yaml

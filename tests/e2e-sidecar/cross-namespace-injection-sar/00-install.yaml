@@ -1,0 +1,27 @@
+# Create a separate namespace for the collector and deploy a sidecar-mode
+# OpenTelemetryCollector into it.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: (join('-', [$namespace, 'collector']))
+---
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: sidecar-cross-ns
+  namespace: (join('-', [$namespace, 'collector']))
+spec:
+  mode: sidecar
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc: {}
+    exporters:
+      debug: {}
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          exporters: [debug]

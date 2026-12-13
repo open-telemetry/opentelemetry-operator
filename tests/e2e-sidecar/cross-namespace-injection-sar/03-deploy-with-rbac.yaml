@@ -1,0 +1,24 @@
+# Deploy a second workload in the test namespace that references the same
+# collector. RBAC is now in place, so the SAR check should allow the
+# cross-namespace injection — the pod should get the sidecar.
+#
+# Uses __COLLECTOR_NS__ placeholder; substituted by the script step.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-with-rbac
+spec:
+  selector:
+    matchLabels:
+      app: app-with-rbac
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: app-with-rbac
+      annotations:
+        sidecar.opentelemetry.io/inject: "__COLLECTOR_NS__/sidecar-cross-ns"
+    spec:
+      containers:
+      - name: myapp
+        image: ghcr.io/open-telemetry/opentelemetry-operator/e2e-test-app-python:main
