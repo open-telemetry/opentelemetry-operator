@@ -625,6 +625,33 @@ spec:
                 additionalProperties:
                   type: string
                 type: object
+              oauth2:
+                properties:
+                  clientId:
+                    type: string
+                  clientIdFile:
+                    type: string
+                  clientSecretFile:
+                    type: string
+                  endpointParams:
+                    additionalProperties:
+                      type: string
+                    type: object
+                  expiryBuffer:
+                    type: string
+                  scopes:
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  timeout:
+                    type: string
+                  tokenUrl:
+                    type: string
+                required:
+                - clientSecretFile
+                - tokenUrl
+                type: object
               podAnnotations:
                 additionalProperties:
                   type: string

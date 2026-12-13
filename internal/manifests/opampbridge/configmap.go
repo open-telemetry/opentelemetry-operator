@@ -8,6 +8,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
+	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests/manifestutils"
 	"github.com/open-telemetry/opentelemetry-operator/internal/naming"
@@ -37,6 +38,10 @@ func ConfigMap(params manifests.Params) (*corev1.ConfigMap, error) {
 
 	if len(params.OpAMPBridge.Spec.Headers) > 0 {
 		config["headers"] = params.OpAMPBridge.Spec.Headers
+	}
+
+	if params.OpAMPBridge.Spec.OAuth2 != nil {
+		config["oauth2"] = oauth2Config(params.OpAMPBridge.Spec.OAuth2)
 	}
 
 	if params.OpAMPBridge.Spec.Proxy != nil {
@@ -73,4 +78,31 @@ func ConfigMap(params manifests.Params) (*corev1.ConfigMap, error) {
 			OpAMPBridgeFilename: string(configYAML),
 		},
 	}, nil
+}
+
+// oauth2Config writes durations as strings, since yaml.v2 writes metav1.Duration as a nested struct.
+func oauth2Config(oauth2 *v1alpha1.OpAMPBridgeOAuth2Config) map[string]any {
+	config := map[string]any{
+		"clientSecretFile": oauth2.ClientSecretFile,
+		"tokenUrl":         oauth2.TokenURL,
+	}
+	if oauth2.ClientID != "" {
+		config["clientId"] = oauth2.ClientID
+	}
+	if oauth2.ClientIDFile != "" {
+		config["clientIdFile"] = oauth2.ClientIDFile
+	}
+	if len(oauth2.Scopes) > 0 {
+		config["scopes"] = oauth2.Scopes
+	}
+	if len(oauth2.EndpointParams) > 0 {
+		config["endpointParams"] = oauth2.EndpointParams
+	}
+	if oauth2.Timeout != nil {
+		config["timeout"] = oauth2.Timeout.Duration
+	}
+	if oauth2.ExpiryBuffer != nil {
+		config["expiryBuffer"] = oauth2.ExpiryBuffer.Duration
+	}
+	return config
 }

@@ -1679,3 +1679,43 @@ func TestAgent_Start_ProxyConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestAgent_Start_OAuth2Config(t *testing.T) {
+	tests := []struct {
+		name           string
+		oauth2         *config.OAuth2Config
+		wantHeaderFunc bool
+	}{
+		{
+			name:           "no oauth2",
+			wantHeaderFunc: false,
+		},
+		{
+			name: "oauth2 client credentials",
+			oauth2: &config.OAuth2Config{
+				ClientID:         "opamp-bridge",
+				ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+				TokenURL:         "https://auth.example.com/oauth2/token",
+			},
+			wantHeaderFunc: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockClient := &mockOpampClient{}
+			conf := config.NewConfig(logr.Discard())
+			conf.Endpoint = "wss://127.0.0.1:4320/v1/opamp"
+			conf.OAuth2 = tt.oauth2
+			applier := getFakeApplier(t, conf)
+			mp := newMockProxy(nil, nil, nil)
+			agent := NewAgent(l, applier, conf, mockClient, mp)
+
+			err := agent.Start()
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.wantHeaderFunc, mockClient.settings.HeaderFunc != nil)
+			agent.Shutdown()
+		})
+	}
+}
