@@ -16,6 +16,7 @@ import (
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
+	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 )
 
@@ -305,6 +306,33 @@ func TestTargetAllocator(t *testing.T) {
 			assert.Equal(t, testCase.want, actual)
 		})
 	}
+}
+
+func TestTargetAllocatorFilterAnnotations(t *testing.T) {
+	params := manifests.Params{
+		OtelCol: v1beta1.OpenTelemetryCollector{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: "my-instance",
+				Annotations: map[string]string{
+					"foo":         "1",
+					"app.foo.bar": "1",
+					"kept":        "1",
+				},
+			},
+			Spec: v1beta1.OpenTelemetryCollectorSpec{
+				TargetAllocator: v1beta1.TargetAllocatorEmbedded{
+					Enabled: true,
+				},
+			},
+		},
+		Config: config.Config{
+			AnnotationsFilter: []string{"foo*", "app.*.bar"},
+		},
+	}
+
+	actual, err := TargetAllocator(params)
+	assert.NoError(t, err)
+	assert.Equal(t, map[string]string{"kept": "1"}, actual.Annotations)
 }
 
 func TestTargetAllocatorPreservesExplicitFilterStrategy(t *testing.T) {

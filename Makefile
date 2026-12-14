@@ -6,6 +6,7 @@ e2e-httproute: chainsaw
 VERSION ?= $(shell git describe --tags --match 'v*' | sed 's/^v//')
 VERSION_DATE ?= $(shell date -u +'%Y-%m-%dT%H:%M:%SZ')
 VERSION_PKG ?= github.com/open-telemetry/opentelemetry-operator/internal/version
+TARGETALLOCATOR_VERSION_PKG ?= github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/version
 OTELCOL_VERSION ?= "$(shell awk -F= '/^opentelemetry-collector=/ {print $$2}' versions.txt)"
 OPERATOR_VERSION ?= "$(shell awk -F= '/^operator=/ {print $$2}' versions.txt)"
 TARGETALLOCATOR_VERSION ?= $(shell awk -F= '/^targetallocator=/ {print $$2}' versions.txt)
@@ -276,7 +277,7 @@ must-gather:
 # Build target allocator binary
 .PHONY: targetallocator
 targetallocator:
-	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(ARCH) go build -o cmd/otel-allocator/bin/targetallocator_${ARCH} -trimpath -ldflags "${COMMON_LDFLAGS}" ./cmd/otel-allocator
+	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(ARCH) go build -o cmd/otel-allocator/bin/targetallocator_${ARCH} -trimpath -ldflags "${COMMON_LDFLAGS} -X ${TARGETALLOCATOR_VERSION_PKG}.version=${TARGETALLOCATOR_VERSION}" ./cmd/otel-allocator
 
 # Build opamp bridge binary
 .PHONY: operator-opamp-bridge
@@ -1205,8 +1206,8 @@ chlog-update: chlog-install chlog-insert-components
 chlog-insert-components:
 	@echo "### Components" > components.md
 	@echo "" >>components.md
-	@echo "* [OpenTelemetry Collector - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v${OTELCOL_VERSION})" >>components.md
-	@echo "* [OpenTelemetry Contrib - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v${OTELCOL_VERSION})" >>components.md
+	@echo "* [OpenTelemetry Collector - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v${OTELCOL_VERSION})" >>components.md
+	@echo "* [OpenTelemetry Contrib - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v${OTELCOL_VERSION})" >>components.md
 	@echo "* [Java auto-instrumentation - v${DEFAULT_INSTRUMENTATION_JAVA_VERSION}-${INSTRUMENTATION_JAVA_REVISION}](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v${DEFAULT_INSTRUMENTATION_JAVA_VERSION})" >>components.md
 	@echo "* [.NET auto-instrumentation - v${DEFAULT_INSTRUMENTATION_DOTNET_VERSION}-${INSTRUMENTATION_DOTNET_REVISION}](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/v${DEFAULT_INSTRUMENTATION_DOTNET_VERSION})" >>components.md
 	@echo "* [Node.JS - v${INSTRUMENTATION_NODEJS_VERSION}-${INSTRUMENTATION_NODEJS_REVISION}](https://github.com/open-telemetry/opentelemetry-js-contrib/releases/tag/auto-instrumentations-node-v${INSTRUMENTATION_NODEJS_VERSION})" >>components.md
@@ -1267,7 +1268,7 @@ catalog-push: ## Push a catalog image.
 
 # Tool versions for supply chain securitya
 # renovate: datasource=github-releases depName=sigstore/cosign
-COSIGN_VERSION ?= v2.6.5
+COSIGN_VERSION ?= v2.6.6
 COSIGN ?= $(LOCALBIN)/cosign
 UPLOAD ?= true
 
@@ -1336,11 +1337,11 @@ endif
 	xargs -x -n 50 docker save -o "$(IMAGE_ARCHIVE)" <$(IMAGE_LIST_FILE)
 
 ##@ Validation
-# Check markdown files for broken links using linkspector
+# Check markdown files for broken links using lychee
 .PHONY: markdown-link-check
 markdown-link-check:
-	@command -v linkspector >/dev/null 2>&1 || { \
-		echo "Install: npm install -g @umbrelladocs/linkspector"; \
+	@command -v lychee >/dev/null 2>&1 || { \
+		echo "Install: cargo install lychee"; \
 		exit 1; \
 	}
-	linkspector check
+	lychee --config .github/lychee.toml --root-dir "$(CURDIR)" --verbose --no-progress .

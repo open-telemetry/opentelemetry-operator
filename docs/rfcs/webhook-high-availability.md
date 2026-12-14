@@ -7,7 +7,7 @@ This RFC proposes enabling high availability (HA) for the operator's webhooks by
 This follows the same pattern used by other Kubernetes operators:
 - [cert-manager](https://github.com/cert-manager/cert-manager/tree/master/cmd/webhook) — dedicated `cert-manager-webhook` deployment serves mutating, validating, and conversion webhooks
 - [Kyverno](https://github.com/kyverno/kyverno/tree/main/cmd/kyverno) — separate `admission-controller` deployment handles all admission webhooks
-- [Gatekeeper (OPA)](https://github.com/open-policy-agent/gatekeeper/tree/master/cmd/manager) — webhook deployment separate from audit controller
+- [Gatekeeper (OPA)](https://github.com/open-policy-agent/gatekeeper/blob/master/main.go) — webhook deployment separate from audit controller
 - [Knative Serving](https://github.com/knative/serving/tree/main/cmd/webhook) — dedicated `webhook` deployment for all validation and defaulting
 
 ## Motivation
