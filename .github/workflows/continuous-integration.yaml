@@ -60,6 +60,11 @@ jobs:
     - name: Install tools
       run: make install-tools
 
+    # Test packages that run at the same time would otherwise each download
+    # the envtest binaries into the same directory.
+    - name: Download envtest binaries
+      run: make setup-envtest
+
     - name: "basic checks"
       env:
         KUBEBUILDER_ATTACH_CONTROL_PLANE_OUTPUT: "true"  # Get control plane output in case of envtest errors
