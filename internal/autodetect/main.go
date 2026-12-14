@@ -329,42 +329,40 @@ func (a *autoDetect) GatewayAPIsAvailability() (gatewayapi.ApiAvailability, erro
 
 // ApplyAutoDetect attempts to automatically detect relevant information for this operator.
 func ApplyAutoDetect(autoDetect AutoDetect, c *config.Config, logger logr.Logger) error {
-	logger.V(2).Info("auto-detecting the configuration based on the environment")
-
 	ora, err := autoDetect.OpenShiftRoutesAvailability()
 	if err != nil {
 		return err
 	}
 	c.OpenShiftRoutesAvailability = ora
-	logger.V(2).Info("openshift routes detected", "availability", ora)
+	logger.Info("openshift routes detected", "availability", ora)
 
 	pcrd, err := autoDetect.PrometheusCRsAvailability()
 	if err != nil {
 		return err
 	}
 	c.PrometheusCRAvailability = pcrd
-	logger.V(2).Info("prometheus cr detected", "availability", pcrd)
+	logger.Info("prometheus cr detected", "availability", pcrd)
 
 	rAuto, err := autoDetect.ClusterRBACPermissions(context.Background())
 	if err != nil {
-		logger.V(2).Info("the cluster rbac permissions are not set for the operator", "reason", err)
+		logger.Info("the cluster rbac permissions are not set for the operator", "reason", err)
 	}
 	c.Internal.CreateClusterRBACPermissions = rAuto
-	logger.V(2).Info("create cluster rbac permissions detected", "availability", rAuto)
+	logger.Info("create cluster rbac permissions detected", "availability", rAuto)
 
 	nsRBAC, err := autoDetect.NamespacedRBACPermissions(context.Background())
 	if err != nil {
 		logger.V(2).Info("the namespaced rbac permissions are not set for the operator", "reason", err)
 	}
 	c.Internal.CreateNamespacedRBACPermissions = nsRBAC
-	logger.V(2).Info("create namespaced rbac permissions detected", "availability", nsRBAC)
+	logger.Info("create namespaced rbac permissions detected", "availability", nsRBAC)
 
 	cmAvl, err := autoDetect.CertManagerAvailability(context.Background())
 	if err != nil {
-		logger.V(2).Info("the cert manager crd and permissions are not set for the operator", "reason", err)
+		logger.Info("the cert manager crd and permissions are not set for the operator", "reason", err)
 	}
 	c.CertManagerAvailability = cmAvl
-	logger.V(2).Info("the cert manager crd and permissions are set for the operator", "availability", cmAvl)
+	logger.Info("the cert manager crd and permissions are set for the operator", "availability", cmAvl)
 
 	taAvl, err := autoDetect.TargetAllocatorAvailability()
 	if err != nil {
@@ -385,7 +383,7 @@ func ApplyAutoDetect(autoDetect AutoDetect, c *config.Config, logger logr.Logger
 		return err
 	}
 	c.OpAmpBridgeAvailability = opAvl
-	logger.V(2).Info("determined OpAmpBridge CRD availability", "availability", opAvl)
+	logger.Info("determined OpAmpBridge CRD availability", "availability", opAvl)
 
 	nativeSidecarSupport, err := autoDetect.NativeSidecarSupport()
 	if err != nil {
@@ -393,7 +391,7 @@ func ApplyAutoDetect(autoDetect AutoDetect, c *config.Config, logger logr.Logger
 		return err
 	}
 	c.Internal.NativeSidecarSupport = nativeSidecarSupport
-	logger.V(2).Info("determined native sidecar support", "availability", c.Internal.NativeSidecarSupport)
+	logger.Info("determined native sidecar support", "availability", c.Internal.NativeSidecarSupport)
 
 	gapiAvl, err := autoDetect.GatewayAPIsAvailability()
 	if err != nil {
