@@ -11,6 +11,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
+	"github.com/open-telemetry/opentelemetry-operator/internal/manifests/manifestutils"
 )
 
 // TargetAllocator builds the TargetAllocator CR for the given instance.
@@ -29,7 +30,10 @@ func TargetAllocator(params manifests.Params) (*v1alpha1.TargetAllocator, error)
 	}
 	labels["app.kubernetes.io/managed-by"] = "opentelemetry-operator"
 
-	annotations := maps.Clone(params.OtelCol.Annotations)
+	annotations, err := manifestutils.Annotations(params.OtelCol, params.Config.AnnotationsFilter)
+	if err != nil {
+		return nil, err
+	}
 
 	return &v1alpha1.TargetAllocator{
 		ObjectMeta: metav1.ObjectMeta{

@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/go-logr/logr"
@@ -37,6 +38,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/certmanager"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
+	"github.com/open-telemetry/opentelemetry-operator/internal/fips"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	collectorManifests "github.com/open-telemetry/opentelemetry-operator/internal/manifests/collector"
 	"github.com/open-telemetry/opentelemetry-operator/internal/otelconfig"
@@ -1576,6 +1578,32 @@ func TestOTELColValidatingWebhook(t *testing.T) {
 	}
 }
 
+func TestCollectorMTLSAvailabilityChanges(t *testing.T) {
+	var current atomic.Int64
+	cfg := config.New()
+	cfg.Internal.CertManagerAvailability = func() certmanager.Availability { return certmanager.Availability(current.Load()) }
+	col := v1beta1.OpenTelemetryCollector{
+		Spec: v1beta1.OpenTelemetryCollectorSpec{
+			Mode: v1beta1.ModeStatefulSet,
+			TargetAllocator: v1beta1.TargetAllocatorEmbedded{
+				Enabled: true,
+				Mtls:    &v1beta1.TargetAllocatorMTLS{Enabled: true},
+			},
+		},
+	}
+	require.NoError(t, go_yaml.Unmarshal([]byte(cfgYaml), &col.Spec.Config))
+	w := webhook.NewCollectorWebhook(logr.Discard(), testScheme, cfg, getReviewer(false), nil, nil, nil, nil)
+	for _, availability := range []certmanager.Availability{certmanager.NotAvailable, certmanager.Available, certmanager.NotAvailable} {
+		current.Store(int64(availability))
+		_, err := w.ValidateCreate(t.Context(), &col)
+		if availability == certmanager.Available {
+			require.NoError(t, err)
+		} else {
+			require.ErrorContains(t, err, "cert-manager is not available")
+		}
+	}
+}
+
 func TestCollectorMTLSValidation(t *testing.T) {
 	cfg := v1beta1.Config{}
 	err := go_yaml.Unmarshal([]byte(cfgYaml), &cfg)
@@ -2230,4 +2258,80 @@ func TestValidateRBACPrivilegeEscalation(t *testing.T) {
 			assert.ElementsMatch(t, tt.expectedWarnings, warnings)
 		})
 	}
+}
+
+func TestValidateAutoscalerDoesNotBypassDownstreamChecks(t *testing.T) {
+	maxReplicas := int32(2)
+
+	t.Run("rbac privilege escalation check still runs with autoscaler", func(t *testing.T) {
+		col := k8seventsCollector()
+		col.Spec.Autoscaler = &v1beta1.AutoscalerSpec{MaxReplicas: &maxReplicas}
+		cvw := webhook.NewCollectorWebhook(
+			logr.Discard(),
+			testScheme,
+			config.Config{
+				CollectorImage:       "default-collector",
+				TargetAllocatorImage: "default-ta-allocator",
+				Internal: config.Internal{
+					CreateClusterRBACPermissions: autoRBAC.Available,
+				},
+			},
+			getReviewerDelta(false, false),
+			nil,
+			nil,
+			nil,
+			nil,
+		)
+		ctx := requestContext(context.Background(), authenticationv1.UserInfo{Username: "bob", Groups: []string{"readonly"}})
+
+		_, err := cvw.ValidateCreate(ctx, col.DeepCopy())
+		require.ErrorContains(t, err, `user "bob" is not allowed to create a collector whose config would grant permissions they do not hold`)
+
+		_, err = cvw.ValidateUpdate(ctx, col.DeepCopy(), col.DeepCopy())
+		require.ErrorContains(t, err, `user "bob" is not allowed to create a collector whose config would grant permissions they do not hold`)
+	})
+
+	t.Run("fips check still runs with autoscaler", func(t *testing.T) {
+		col := k8seventsCollector()
+		col.Spec.Autoscaler = &v1beta1.AutoscalerSpec{MaxReplicas: &maxReplicas}
+		cvw := webhook.NewCollectorWebhook(
+			logr.Discard(),
+			testScheme,
+			config.Config{
+				CollectorImage:       "default-collector",
+				TargetAllocatorImage: "default-ta-allocator",
+			},
+			nil,
+			nil,
+			nil,
+			nil,
+			fips.NewFipsCheck([]string{"k8s_events"}, nil, nil, nil),
+		)
+
+		_, err := cvw.ValidateCreate(context.Background(), col.DeepCopy())
+		require.ErrorContains(t, err, "not FIPS compliant components")
+	})
+
+	t.Run("ingress mode validation still runs with autoscaler", func(t *testing.T) {
+		col := k8seventsCollector()
+		col.Spec.Mode = v1beta1.ModeSidecar
+		col.Spec.Ingress.Type = v1beta1.IngressTypeIngress
+		col.Spec.Autoscaler = &v1beta1.AutoscalerSpec{MaxReplicas: &maxReplicas}
+		cvw := webhook.NewCollectorWebhook(
+			logr.Discard(),
+			testScheme,
+			config.Config{
+				CollectorImage:       "default-collector",
+				TargetAllocatorImage: "default-ta-allocator",
+			},
+			nil,
+			nil,
+			nil,
+			nil,
+			nil,
+		)
+
+		_, err := cvw.ValidateCreate(context.Background(), col.DeepCopy())
+		require.ErrorContains(t, err, "Ingress can only be used in combination with the modes")
+	})
 }

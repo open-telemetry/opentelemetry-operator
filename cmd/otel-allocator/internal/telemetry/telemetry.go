@@ -23,6 +23,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.27.0"
 
 	"github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/config"
+	"github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/version"
 )
 
 // SetupMeterProvider builds the Target Allocator's meter provider, sets it as the global
@@ -205,8 +206,9 @@ func periodicReaderOptions(cfg *config.PeriodicMetricReader, temporality sdkmetr
 }
 
 // telemetryResource builds the OpenTelemetry resource attached to exported metrics.
-// It sets service.name ("target-allocator") and service.instance.id (pod hostname)
-// so that metrics from different TA replicas can be distinguished in a backend.
+// It sets service.name ("target-allocator"), service.version (the TA build version)
+// and service.instance.id (pod hostname) so that metrics from different TA replicas
+// and releases can be distinguished in a backend.
 // The standard OTEL_SERVICE_NAME / OTEL_RESOURCE_ATTRIBUTES environment variables
 // are honored and win on conflict, allowing additional attributes (e.g. k8s.*) to
 // be injected without code changes.
@@ -219,6 +221,7 @@ func telemetryResource(ctx context.Context) (*resource.Resource, error) {
 		resource.WithTelemetrySDK(),
 		resource.WithAttributes(
 			semconv.ServiceName("target-allocator"),
+			semconv.ServiceVersion(version.Version()),
 			semconv.ServiceInstanceID(hostname),
 		),
 		// Applied last so environment configuration wins on conflict.

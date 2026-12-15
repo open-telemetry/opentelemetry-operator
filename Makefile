@@ -6,6 +6,7 @@ e2e-httproute: chainsaw
 VERSION ?= $(shell git describe --tags --match 'v*' | sed 's/^v//')
 VERSION_DATE ?= $(shell date -u +'%Y-%m-%dT%H:%M:%SZ')
 VERSION_PKG ?= github.com/open-telemetry/opentelemetry-operator/internal/version
+TARGETALLOCATOR_VERSION_PKG ?= github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/version
 OTELCOL_VERSION ?= "$(shell awk -F= '/^opentelemetry-collector=/ {print $$2}' versions.txt)"
 OPERATOR_VERSION ?= "$(shell awk -F= '/^operator=/ {print $$2}' versions.txt)"
 TARGETALLOCATOR_VERSION ?= $(shell awk -F= '/^targetallocator=/ {print $$2}' versions.txt)
@@ -276,7 +277,7 @@ must-gather:
 # Build target allocator binary
 .PHONY: targetallocator
 targetallocator:
-	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(ARCH) go build -o cmd/otel-allocator/bin/targetallocator_${ARCH} -trimpath -ldflags "${COMMON_LDFLAGS}" ./cmd/otel-allocator
+	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(ARCH) go build -o cmd/otel-allocator/bin/targetallocator_${ARCH} -trimpath -ldflags "${COMMON_LDFLAGS} -X ${TARGETALLOCATOR_VERSION_PKG}.version=${TARGETALLOCATOR_VERSION}" ./cmd/otel-allocator
 
 # Build opamp bridge binary
 .PHONY: operator-opamp-bridge
@@ -509,6 +510,14 @@ tidy:
 	@set -e; for dir in $(GO_MODULE_DIRS); do \
 		echo "go mod tidy: $$dir"; \
 		(cd $$dir && go mod tidy); \
+	done
+
+# Download the dependencies of every Go module in the repository
+.PHONY: mod-download
+mod-download:
+	@set -e; for dir in $(GO_MODULE_DIRS); do \
+		echo "go mod download: $$dir"; \
+		(cd $$dir && go mod download); \
 	done
 
 # Generate code
@@ -925,7 +934,7 @@ CMCTL = $(shell pwd)/bin/cmctl
 cmctl:
 	@{ \
 	set -e ;\
-	if (`pwd`/bin/cmctl version | grep ${CERTMANAGER_VERSION}) > /dev/null 2>&1 ; then \
+	if (`pwd`/bin/cmctl version --client | grep ${CERTMANAGER_VERSION}) > /dev/null 2>&1 ; then \
 		exit 0; \
 	fi ;\
 	TMP_DIR=$$(mktemp -d) ;\
@@ -945,6 +954,7 @@ GOLANGCI_LINT ?= $(LOCALBIN)/golangci-lint
 CHAINSAW ?= $(LOCALBIN)/chainsaw
 GOTESTSUM ?= $(LOCALBIN)/gotestsum
 GOVULNCHECK ?= $(LOCALBIN)/govulncheck
+ENVTEST ?= $(LOCALBIN)/setup-envtest
 
 # renovate: datasource=go depName=sigs.k8s.io/kustomize/kustomize/v5
 KUSTOMIZE_VERSION ?= v5.8.2
@@ -959,7 +969,9 @@ CHAINSAW_VERSION ?= v0.2.15
 # renovate: datasource=go depName=gotest.tools/gotestsum
 GOTESTSUM_VERSION ?= v1.13.0
 # renovate: datasource=go depName=golang.org/x/vuln/cmd/govulncheck
-GOVULNCHECK_VERSION ?= v1.9.0
+GOVULNCHECK_VERSION ?= v1.10.0
+# renovate: datasource=go depName=sigs.k8s.io/controller-runtime/tools/setup-envtest
+ENVTEST_VERSION ?= v0.25.3
 PROMTOOL ?= $(LOCALBIN)/promtool
 # promtool is the golden source for the target-allocator conformance suite. It must match
 # the prometheus/prometheus library the operator links against, so derive the release version
@@ -1028,6 +1040,17 @@ gotestsum: ## Find or download gotestsum
 .PHONY: govulncheck
 govulncheck: ## Download govulncheck locally if necessary.
 	$(call go-install-tool,$(GOVULNCHECK),golang.org/x/vuln/cmd/govulncheck,$(GOVULNCHECK_VERSION))
+
+# Download setup-envtest locally if necessary
+.PHONY: envtest
+envtest: ## Download setup-envtest locally if necessary.
+	$(call go-install-tool,$(ENVTEST),sigs.k8s.io/controller-runtime/tools/setup-envtest,$(ENVTEST_VERSION))
+
+# testenv.Start looks for the binaries in setup-envtest's default directory and uses the latest
+# patch release in the index, so `!` makes setup-envtest pick that release too.
+.PHONY: setup-envtest
+setup-envtest: envtest ## Download the envtest binaries for KUBE_VERSION.
+	$(ENVTEST) use '$(KUBE_VERSION)!'
 
 # Download promtool locally if necessary (conformance suite golden source; can't be go-installed
 # because prometheus/prometheus uses replace directives, so pull the release binary).
@@ -1197,11 +1220,11 @@ chlog-update: chlog-install chlog-insert-components
 chlog-insert-components:
 	@echo "### Components" > components.md
 	@echo "" >>components.md
-	@echo "* [OpenTelemetry Collector - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v${OTELCOL_VERSION})" >>components.md
-	@echo "* [OpenTelemetry Contrib - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v${OTELCOL_VERSION})" >>components.md
+	@echo "* [OpenTelemetry Collector - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v${OTELCOL_VERSION})" >>components.md
+	@echo "* [OpenTelemetry Contrib - v${OTELCOL_VERSION}](https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v${OTELCOL_VERSION})" >>components.md
 	@echo "* [Java auto-instrumentation - v${DEFAULT_INSTRUMENTATION_JAVA_VERSION}-${INSTRUMENTATION_JAVA_REVISION}](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v${DEFAULT_INSTRUMENTATION_JAVA_VERSION})" >>components.md
 	@echo "* [.NET auto-instrumentation - v${DEFAULT_INSTRUMENTATION_DOTNET_VERSION}-${INSTRUMENTATION_DOTNET_REVISION}](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/v${DEFAULT_INSTRUMENTATION_DOTNET_VERSION})" >>components.md
-	@echo "* [Node.JS - v${INSTRUMENTATION_NODEJS_VERSION}-${INSTRUMENTATION_NODEJS_REVISION}](https://github.com/open-telemetry/opentelemetry-js/releases/tag/experimental%2Fv${INSTRUMENTATION_NODEJS_VERSION})" >>components.md
+	@echo "* [Node.JS - v${INSTRUMENTATION_NODEJS_VERSION}-${INSTRUMENTATION_NODEJS_REVISION}](https://github.com/open-telemetry/opentelemetry-js-contrib/releases/tag/auto-instrumentations-node-v${INSTRUMENTATION_NODEJS_VERSION})" >>components.md
 	@echo "* [Python - v${DEFAULT_INSTRUMENTATION_PYTHON_VERSION}-${INSTRUMENTATION_PYTHON_REVISION}](https://github.com/open-telemetry/opentelemetry-python-contrib/releases/tag/v${DEFAULT_INSTRUMENTATION_PYTHON_VERSION})" >>components.md
 	@echo "* [Ruby - v${DEFAULT_INSTRUMENTATION_RUBY_VERSION}](https://github.com/open-telemetry/opentelemetry-ruby-instrumentation/releases/tag/v${DEFAULT_INSTRUMENTATION_RUBY_VERSION})" >>components.md
 	@echo "* [Go - ${DEFAULT_INSTRUMENTATION_GO_VERSION}](https://github.com/open-telemetry/opentelemetry-go-instrumentation/releases/tag/${DEFAULT_INSTRUMENTATION_GO_VERSION})" >>components.md
@@ -1259,7 +1282,7 @@ catalog-push: ## Push a catalog image.
 
 # Tool versions for supply chain securitya
 # renovate: datasource=github-releases depName=sigstore/cosign
-COSIGN_VERSION ?= v2.6.5
+COSIGN_VERSION ?= v2.6.6
 COSIGN ?= $(LOCALBIN)/cosign
 UPLOAD ?= true
 
@@ -1328,11 +1351,11 @@ endif
 	xargs -x -n 50 docker save -o "$(IMAGE_ARCHIVE)" <$(IMAGE_LIST_FILE)
 
 ##@ Validation
-# Check markdown files for broken links using linkspector
+# Check markdown files for broken links using lychee
 .PHONY: markdown-link-check
 markdown-link-check:
-	@command -v linkspector >/dev/null 2>&1 || { \
-		echo "Install: npm install -g @umbrelladocs/linkspector"; \
+	@command -v lychee >/dev/null 2>&1 || { \
+		echo "Install: cargo install lychee"; \
 		exit 1; \
 	}
-	linkspector check
+	lychee --config .github/lychee.toml --root-dir "$(CURDIR)" --verbose --no-progress .

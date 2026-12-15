@@ -61,7 +61,6 @@ any resources.
 | `riak` |  |
 | `saphana` |  |
 | `sapm` |  |
-| `signalfx` |  |
 | `skywalking` |  |
 | `snmp` |  |
 | `splunk_hec` |  |
