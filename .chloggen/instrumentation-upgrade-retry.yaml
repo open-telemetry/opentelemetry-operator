@@ -8,7 +8,7 @@ component: auto-instrumentation
 note: Retry failed Instrumentation upgrades at operator startup instead of skipping them until the next restart.
 
 # One or more tracking issues related to the change
-issues: []
+issues: [6059]
 
 # (Optional) One or more lines of additional information to render under the primary note.
 # These lines will be padded with 2 spaces and then inserted directly into the document.
