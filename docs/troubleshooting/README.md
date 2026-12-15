@@ -42,4 +42,11 @@ The pod mutation webhook, which handles sidecar injection and auto-instrumentati
 
 For example, `sum(rate(opentelemetry_operator_pod_mutation_errors_total{mutator="instrumentation"}[5m]))` shows how often auto-instrumentation failed.
 
-Only errors returned by a mutator are counted. Some common misconfigurations are logged and the pod is let through unchanged without returning an error, so they do not show up in these metrics. For the sidecar these are no matching `OpenTelemetryCollector`, more than one match, and a matching collector that is not in `sidecar` mode. For auto-instrumentation, a failed `areInstrumentedContainersCorrect` check is skipped the same way. If a pod was not injected or instrumented and the error counter did not move, check the Operator logs.
+The `mutate` stage only counts errors that a mutator returns. Some common misconfigurations are only logged. The mutator skips the injection and returns no error, so these cases do not show up in the metrics:
+
+- Sidecar: `sidecar.opentelemetry.io/inject` is `"true"` and the namespace has no `OpenTelemetryCollector` in `sidecar` mode, or has more than one.
+- Sidecar: the annotation names a collector that is not in `sidecar` mode.
+- Auto-instrumentation: the requested language is not enabled in the Operator.
+- Auto-instrumentation: multi-instrumentation is enabled and the container names set for the instrumentations are not valid, for example a container listed twice for one language.
+
+If a pod was not injected or instrumented and the error counter did not move, check the Operator logs.
