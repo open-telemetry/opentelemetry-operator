@@ -8,9 +8,12 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"time"
 
 	"github.com/go-logr/logr"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/tools/events"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -85,28 +88,73 @@ func (u *InstrumentationUpgrade) ManagedInstances(ctx context.Context) error {
 	}
 
 	for i := range list.Items {
-		toUpgrade := list.Items[i]
-		upgraded, blockedVersions := u.upgrade(ctx, toUpgrade)
-
-		if !reflect.DeepEqual(upgraded, toUpgrade) {
-			// use update instead of patch because the patch does not upgrade annotations
-			if err := u.Client.Update(ctx, upgraded); err != nil {
-				u.Logger.Error(err, "failed to apply changes to instance", "name", upgraded.Name, "namespace", upgraded.Namespace)
-				continue
-			}
-		}
-
-		if !maps.Equal(upgraded.Status.UpgradeBlockedVersions, blockedVersions) {
-			patch := upgraded.DeepCopy()
-			patch.Status.UpgradeBlockedVersions = blockedVersions
-			if err := u.Client.Status().Patch(ctx, patch, client.MergeFrom(upgraded)); err != nil {
-				u.Logger.Error(err, "failed to update status for instrumentation", "name", upgraded.Name, "namespace", upgraded.Namespace)
-			}
+		inst := list.Items[i]
+		if err := u.upgradeWithRetry(ctx, inst); err != nil {
+			u.Logger.Error(err, "failed to apply changes to instance", "name", inst.Name, "namespace", inst.Namespace)
 		}
 	}
 
 	if len(list.Items) == 0 {
 		u.Logger.Info("no instances to upgrade")
+	}
+	return nil
+}
+
+// upgradeBackoff bounds the retries of a failed instance upgrade (about one minute in total).
+// The upgrade runs once at operator startup, when the admission webhook may not be reachable yet,
+// e.g. during an OLM upgrade the old and new operator pods briefly serve different certificates.
+var upgradeBackoff = wait.Backoff{
+	Duration: time.Second,
+	Factor:   2,
+	Jitter:   0.1,
+	Steps:    7,
+	Cap:      30 * time.Second,
+}
+
+// upgradeWithRetry upgrades a single instance, retrying with backoff on failure.
+func (u *InstrumentationUpgrade) upgradeWithRetry(ctx context.Context, inst v1alpha1.Instrumentation) error {
+	key := client.ObjectKeyFromObject(&inst)
+	var lastErr error
+	err := wait.ExponentialBackoffWithContext(ctx, upgradeBackoff, func(ctx context.Context) (bool, error) {
+		if lastErr != nil {
+			// Start again from the latest version, the instance may have changed in the meantime.
+			if err := u.Client.Get(ctx, key, &inst); err != nil {
+				if apierrors.IsNotFound(err) {
+					return true, nil
+				}
+				lastErr = err
+				return false, nil
+			}
+		}
+		lastErr = u.upgradeInstance(ctx, inst)
+		if lastErr != nil {
+			u.Logger.Info("failed to apply changes to instance, retrying", "name", inst.Name, "namespace", inst.Namespace, "error", lastErr.Error())
+			return false, nil
+		}
+		return true, nil
+	})
+	if err != nil && lastErr != nil {
+		return lastErr
+	}
+	return err
+}
+
+func (u *InstrumentationUpgrade) upgradeInstance(ctx context.Context, toUpgrade v1alpha1.Instrumentation) error {
+	upgraded, blockedVersions := u.upgrade(ctx, toUpgrade)
+
+	if !reflect.DeepEqual(upgraded, toUpgrade) {
+		// use update instead of patch because the patch does not upgrade annotations
+		if err := u.Client.Update(ctx, upgraded); err != nil {
+			return err
+		}
+	}
+
+	if !maps.Equal(upgraded.Status.UpgradeBlockedVersions, blockedVersions) {
+		patch := upgraded.DeepCopy()
+		patch.Status.UpgradeBlockedVersions = blockedVersions
+		if err := u.Client.Status().Patch(ctx, patch, client.MergeFrom(upgraded)); err != nil {
+			u.Logger.Error(err, "failed to update status for instrumentation", "name", upgraded.Name, "namespace", upgraded.Namespace)
+		}
 	}
 	return nil
 }
