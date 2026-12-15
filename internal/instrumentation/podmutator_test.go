@@ -6962,3 +6962,7 @@ func TestMutatePodRecordsEventWhenNoInstrumentationIsAvailable(t *testing.T) {
 		assert.Empty(t, recorder.Events)
 	})
 }
+
+func TestMutatorName(t *testing.T) {
+	assert.Equal(t, "instrumentation", NewMutator(logr.Discard(), k8sClient, nil, config.New()).Name())
+}

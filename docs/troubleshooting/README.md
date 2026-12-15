@@ -41,3 +41,5 @@ The pod mutation webhook, which handles sidecar injection and auto-instrumentati
 - `opentelemetry_operator_pod_mutation_errors_total`: requests the webhook failed to handle. The `stage` label is one of `decode`, `namespace_lookup`, `mutate` or `marshal`. For the `mutate` stage, the `mutator` label is `sidecar` or `instrumentation`.
 
 For example, `sum(rate(opentelemetry_operator_pod_mutation_errors_total{mutator="instrumentation"}[5m]))` shows how often auto-instrumentation failed.
+
+Only errors returned by a mutator are counted. Some common misconfigurations are logged and the pod is let through unchanged without returning an error, so they do not show up in these metrics. For the sidecar these are no matching `OpenTelemetryCollector`, more than one match, and a matching collector that is not in `sidecar` mode. For auto-instrumentation, a failed `areInstrumentedContainersCorrect` check is skipped the same way. If a pod was not injected or instrumented and the error counter did not move, check the Operator logs.
