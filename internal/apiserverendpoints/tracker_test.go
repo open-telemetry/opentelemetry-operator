@@ -118,6 +118,33 @@ func TestTrackerReturningEndpointIsNoLongerRemoved(t *testing.T) {
 	assert.Equal(t, time.Minute, expiresIn)
 }
 
+func TestEndpointSlicePort_NoSlices(t *testing.T) {
+	tracker, _, _ := newTestTracker(t, nil)
+	assert.Equal(t, int32(0), tracker.EndpointSlicePort())
+}
+
+func TestEndpointSlicePort_SinglePort(t *testing.T) {
+	slice := endpointSlice("kubernetes", Namespace, ServiceName, discoveryv1.AddressTypeIPv4, 6443, "172.18.0.2", "172.18.0.3")
+	tracker, _, _ := newTestTracker(t, nil, slice)
+
+	_, _, err := tracker.Endpoints(t.Context())
+	require.NoError(t, err)
+
+	assert.Equal(t, int32(6443), tracker.EndpointSlicePort())
+}
+
+func TestEndpointSlicePort_IgnoresServiceClusterIP(t *testing.T) {
+	slice := endpointSlice("kubernetes", Namespace, ServiceName, discoveryv1.AddressTypeIPv4, 6443, "172.18.0.2")
+	service := &Endpoint{IP: "10.96.0.1", Port: 443}
+	tracker, _, _ := newTestTracker(t, service, slice)
+
+	_, _, err := tracker.Endpoints(t.Context())
+	require.NoError(t, err)
+
+	// The ClusterIP service endpoint (port 443) must not influence the result.
+	assert.Equal(t, int32(6443), tracker.EndpointSlicePort())
+}
+
 func TestTrackerNoEndpoints(t *testing.T) {
 	tracker, _, _ := newTestTracker(t, nil)
 	_, _, err := tracker.Endpoints(t.Context())
