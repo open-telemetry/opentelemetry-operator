@@ -24,6 +24,7 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 )
 
 func TestNewOperatorMetrics(t *testing.T) {
@@ -54,9 +55,17 @@ func TestOperatorMetrics_Start(t *testing.T) {
 		&appsv1.Deployment{
 			ObjectMeta: metav1.ObjectMeta{Name: "opentelemetry-operator", Namespace: "test-namespace", Labels: map[string]string{"app.kubernetes.io/name": "opentelemetry-operator", "control-plane": "controller-manager"}},
 		},
-	).Build()
+	).WithInterceptorFuncs(interceptor.Funcs{
+		// The fake client ignores the context, a real client fails once it is canceled.
+		Delete: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.DeleteOption) error {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return ctxErr
+			}
+			return c.Delete(ctx, obj, opts...)
+		},
+	}).Build()
 
-	metrics := operatorMetrics{kubeClient: client}
+	metrics := operatorMetrics{kubeClient: client, log: logr.Discard()}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	errChan := make(chan error)
@@ -91,6 +100,10 @@ func TestOperatorMetrics_Start(t *testing.T) {
 	cancel()
 	err = <-errChan
 	assert.NoError(t, err)
+
+	// The Service Monitor is removed on shutdown.
+	errGet := client.Get(context.Background(), types.NamespacedName{Name: "opentelemetry-operator-metrics-monitor", Namespace: "test-namespace"}, serviceMonitor)
+	assert.True(t, apierrors.IsNotFound(errGet), "expected the Service Monitor to be deleted, got: %v", errGet)
 }
 
 func TestOperatorMetrics_NeedLeaderElection(t *testing.T) {
