@@ -156,7 +156,7 @@ spec:
   - name: step-07
     try:
     - script:
-        timeout: 3m
+        timeout: 15m
         content: ./07-verify-nmap-changed.sh
     catch:
     - script:
@@ -176,52 +176,46 @@ spec:
   - name: step-09
     try:
     - script:
-        timeout: 5m
+        timeout: 8m
         content: |
           #!/bin/bash
           set -ex
           DEPLOY=opentelemetry-operator-controller-manager
           NS=opentelemetry-operator-system
 
-          # Capture current pod UIDs before deleting the collector.
-          # The APIServer profile revert in step-08 may trigger an operator restart;
-          # we must wait for the NEW pod, not the old (about-to-terminate) one.
-          OLD_UIDS=$(kubectl get pods -n "$NS" -l app.kubernetes.io/name=opentelemetry-operator \
-            -o jsonpath='{range .items[*]}{.metadata.uid}{" "}{end}' 2>/dev/null || true)
-          echo "Old operator pod UIDs: $OLD_UIDS"
+          # The operator restarts when step 08 reverts the cluster TLS profile. Wait until it has reconciled
+          # collector A with the reverted (Intermediate) profile, so collector B gets the cluster values step 10 expects.
+          ACTUAL_MIN=""
+          for i in $(seq 1 60); do
+            CM_NAME=$(kubectl get deployment tls-profile-test-collector -n "$NAMESPACE" \
+              -o jsonpath='{.spec.template.spec.volumes[?(@.name=="otc-internal")].configMap.name}' 2>/dev/null || true)
+            if [ -n "$CM_NAME" ]; then
+              ACTUAL_MIN=$(kubectl get configmap "$CM_NAME" -n "$NAMESPACE" \
+                -o jsonpath='{.data.collector\.yaml}' 2>/dev/null | yq '.receivers.otlp.protocols.grpc.tls.min_version' 2>/dev/null || true)
+            fi
+            if [ "$ACTUAL_MIN" = "1.2" ]; then
+              echo "Deployment references ConfigMap $CM_NAME with min_version=1.2"
+              break
+            fi
+            echo "Deployment ConfigMap '$CM_NAME' has min_version=$ACTUAL_MIN, expected 1.2 ($i/60)"
+            sleep 5
+          done
+          if [ "$ACTUAL_MIN" != "1.2" ]; then
+            echo "The operator did not reconcile collector A with the reverted TLS profile"
+            exit 1
+          fi
 
           oc delete otelcol tls-profile-test -n "$NAMESPACE" --ignore-not-found
           oc wait --for=delete otelcol/tls-profile-test -n "$NAMESPACE" --timeout=60s 2>/dev/null || true
 
-          # Wait up to 30s for a restart to begin (a new UID appears).
-          # If no new pod appears the operator did not restart and we proceed with the existing pod.
-          for i in $(seq 1 6); do
-            NEW_UIDS=$(kubectl get pods -n "$NS" -l app.kubernetes.io/name=opentelemetry-operator \
-              -o jsonpath='{range .items[*]}{.metadata.uid}{" "}{end}' 2>/dev/null || true)
-            found_new=false
-            for uid in $NEW_UIDS; do
-              if [ -n "$uid" ] && ! echo " $OLD_UIDS " | grep -qF " $uid "; then
-                found_new=true; break
-              fi
-            done
-            if [ "$found_new" = "true" ]; then
-              echo "New operator pod detected, waiting for rollout to complete..."
-              break
-            fi
-            echo "Waiting for operator restart to begin... ($i/6)"
-            sleep 5
-          done
-
-          # Wait for the deployment rollout to fully complete (handles both
-          # in-progress restart and the stable/no-restart case).
           kubectl rollout status deploy/"$DEPLOY" -n "$NS" --timeout=120s
 
           # Webhook endpoint registration can lag pod readiness by a few seconds.
-          # Poll until the service has at least one ready address before apply.
+          # Poll until the webhook service has at least one ready address before apply.
           for i in $(seq 1 30); do
-            addrs=$(kubectl get endpoints opentelemetry-operator-controller-manager-service \
-              -n "$NS" -o jsonpath='{.subsets[0].addresses}' 2>/dev/null || true)
-            if [ -n "$addrs" ] && [ "$addrs" != "null" ] && [ "$addrs" != "[]" ]; then
+            addrs=$(kubectl get endpointslices -n "$NS" -l kubernetes.io/service-name=opentelemetry-operator-webhook-service \
+              -o jsonpath='{.items[*].endpoints[?(@.conditions.ready==true)].addresses[*]}' 2>/dev/null || true)
+            if [ -n "$addrs" ]; then
               echo "Webhook endpoint is ready"
               break
             fi
@@ -240,5 +234,5 @@ spec:
   - name: step-10
     try:
     - script:
-        timeout: 1m
+        timeout: 3m
         content: ./10-verify-user-override.sh

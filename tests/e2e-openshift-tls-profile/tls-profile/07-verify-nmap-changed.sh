@@ -8,15 +8,10 @@ fail() { echo "FAIL: $1"; exit 1; }
 NMAP_PROFILE=$(oc get configmap tls-profile-expected -n "$NAMESPACE" -o jsonpath='{.data.nmap_profile}')
 echo "Verifying nmap profile: $NMAP_PROFILE"
 
-# Verify TLS profile via nmap ssl-enum-ciphers on a specific IP:port.
-# Args: $1=ip, $2=ports (comma-separated), $3=expected_profile, $4=description
+# Verify TLS profile in nmap ssl-enum-ciphers output.
+# Args: $1=nmap output, $2=ports (comma-separated), $3=expected_profile, $4=description
 verify_nmap_tls_profile() {
-  local ip="$1" ports="$2" expected="$3" description="$4"
-
-  echo "=== nmap ssl-enum-ciphers: $description ($ip ports $ports) ==="
-  local result
-  result=$(kubectl exec tls-scanner -n $NAMESPACE -- nmap -Pn --script ssl-enum-ciphers -p "$ports" "$ip")
-  echo "$result"
+  local result="$1" ports="$2" expected="$3" description="$4"
 
   for port in ${ports//,/ }; do
     local port_section
@@ -41,25 +36,71 @@ verify_nmap_tls_profile() {
   echo "PASS: $description (ports $ports, profile=$expected)"
 }
 
-# Ensure tls-scanner pod is running (may have been evicted during profile change)
-if ! kubectl get pod tls-scanner -n $NAMESPACE -o jsonpath='{.status.phase}' 2>/dev/null | grep -q Running; then
-  echo "Recreating tls-scanner pod..."
-  kubectl delete pod tls-scanner -n $NAMESPACE --force --grace-period=0 2>/dev/null || true
-  sleep 5
-  kubectl apply -f 00-install-tls-scanner.yaml -n $NAMESPACE
-  kubectl wait --for=condition=Ready pod/tls-scanner -n $NAMESPACE --timeout=2m
-fi
+# Recreate the tls-scanner pod when it is gone, not running or being deleted.
+ensure_tls_scanner() {
+  local state
+  state=$(kubectl get pod tls-scanner -n "$NAMESPACE" \
+    -o jsonpath='{.status.phase}{.metadata.deletionTimestamp}' 2>/dev/null || true)
+  [ "$state" = "Running" ] && return 0
+  echo "Recreating tls-scanner pod (state: '${state:-not found}')"
+  kubectl delete pod tls-scanner -n "$NAMESPACE" --force --grace-period=0 --ignore-not-found || return 1
+  kubectl wait --for=delete pod/tls-scanner -n "$NAMESPACE" --timeout=1m || return 1
+  kubectl apply -f 00-install-tls-scanner.yaml -n "$NAMESPACE" || return 1
+  kubectl wait --for=condition=Ready pod/tls-scanner -n "$NAMESPACE" --timeout=2m
+}
+
+# Name, UID and deletion time of each pod in the namespace (the scanner and the collector).
+pod_state() {
+  kubectl get pods -n "$NAMESPACE" \
+    -o jsonpath='{range .items[*]}{.metadata.name} {.metadata.uid} {.metadata.deletionTimestamp}{"\n"}{end}' 2>/dev/null || true
+}
 
 # Get collector service cluster IP for nmap scan (more reliable than pod IP across nodes)
-COLLECTOR_IP=$(kubectl get service tls-profile-test-collector -n $NAMESPACE \
+COLLECTOR_IP=$(kubectl get service tls-profile-test-collector -n "$NAMESPACE" \
   -o jsonpath='{.spec.clusterIP}')
 
+# On OpenShift the profile change also rolls out a new kubelet config, which drains every node, so the
+# scanner or collector pod can be removed during a scan. Scan again until no pod changed during a scan.
+DEADLINE=$((SECONDS + 600))
+while :; do
+  CHECK_OUT=""
+  CHECK_RC=1
+  NMAP_OUT=""
+  BEFORE=""
+  AFTER=""
+  if ensure_tls_scanner && kubectl rollout status deployment/tls-profile-test-collector -n "$NAMESPACE" --timeout=2m; then
+    BEFORE=$(pod_state)
+    CHECK_RC=0
+    CHECK_OUT=$(kubectl exec tls-scanner -n "$NAMESPACE" -- \
+      tls-scanner -host tls-profile-test-collector -port 4317 2>&1) || CHECK_RC=$?
+    NMAP_OUT=$(kubectl exec tls-scanner -n "$NAMESPACE" -- \
+      nmap -Pn --script ssl-enum-ciphers -p 4317 "$COLLECTOR_IP" 2>&1) || true
+    AFTER=$(pod_state)
+  fi
+  if [ -n "$BEFORE" ] && [ "$BEFORE" = "$AFTER" ] && ! echo "$AFTER" | awk 'NF > 2 { found = 1 } END { exit !found }' \
+    && echo "$CHECK_OUT" | grep -q "4317/tcp open" && echo "$NMAP_OUT" | grep -q "4317/tcp open"; then
+    break
+  fi
+  if [ "$SECONDS" -ge "$DEADLINE" ]; then
+    echo "Timed out waiting for a scan during which no pod changed, checking the last scan as it is"
+    break
+  fi
+  echo "The scan did not reach the collector port or a pod changed during it, scanning again in 10s"
+  echo "Pods before: ${BEFORE:-none}"
+  echo "Pods after: ${AFTER:-none}"
+  sleep 10
+done
+
+[ -n "$BEFORE" ] || fail "no scan ran before the deadline: the scanner pod or the collector Deployment was not ready"
+
 # Functional TLS check
-kubectl exec tls-scanner -n $NAMESPACE -- tls-scanner -host tls-profile-test-collector -port 4317 \
-  || fail "TLS check failed on collector:4317"
+echo "$CHECK_OUT"
+[ "$CHECK_RC" -eq 0 ] || fail "TLS check failed on collector:4317"
 echo "PASS: collector:4317 TLS functional"
 
 # nmap verification
-verify_nmap_tls_profile "$COLLECTOR_IP" "4317" "$NMAP_PROFILE" "Collector gRPC"
+echo "=== nmap ssl-enum-ciphers: Collector gRPC ($COLLECTOR_IP ports 4317) ==="
+echo "$NMAP_OUT"
+verify_nmap_tls_profile "$NMAP_OUT" "4317" "$NMAP_PROFILE" "Collector gRPC"
 
 echo "PASS: Changed profile verified via nmap ($NMAP_PROFILE)"
