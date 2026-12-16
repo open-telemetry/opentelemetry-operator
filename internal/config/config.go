@@ -20,6 +20,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/prometheus"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
+	autoVAP "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/vap"
 	"github.com/open-telemetry/opentelemetry-operator/internal/components"
 	"github.com/open-telemetry/opentelemetry-operator/internal/version"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/constants"
@@ -171,6 +172,11 @@ type Config struct {
 	// Set to 1 to disable HA but keep the standalone deployment.
 	// Default is 2 for HA on OpenShift. Only scaling down (0 or 1) is supported via env var.
 	OpenShiftWebhookReplicas int32 `yaml:"openshift-webhook-replicas" flag:"openshift-webhook-replicas" env:"OPENSHIFT_WEBHOOK_REPLICAS" usage:"Number of replicas for the standalone pod webhook deployment on OpenShift. Set 0 to disable." group:"General"`
+	// VAPAvailability represents the availability of the ValidatingAdmissionPolicy API.
+	VAPAvailability autoVAP.Availability `yaml:"vap-availability" flag:"-" env:"-"`
+	// EnableAdmissionPolicy enables the operator to create a ValidatingAdmissionPolicy
+	// that blocks cross-namespace sidecar and auto-instrumentation injection.
+	EnableAdmissionPolicy bool `yaml:"enable-admission-policy" flag:"enable-admission-policy" env:"ENABLE_ADMISSION_POLICY" usage:"Enable creating a ValidatingAdmissionPolicy that blocks cross-namespace sidecar and auto-instrumentation injection" group:"General"`
 }
 
 // Internal contains configuration that is propagated and cannot be accessed from the operator configuration.
@@ -269,6 +275,7 @@ func New() Config {
 		},
 		EnableInstrumentationCRDs: true,
 		OpenShiftWebhookReplicas:  defaultOpenShiftWebhookReplicas,
+		EnableAdmissionPolicy:     true,
 	}
 }
 
