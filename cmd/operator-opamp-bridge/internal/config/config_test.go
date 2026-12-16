@@ -22,7 +22,6 @@ import (
 )
 
 func TestConfigLoadPriority(t *testing.T) {
-	t.Setenv(bridgeUIDEnv, "bridge-uid")
 	t.Run("default values when nothing is set except config yaml", func(t *testing.T) {
 		args := []string{
 			"--" + configFilePathFlagName + "=./testdata/agent.yaml",
@@ -70,7 +69,6 @@ func TestConfigLoadPriority(t *testing.T) {
 }
 
 func TestLoadValidatesProxyConfig(t *testing.T) {
-	t.Setenv(bridgeUIDEnv, "bridge-uid")
 	tests := []struct {
 		name          string
 		proxyConfig   string

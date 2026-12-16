@@ -88,7 +88,7 @@ type Config struct {
 	ClusterConfig      *rest.Config `yaml:"-"`
 	RootLogger         logr.Logger  `yaml:"-"`
 	instanceId         uuid.UUID    `yaml:"-"`
-	bridgeUID          string
+	bridgeUID          string       `yaml:"-"`
 
 	// ComponentsAllowed is a list of allowed OpenTelemetry components for each pipeline type (receiver, processor, etc.)
 	ComponentsAllowed map[string][]string            `yaml:"componentsAllowed,omitempty"`
