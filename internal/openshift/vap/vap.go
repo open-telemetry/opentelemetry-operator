@@ -51,7 +51,7 @@ func (v *vapManagement) Start(ctx context.Context) error {
 	return nil
 }
 
-func (v *vapManagement) NeedLeaderElection() bool {
+func (*vapManagement) NeedLeaderElection() bool {
 	return true
 }
 

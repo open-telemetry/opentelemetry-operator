@@ -32,9 +32,9 @@ func TestBuildPolicy(t *testing.T) {
 	require.Len(t, policy.Spec.MatchConstraints.ResourceRules, 1)
 	rule := policy.Spec.MatchConstraints.ResourceRules[0]
 	assert.Equal(t, []admissionregistrationv1.OperationType{admissionregistrationv1.Create}, rule.Operations)
-	assert.Equal(t, []string{""}, rule.Rule.APIGroups)
-	assert.Equal(t, []string{"v1"}, rule.Rule.APIVersions)
-	assert.Equal(t, []string{"pods"}, rule.Rule.Resources)
+	assert.Equal(t, []string{""}, rule.APIGroups)
+	assert.Equal(t, []string{"v1"}, rule.APIVersions)
+	assert.Equal(t, []string{"pods"}, rule.Resources)
 
 	// Variables: sa and crossNamespaceRefs.
 	require.Len(t, policy.Spec.Variables, 2)
