@@ -24,8 +24,7 @@ import (
 )
 
 const (
-	requestsMetric = "opentelemetry_operator_pod_mutation_requests_total"
-	errorsMetric   = "opentelemetry_operator_pod_mutation_errors_total"
+	errorsMetric = "opentelemetry_operator_pod_mutation_errors_total"
 )
 
 type stubMutator struct {
@@ -112,7 +111,6 @@ func TestPodMutationMetrics(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			handler := NewWebhookHandler(config.New(), logger, admission.NewDecoder(scheme.Scheme), k8sClient, tt.mutators)
 
-			requestsBefore := counterValue(t, requestsMetric, map[string]string{})
 			errorsBefore := map[string]float64{}
 			for _, stage := range []string{"decode", "namespace_lookup", "mutate", "marshal"} {
 				for _, mutator := range []string{"", "first", "second", "stub"} {
@@ -123,7 +121,6 @@ func TestPodMutationMetrics(t *testing.T) {
 
 			handler.Handle(context.Background(), tt.req)
 
-			assert.InDelta(t, requestsBefore+1, counterValue(t, requestsMetric, map[string]string{}), 0)
 			for _, stage := range []string{"decode", "namespace_lookup", "mutate", "marshal"} {
 				for _, mutator := range []string{"", "first", "second", "stub"} {
 					labels := map[string]string{"stage": stage, "mutator": mutator}

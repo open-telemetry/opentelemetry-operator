@@ -5,7 +5,7 @@ change_type: enhancement
 component: auto-instrumentation
 
 # A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
-note: "Add `opentelemetry_operator_pod_mutation_requests_total` and `opentelemetry_operator_pod_mutation_errors_total` metrics for the pod mutation webhook"
+note: "Add `opentelemetry_operator_pod_mutation_errors_total` metric for the pod mutation webhook"
 
 # One or more tracking issues related to the change
 issues: [3702]
@@ -14,5 +14,6 @@ issues: [3702]
 # These lines will be padded with 2 spaces and then inserted directly into the document.
 # Use pipe (|) for multiline entries.
 subtext: |
+  The pod admission request count is already available as `controller_runtime_webhook_requests_total{webhook="/mutate-v1-pod"}`.
   The errors metric has a `stage` label (decode, namespace_lookup, mutate or marshal) and a `mutator` label (sidecar or instrumentation) that is set for the mutate stage.
   The mutate stage only counts errors returned by a mutator. Skips that are only logged, such as no sidecar collector to select or a language that is not enabled, are not counted.

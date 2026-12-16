@@ -17,12 +17,6 @@ const (
 )
 
 var (
-	// requestsTotal counts every pod admission request the webhook handles.
-	requestsTotal = prometheus.NewCounter(prometheus.CounterOpts{
-		Name: "opentelemetry_operator_pod_mutation_requests_total",
-		Help: "Number of pod admission requests handled by the pod mutation webhook.",
-	})
-
 	// errorsTotal counts requests that failed. The mutator label is only set for the mutate stage.
 	errorsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "opentelemetry_operator_pod_mutation_errors_total",
@@ -31,7 +25,7 @@ var (
 )
 
 func init() {
-	metrics.Registry.MustRegister(requestsTotal, errorsTotal)
+	metrics.Registry.MustRegister(errorsTotal)
 }
 
 func recordError(stage, mutator string) {

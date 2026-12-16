@@ -35,12 +35,11 @@ Running the Operator with the parameters `--zap-encoder=json`, `--zap-message-ke
 
 ## Pod Mutation Metrics
 
-The pod mutation webhook, which handles sidecar injection and auto-instrumentation, never blocks pod creation. When it fails to handle a request, the pod is created without the change and the failure is only visible in the Operator logs and events. The Operator metrics endpoint exposes two counters that can be used to alert on these failures:
+The pod mutation webhook, which handles sidecar injection and auto-instrumentation, never blocks pod creation. When it fails to handle a request, the pod is created without the change and the failure is only visible in the Operator logs and events. The Operator metrics endpoint exposes a counter that can be used to alert on these failures:
 
-- `opentelemetry_operator_pod_mutation_requests_total`: pod admission requests handled by the webhook.
 - `opentelemetry_operator_pod_mutation_errors_total`: requests the webhook failed to handle. The `stage` label is one of `decode`, `namespace_lookup`, `mutate` or `marshal`. For the `mutate` stage, the `mutator` label is `sidecar` or `instrumentation`.
 
-For example, `sum(rate(opentelemetry_operator_pod_mutation_errors_total{mutator="instrumentation"}[5m]))` shows how often auto-instrumentation failed.
+For example, `sum(rate(opentelemetry_operator_pod_mutation_errors_total{mutator="instrumentation"}[5m]))` shows how often auto-instrumentation failed. To get an error ratio, divide by the request count that controller-runtime already exposes, `controller_runtime_webhook_requests_total{webhook="/mutate-v1-pod"}`. Its `code` label is the HTTP status of the response, which stays 200 when the webhook reports an error to the API server, so it cannot be used to count failures.
 
 The `mutate` stage only counts errors that a mutator returns. Some common misconfigurations are only logged. The mutator skips the injection and returns no error, so these cases do not show up in the metrics:
 

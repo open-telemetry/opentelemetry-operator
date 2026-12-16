@@ -60,7 +60,6 @@ func NewWebhookHandler(cfg config.Config, logger logr.Logger, decoder admission.
 }
 
 func (p *podMutationWebhook) Handle(ctx context.Context, req admission.Request) admission.Response {
-	requestsTotal.Inc()
 	pod := corev1.Pod{}
 	err := p.decoder.Decode(req, &pod)
 	if err != nil {
