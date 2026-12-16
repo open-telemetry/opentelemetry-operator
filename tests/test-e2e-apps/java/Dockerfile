@@ -22,7 +22,7 @@ COPY build.gradle .
 RUN find /app/src/main/java -name 'Application.java' -delete
 RUN ./gradlew bootJar --no-daemon
 
-FROM docker.io/library/eclipse-temurin:17.0.8.1_1-jre@sha256:c9ec11571cb0ebc008aadd6ec73d1c14a9e6dec79e88178cf4118cbfee03b3aa
+FROM docker.io/library/eclipse-temurin:27.0.1.0-jre@sha256:acfb350b50e707addf3dcbb47f7052d1882d1e5f1670ce838a9c7838d82d4fe5
 
 COPY --from=builder /app/build/libs/app-0.0.1-SNAPSHOT.jar .
 ENTRYPOINT ["java", "-jar", "app-0.0.1-SNAPSHOT.jar"]

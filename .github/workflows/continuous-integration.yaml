@@ -27,7 +27,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       id: setup-go
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     # This job is the only one that saves the Go caches. Other jobs that use Go,
@@ -120,7 +120,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       id: setup-go
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     - name: Restore Go module cache
@@ -168,7 +168,7 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     - name: Restore Go module cache
@@ -180,15 +180,15 @@ jobs:
           go-mod-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         languages: go
 
     - name: Autobuild
-      uses: github/codeql-action/autobuild@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
   govulncheck:
     name: Govulncheck
@@ -203,7 +203,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       id: setup-go
       with:
-        go-version: "~1.27.4"
+        go-version: "~1.27.5"
         cache: false
 
     - name: Restore Go module cache

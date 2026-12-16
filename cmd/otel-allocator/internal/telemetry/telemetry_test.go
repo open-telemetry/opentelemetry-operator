@@ -17,6 +17,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.27.0"
 
 	"github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/config"
+	"github.com/open-telemetry/opentelemetry-operator/cmd/otel-allocator/internal/version"
 )
 
 func grpcPeriodicReader(endpoint string, extra ...func(*config.OTLPGrpcExporterConfig)) *config.PeriodicMetricReader {
@@ -172,5 +173,6 @@ func TestTelemetryResource(t *testing.T) {
 		attrs[string(attr.Key)] = attr.Value.AsString()
 	}
 	assert.Equal(t, "target-allocator", attrs[string(semconv.ServiceNameKey)], "service.name must be set")
+	assert.Equal(t, version.Version(), attrs[string(semconv.ServiceVersionKey)], "service.version must be set")
 	assert.NotEmpty(t, attrs[string(semconv.ServiceInstanceIDKey)], "service.instance.id must be set")
 }

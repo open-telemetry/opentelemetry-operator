@@ -136,6 +136,9 @@ func (c CollectorWebhook) ValidateCreate(ctx context.Context, otelcol *v1beta1.O
 	if err != nil {
 		return warnings, err
 	}
+	if err := c.validatePolicy(ctx, otelcol); err != nil {
+		return warnings, err
+	}
 	if c.metrics != nil {
 		c.metrics.Create(ctx, otelcol)
 	}
@@ -152,6 +155,9 @@ func (c CollectorWebhook) ValidateUpdate(ctx context.Context, otelcolOld, otelco
 	}
 	warnings, err := c.Validate(ctx, otelcol)
 	if err != nil {
+		return warnings, err
+	}
+	if err := c.validatePolicy(ctx, otelcol); err != nil {
 		return warnings, err
 	}
 
@@ -291,7 +297,9 @@ func (c CollectorWebhook) Validate(ctx context.Context, r *v1beta1.OpenTelemetry
 		}
 
 		if r.Spec.Autoscaler != nil {
-			return warnings, checkAutoscalerSpec(r.Spec.Autoscaler)
+			if err := checkAutoscalerSpec(r.Spec.Autoscaler); err != nil {
+				return warnings, err
+			}
 		}
 	}
 
@@ -320,21 +328,27 @@ func (c CollectorWebhook) Validate(ctx context.Context, r *v1beta1.OpenTelemetry
 		return warnings, fmt.Errorf("the OpenTelemetry Collector mode is set to %s, which does not support the attribute 'deploymentUpdateStrategy'", r.Spec.Mode)
 	}
 
+	return warnings, nil
+}
+
+// validatePolicy enforces security and compliance rules (FIPS, RBAC privilege
+// escalation). It is called from ValidateCreate/ValidateUpdate independently
+// of Validate so that field-validation early returns cannot bypass it.
+func (c CollectorWebhook) validatePolicy(ctx context.Context, r *v1beta1.OpenTelemetryCollector) error {
 	if c.fips != nil {
 		components := otelconfig.GetEnabledComponents(&r.Spec.Config)
 		if notAllowedComponents := c.fips.DisabledComponents(components[v1beta1.KindReceiver], components[v1beta1.KindExporter], components[v1beta1.KindProcessor], components[v1beta1.KindExtension]); notAllowedComponents != nil {
-			return nil, fmt.Errorf("the collector configuration contains not FIPS compliant components: %s. Please remove it from the config", notAllowedComponents)
+			return fmt.Errorf("the collector configuration contains not FIPS compliant components: %s. Please remove it from the config", notAllowedComponents)
 		}
 	}
 
-	// validate that the requesting user holds every permission the operator would auto-grant
 	if c.reviewer != nil {
 		if err := c.validateRBACPrivilegeEscalation(ctx, r); err != nil {
-			return warnings, err
+			return err
 		}
 	}
 
-	return warnings, nil
+	return nil
 }
 
 func (c CollectorWebhook) validateTargetAllocatorConfig(ctx context.Context, r *v1beta1.OpenTelemetryCollector) (admission.Warnings, error) {
@@ -368,7 +382,7 @@ func (c CollectorWebhook) validateTargetAllocatorConfig(ctx context.Context, r *
 		return nil, fmt.Errorf("the OpenTelemetry Spec Prometheus configuration is incorrect, %w", err)
 	}
 	// validate mTLS configuration (cert-manager availability, or user-provided certificate Secrets)
-	if err := manifestutils.ValidateTAMTLS(r.Spec.TargetAllocator.Mtls, c.cfg.CertManagerAvailability == certmanager.Available); err != nil {
+	if err := manifestutils.ValidateTAMTLS(r.Spec.TargetAllocator.Mtls, c.cfg.GetCertManagerAvailability() == certmanager.Available); err != nil {
 		return nil, err
 	}
 

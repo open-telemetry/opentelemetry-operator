@@ -180,9 +180,9 @@ func TestScopedApplierListInstancesReturnsWorkloadWithConfiguredConfigMap(t *tes
 	configMap := instances[0].GetConfigMap()
 	require.Len(t, configMap, 2)
 	assert.Equal(t, validCollectorConfig, string(configMap["collector"].Body))
-	assert.Equal(t, "yaml", configMap["collector"].ContentType)
+	assert.Equal(t, "text/yaml", configMap["collector"].ContentType)
 	assert.Equal(t, "extra: true", string(configMap["extra"].Body))
-	assert.Equal(t, "yaml", configMap["extra"].ContentType)
+	assert.Equal(t, "text/yaml", configMap["extra"].ContentType)
 }
 
 func TestClientGetWorkloadStatusReplicas(t *testing.T) {
