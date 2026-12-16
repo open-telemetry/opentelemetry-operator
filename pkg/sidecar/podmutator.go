@@ -21,7 +21,6 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/webhook/podmutation"
-	"github.com/open-telemetry/opentelemetry-operator/pkg/featuregate"
 )
 
 var (
@@ -110,15 +109,17 @@ func (p *sidecarPodMutator) getCollectorInstance(ctx context.Context, ns corev1.
 		nsnOtelcol = types.NamespacedName{Name: ann, Namespace: ns.Name}
 	}
 
-	if namespaced && instNamespace != ns.Name && featuregate.EnableCrossNamespaceInjectionAuthorization.IsEnabled() && p.reviewer != nil {
-		if err := p.checkCrossNamespaceAccess(ctx, ns.Name, podServiceAccount, instNamespace, instName, "opentelemetrycollectors"); err != nil {
-			return v1beta1.OpenTelemetryCollector{}, err
-		}
-	}
-
 	err := p.client.Get(ctx, nsnOtelcol, &otelcol)
 	if err != nil {
 		return otelcol, err
+	}
+
+	if namespaced && instNamespace != ns.Name && p.reviewer != nil {
+		if p.requiresCrossNamespaceAuth(otelcol.Spec.CrossNamespaceAccess) {
+			if err := p.checkCrossNamespaceAccess(ctx, ns.Name, podServiceAccount, instNamespace, instName, "opentelemetrycollectors"); err != nil {
+				return v1beta1.OpenTelemetryCollector{}, err
+			}
+		}
 	}
 
 	if otelcol.Spec.Mode != v1beta1.ModeSidecar {
@@ -126,6 +127,13 @@ func (p *sidecarPodMutator) getCollectorInstance(ctx context.Context, ns corev1.
 	}
 
 	return otelcol, nil
+}
+
+func (p *sidecarPodMutator) requiresCrossNamespaceAuth(crValue v1beta1.CrossNamespaceAccess) bool {
+	if crValue != "" {
+		return crValue == v1beta1.CrossNamespaceAccessAuthorized
+	}
+	return p.config.CrossNamespaceAccessDefault == string(v1beta1.CrossNamespaceAccessAuthorized)
 }
 
 func (p *sidecarPodMutator) checkCrossNamespaceAccess(ctx context.Context, podNamespace, podServiceAccount, targetNamespace, resourceName, resource string) error {

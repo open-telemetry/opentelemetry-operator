@@ -23,7 +23,6 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/webhook/podmutation"
-	"github.com/open-telemetry/opentelemetry-operator/pkg/featuregate"
 )
 
 var (
@@ -426,13 +425,10 @@ func (pm *instPodMutator) getInstrumentationInstance(ctx context.Context, ns cor
 	}
 
 	var instNamespacedName types.NamespacedName
-	if instNamespace, instName, namespaced := strings.Cut(instValue, "/"); namespaced {
+	var instNamespace, instName string
+	var namespaced bool
+	if instNamespace, instName, namespaced = strings.Cut(instValue, "/"); namespaced {
 		instNamespacedName = types.NamespacedName{Name: instName, Namespace: instNamespace}
-		if instNamespace != ns.Name && featuregate.EnableCrossNamespaceInjectionAuthorization.IsEnabled() && pm.reviewer != nil {
-			if err := pm.checkCrossNamespaceAccess(ctx, ns.Name, pod.Spec.ServiceAccountName, instNamespace, instName); err != nil {
-				return nil, err
-			}
-		}
 	} else {
 		instNamespacedName = types.NamespacedName{Name: instValue, Namespace: ns.Name}
 	}
@@ -443,7 +439,22 @@ func (pm *instPodMutator) getInstrumentationInstance(ctx context.Context, ns cor
 		return nil, err
 	}
 
+	if namespaced && instNamespace != ns.Name && pm.reviewer != nil {
+		if pm.requiresCrossNamespaceAuth(otelInst.Spec.CrossNamespaceAccess) {
+			if err := pm.checkCrossNamespaceAccess(ctx, ns.Name, pod.Spec.ServiceAccountName, instNamespace, instName); err != nil {
+				return nil, err
+			}
+		}
+	}
+
 	return otelInst, nil
+}
+
+func (pm *instPodMutator) requiresCrossNamespaceAuth(crValue v1alpha1.CrossNamespaceAccess) bool {
+	if crValue != "" {
+		return crValue == v1alpha1.CrossNamespaceAccessAuthorized
+	}
+	return pm.config.CrossNamespaceAccessDefault == string(v1alpha1.CrossNamespaceAccessAuthorized)
 }
 
 func (pm *instPodMutator) checkCrossNamespaceAccess(ctx context.Context, podNamespace, podServiceAccount, targetNamespace, resourceName string) error {

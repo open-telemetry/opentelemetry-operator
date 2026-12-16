@@ -5,12 +5,12 @@ package instrumentation
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/go-logr/logr"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	colfeaturegate "go.opentelemetry.io/collector/featuregate"
 	v1 "k8s.io/api/authorization/v1"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -22,7 +22,6 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
-	"github.com/open-telemetry/opentelemetry-operator/pkg/featuregate"
 )
 
 func newFakeReviewer(allowed bool, sarErr error) *rbac.Reviewer {
@@ -44,14 +43,6 @@ func newFakeReviewer(allowed bool, sarErr error) *rbac.Reviewer {
 func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 	podNS := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "app-ns"}}
 	targetNS := "otel-ns"
-	instName := "my-inst"
-
-	sameNSInst := &v1alpha1.Instrumentation{
-		ObjectMeta: metav1.ObjectMeta{Name: instName, Namespace: "app-ns"},
-	}
-	crossNSInst := &v1alpha1.Instrumentation{
-		ObjectMeta: metav1.ObjectMeta{Name: instName, Namespace: targetNS},
-	}
 
 	require.NoError(t, k8sClient.Create(t.Context(), &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "app-ns"}}))
 	defer func() {
@@ -61,91 +52,125 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 	defer func() {
 		_ = k8sClient.Delete(t.Context(), &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: targetNS}})
 	}()
-	require.NoError(t, k8sClient.Create(t.Context(), sameNSInst))
-	defer func() { _ = k8sClient.Delete(t.Context(), sameNSInst) }()
-	require.NoError(t, k8sClient.Create(t.Context(), crossNSInst))
-	defer func() { _ = k8sClient.Delete(t.Context(), crossNSInst) }()
 
 	tests := []struct {
-		name        string
-		annotation  string
-		podSA       string
-		sarAllowed  bool
-		sarErr      error
-		gateEnabled bool
-		expectInst  bool
-		expectErr   bool
+		name          string
+		crossNS       bool
+		podSA         string
+		sarAllowed    bool
+		sarErr        error
+		crAccess      v1alpha1.CrossNamespaceAccess
+		configDefault string
+		expectInst    bool
+		expectErr     bool
 	}{
 		{
-			name:        "same-namespace, gate on — no SAR, returns instrumentation",
-			annotation:  instName,
-			podSA:       "my-sa",
-			gateEnabled: true,
-			expectInst:  true,
+			name:       "same-namespace, CR Authorized — no SAR, returns instrumentation",
+			crossNS:    false,
+			podSA:      "my-sa",
+			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
+			expectInst: true,
 		},
 		{
-			name:        "cross-namespace, SAR allowed — returns instrumentation",
-			annotation:  targetNS + "/" + instName,
-			podSA:       "my-sa",
-			sarAllowed:  true,
-			gateEnabled: true,
-			expectInst:  true,
+			name:       "cross-namespace, CR Authorized, SAR allowed — returns instrumentation",
+			crossNS:    true,
+			podSA:      "my-sa",
+			sarAllowed: true,
+			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
+			expectInst: true,
 		},
 		{
-			name:        "cross-namespace, SAR denied — returns error",
-			annotation:  targetNS + "/" + instName,
-			podSA:       "my-sa",
-			sarAllowed:  false,
-			gateEnabled: true,
-			expectErr:   true,
+			name:       "cross-namespace, CR Authorized, SAR denied — returns error",
+			crossNS:    true,
+			podSA:      "my-sa",
+			sarAllowed: false,
+			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr:  true,
 		},
 		{
-			name:        "cross-namespace, SAR error — returns error",
-			annotation:  targetNS + "/" + instName,
-			podSA:       "my-sa",
-			sarErr:      errors.New("api unavailable"),
-			gateEnabled: true,
-			expectErr:   true,
+			name:      "cross-namespace, CR Authorized, SAR error — returns error",
+			crossNS:   true,
+			podSA:     "my-sa",
+			sarErr:    errors.New("api unavailable"),
+			crAccess:  v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr: true,
 		},
 		{
-			name:        "cross-namespace, empty SA — uses default",
-			annotation:  targetNS + "/" + instName,
-			podSA:       "",
-			sarAllowed:  false,
-			gateEnabled: true,
-			expectErr:   true,
+			name:       "cross-namespace, CR Open — no SAR, returns instrumentation",
+			crossNS:    true,
+			podSA:      "my-sa",
+			crAccess:   v1alpha1.CrossNamespaceAccessOpen,
+			expectInst: true,
 		},
 		{
-			name:        "cross-namespace, gate off — no SAR, returns instrumentation",
-			annotation:  targetNS + "/" + instName,
-			podSA:       "my-sa",
-			gateEnabled: false,
-			expectInst:  true,
+			name:          "cross-namespace, CR unset, config default Open — no SAR",
+			crossNS:       true,
+			podSA:         "my-sa",
+			configDefault: string(v1alpha1.CrossNamespaceAccessOpen),
+			expectInst:    true,
+		},
+		{
+			name:          "cross-namespace, CR unset, config default Authorized, SAR denied",
+			crossNS:       true,
+			podSA:         "my-sa",
+			sarAllowed:    false,
+			configDefault: string(v1alpha1.CrossNamespaceAccessAuthorized),
+			expectErr:     true,
+		},
+		{
+			name:          "cross-namespace, CR unset, config default Authorized, SAR allowed",
+			crossNS:       true,
+			podSA:         "my-sa",
+			sarAllowed:    true,
+			configDefault: string(v1alpha1.CrossNamespaceAccessAuthorized),
+			expectInst:    true,
+		},
+		{
+			name:       "cross-namespace, empty SA — uses default SA",
+			crossNS:    true,
+			podSA:      "",
+			sarAllowed: false,
+			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr:  true,
 		},
 	}
 
-	for _, tt := range tests {
+	for i, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			registry := colfeaturegate.GlobalRegistry()
-			current := featuregate.EnableCrossNamespaceInjectionAuthorization.IsEnabled()
-			require.NoError(t, registry.Set(featuregate.EnableCrossNamespaceInjectionAuthorization.ID(), tt.gateEnabled))
-			t.Cleanup(func() {
-				require.NoError(t, registry.Set(featuregate.EnableCrossNamespaceInjectionAuthorization.ID(), current))
-			})
+			instName := fmt.Sprintf("inst-%d", i)
+			sameNSInst := &v1alpha1.Instrumentation{
+				ObjectMeta: metav1.ObjectMeta{Name: instName, Namespace: "app-ns"},
+				Spec:       v1alpha1.InstrumentationSpec{CrossNamespaceAccess: tt.crAccess},
+			}
+			crossNSInst := &v1alpha1.Instrumentation{
+				ObjectMeta: metav1.ObjectMeta{Name: instName, Namespace: targetNS},
+				Spec:       v1alpha1.InstrumentationSpec{CrossNamespaceAccess: tt.crAccess},
+			}
+			require.NoError(t, k8sClient.Create(t.Context(), sameNSInst))
+			t.Cleanup(func() { _ = k8sClient.Delete(t.Context(), sameNSInst) })
+			require.NoError(t, k8sClient.Create(t.Context(), crossNSInst))
+			t.Cleanup(func() { _ = k8sClient.Delete(t.Context(), crossNSInst) })
+
+			annotation := instName
+			if tt.crossNS {
+				annotation = targetNS + "/" + instName
+			}
 
 			reviewer := newFakeReviewer(tt.sarAllowed, tt.sarErr)
+			cfg := config.New()
+			cfg.CrossNamespaceAccessDefault = tt.configDefault
 			mutator := &instPodMutator{
 				Client:   k8sClient,
 				Logger:   logr.Discard(),
 				Recorder: events.NewFakeRecorder(10),
-				config:   config.New(),
+				config:   cfg,
 				reviewer: reviewer,
 			}
 
 			pod := corev1.Pod{
 				ObjectMeta: metav1.ObjectMeta{
 					Namespace:   "app-ns",
-					Annotations: map[string]string{annotationInjectJava: tt.annotation},
+					Annotations: map[string]string{annotationInjectJava: annotation},
 				},
 				Spec: corev1.PodSpec{
 					ServiceAccountName: tt.podSA,

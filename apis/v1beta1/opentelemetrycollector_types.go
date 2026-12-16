@@ -67,6 +67,21 @@ type OpenTelemetryCollectorStatus struct {
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
 
+// CrossNamespaceAccess controls whether cross-namespace injection requires
+// authorization via a SubjectAccessReview on the referenced resource.
+//
+// +kubebuilder:validation:Enum=Open;Authorized
+type CrossNamespaceAccess string
+
+const (
+	// CrossNamespaceAccessOpen allows any namespace to reference this resource
+	// for sidecar or auto-instrumentation injection without authorization checks.
+	CrossNamespaceAccessOpen CrossNamespaceAccess = "Open"
+	// CrossNamespaceAccessAuthorized requires the pod ServiceAccount to have
+	// get access on this resource for cross-namespace injection.
+	CrossNamespaceAccessAuthorized CrossNamespaceAccess = "Authorized"
+)
+
 // +kubebuilder:validation:XValidation:rule="!(self.mode == 'sidecar' && size(self.tolerations) > 0) || !has(self.tolerations)",message="the OpenTelemetry Collector mode is set to sidecar, which does not support the attribute 'tolerations'"
 // +kubebuilder:validation:XValidation:rule="!(self.mode == 'sidecar' && self.priorityClassName != '') || !has(self.priorityClassName)",message="the OpenTelemetry Collector mode is set to sidecar, which does not support the attribute 'priorityClassName'"
 // +kubebuilder:validation:XValidation:rule="!(self.mode == 'sidecar' && self.affinity != null) || !has(self.affinity)",message="the OpenTelemetry Collector mode is set to sidecar, which does not support the attribute 'affinity'"
@@ -154,6 +169,13 @@ type OpenTelemetryCollectorSpec struct {
 	// +listType=atomic
 	// +kubebuilder:validation:MinItems=1
 	Command []string `json:"command,omitempty"`
+	// CrossNamespaceAccess controls whether cross-namespace sidecar injection
+	// into this collector requires authorization. When set to "Authorized", the
+	// pod ServiceAccount must have get access on this resource. When set to
+	// "Open" or left empty, no authorization check is performed and the
+	// operator-level default (--cross-namespace-access-default) applies.
+	// +optional
+	CrossNamespaceAccess CrossNamespaceAccess `json:"crossNamespaceAccess,omitempty"`
 }
 
 // TargetAllocatorEmbedded defines the configuration for the Prometheus target allocator, embedded in the

@@ -171,6 +171,10 @@ type Config struct {
 	// Set to 1 to disable HA but keep the standalone deployment.
 	// Default is 2 for HA on OpenShift. Only scaling down (0 or 1) is supported via env var.
 	OpenShiftWebhookReplicas int32 `yaml:"openshift-webhook-replicas" flag:"openshift-webhook-replicas" env:"OPENSHIFT_WEBHOOK_REPLICAS" usage:"Number of replicas for the standalone pod webhook deployment on OpenShift. Set 0 to disable." group:"General"`
+	// CrossNamespaceAccessDefault sets the default cross-namespace access policy when the CR
+	// field spec.crossNamespaceAccess is not set. Valid values are "Open" (no authorization
+	// check, current default) and "Authorized" (require SAR check).
+	CrossNamespaceAccessDefault string `yaml:"cross-namespace-access-default" flag:"cross-namespace-access-default" env:"CROSS_NAMESPACE_ACCESS_DEFAULT" usage:"Default cross-namespace access policy when spec.crossNamespaceAccess is not set on the CR. Valid values: Open, Authorized." group:"General"`
 }
 
 // Internal contains configuration that is propagated and cannot be accessed from the operator configuration.

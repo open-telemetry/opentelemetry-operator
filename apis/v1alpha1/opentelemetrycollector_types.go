@@ -293,6 +293,13 @@ type OpenTelemetryCollectorSpec struct {
 	// This is only applicable to Deployment mode.
 	// +optional
 	DeploymentUpdateStrategy appsv1.DeploymentStrategy `json:"deploymentUpdateStrategy,omitempty"`
+	// CrossNamespaceAccess controls whether cross-namespace sidecar injection
+	// into this collector requires authorization. When set to "Authorized", the
+	// pod ServiceAccount must have get access on this resource. When set to
+	// "Open" or left empty, no authorization check is performed and the
+	// operator-level default (--cross-namespace-access-default) applies.
+	// +optional
+	CrossNamespaceAccess CrossNamespaceAccess `json:"crossNamespaceAccess,omitempty"`
 }
 
 // PortsSpec defines the OpenTelemetryCollector's container/service ports additional specifications.

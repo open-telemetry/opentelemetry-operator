@@ -69,13 +69,6 @@ var (
 		featuregate.WithRegisterDescription("enables the ClusterObservability controller for managed observability deployment"),
 		featuregate.WithRegisterFromVersion("v0.134.0"),
 	)
-	// EnableCrossNamespaceInjectionAuthorization requires the pod ServiceAccount to have get access on the referenced resource for cross-namespace sidecar and auto-instrumentation injection.
-	EnableCrossNamespaceInjectionAuthorization = featuregate.GlobalRegistry().MustRegister(
-		"operator.injection.crossnamespace.authorization",
-		featuregate.StageBeta,
-		featuregate.WithRegisterDescription("requires the pod ServiceAccount to have get access on the referenced resource for cross-namespace sidecar and auto-instrumentation injection"),
-		featuregate.WithRegisterFromVersion("v0.164.0"),
-	)
 	// UseCollectorDefaultTelemetryShape, when enabled (stable, always on), makes
 	// the operator-injected Prometheus telemetry reader use collector defaults
 	// for without_type_suffix, without_units, and without_scope_info — metric
