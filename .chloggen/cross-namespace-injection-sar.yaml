@@ -1,11 +1,11 @@
 # One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
-change_type: breaking
+change_type: enhancement
 
 # The name of the component, or a single word describing the area of concern, (e.g. collector, target allocator, auto-instrumentation, opamp, github action)
 component: collector, auto-instrumentation
 
 # A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
-note: Add SubjectAccessReview authorization for cross-namespace sidecar and auto-instrumentation injection, controlled by the operator.injection.crossnamespace.authorization feature gate (enabled by default).
+note: Add SubjectAccessReview authorization for cross-namespace sidecar and auto-instrumentation injection, controlled by `spec.crossNamespaceAccess` CR field and `--cross-namespace-access-default` operator flag (disabled by default).
 
 # One or more tracking issues related to the change
 issues: [6051]
@@ -14,9 +14,11 @@ issues: [6051]
 # These lines will be padded with 2 spaces and then inserted directly into the document.
 # Use pipe (|) for multiline entries.
 subtext: |
-  When a pod annotation references a Collector or Instrumentation in a different namespace, the operator
-  now checks that the pod's ServiceAccount has get access on the referenced resource in the target namespace.
-  If the check fails, injection is skipped and a warning is logged. Same-namespace injection is unaffected.
+  When a pod annotation references a Collector or Instrumentation in a different namespace and the resource has
+  `spec.crossNamespaceAccess: Authorized` (or the operator flag `--cross-namespace-access-default` is set to
+  `Authorized`), the operator checks that the pod's ServiceAccount has `get` access on the referenced resource
+  in the target namespace. If the check fails, injection is skipped and a warning is logged.
+  Same-namespace injection is unaffected. The default is `Open` (no authorization check, preserving current behavior).
 
   To authorize cross-namespace sidecar injection, create a Role and RoleBinding in the Collector's namespace:
   ```yaml
