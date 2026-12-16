@@ -354,7 +354,7 @@ func (c CollectorWebhook) validatePolicy(ctx context.Context, r *v1beta1.OpenTel
 
 func (c CollectorWebhook) validateTargetAllocatorConfig(ctx context.Context, r *v1beta1.OpenTelemetryCollector) (admission.Warnings, error) {
 	if c.cfg.TargetAllocatorAvailability != targetallocator.Available {
-		return nil, errors.New("the target allocator is enabled, but the TargetAllocator CRD is not installed in the cluster; install the CRD or disable the target allocator")
+		return nil, errors.New("the target allocator is enabled, but the TargetAllocator CRD is not installed in the cluster; install the CRD and restart the operator, or disable the target allocator")
 	}
 
 	if r.Spec.Mode != v1beta1.ModeStatefulSet && r.Spec.Mode != v1beta1.ModeDaemonSet {

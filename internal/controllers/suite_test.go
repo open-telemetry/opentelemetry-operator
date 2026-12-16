@@ -213,7 +213,10 @@ func TestMain(m *testing.M) {
 	}
 	reviewer := rbac.NewReviewer(clientset)
 
-	if err = wh.SetupCollectorWebhook(mgr, config.New(), reviewer, nil, nil, nil); err != nil {
+	// envtest installs the TargetAllocator CRD, so tell the webhook it is available.
+	collectorCfg := config.New()
+	collectorCfg.TargetAllocatorAvailability = targetallocator.Available
+	if err = wh.SetupCollectorWebhook(mgr, collectorCfg, reviewer, nil, nil, nil); err != nil {
 		fmt.Printf("failed to SetupWebhookWithManager: %v", err)
 		os.Exit(1)
 	}

@@ -24,7 +24,7 @@ spec:
     - Ingress
     - Egress
   # The operator builds the egress rules from the API server endpoints (internal/operatornetworkpolicy), sorted by port:
-  # the Service ClusterIP on 443, the API server addresses on 6443 and, on OpenShift, the kube-apiserver pods.
+  # the Service ClusterIP on 443, the API server addresses on 6443 and, on OpenShift, the kube-apiserver pods on 6443.
   # The addresses depend on the cluster and change while the test runs (tests/e2e/operator-restart adds one), so only
   # the shape of the rules is asserted.
   (length(egress)): 3
@@ -33,6 +33,6 @@ spec:
   (ends_with(egress[0].to[0].ipBlock.cidr, '/32')): true
   (egress[1].ports[0].port): 6443
   (length(egress[1].to) > `0`): true
-  (egress[2].ports[0].port): 443
+  (egress[2].ports[0].port): 6443
   (egress[2].to[0].namespaceSelector.matchLabels."kubernetes.io/metadata.name"): openshift-kube-apiserver
   (egress[2].to[0].podSelector.matchLabels.apiserver): "true"

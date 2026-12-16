@@ -88,7 +88,8 @@ spec:
           timeout: 1s
           resource:
             ((x_metrics_decode($metrics))):
-              ([?as_string(metric.__name__) == 'up' && as_string(metric.job) == join('/', ['scrapeConfig', $namespace, 'scrape-config-cr'])].value): [ 1 ]
+              (length([?as_string(metric.__name__) == 'up' && as_string(metric.job) == join('/', ['scrapeConfig', $namespace, 'scrape-config-cr'])]) > `0`): true
+              (length([?as_string(metric.__name__) == 'up' && as_string(metric.job) == join('/', ['scrapeConfig', $namespace, 'scrape-config-cr']) && to_number(value) != `1`]) == `0`): true
     catch:
       - podLogs:
           selector: app.kubernetes.io/managed-by=opentelemetry-operator
