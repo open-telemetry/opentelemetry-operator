@@ -80,12 +80,12 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 			expectInst: true,
 		},
 		{
-			name:      "cross-namespace, CR Authorized, SAR denied — returns error",
-			crossNS:   true,
-			podSA:     "my-sa",
+			name:       "cross-namespace, CR Authorized, SAR denied — returns error",
+			crossNS:    true,
+			podSA:      "my-sa",
 			sarAllowed: false,
-			crAccess:  v1alpha1.CrossNamespaceAccessAuthorized,
-			expectErr: errCrossNamespaceNotAuthorized,
+			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr:  errCrossNamespaceNotAuthorized,
 		},
 		{
 			name:      "cross-namespace, CR Authorized, SAR error — returns error",
@@ -150,12 +150,12 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 			expectErr:    errCrossNamespaceDisabled,
 		},
 		{
-			name:      "cross-namespace, empty SA — uses default SA",
-			crossNS:   true,
-			podSA:     "",
+			name:       "cross-namespace, empty SA — uses default SA",
+			crossNS:    true,
+			podSA:      "",
 			sarAllowed: false,
-			crAccess:  v1alpha1.CrossNamespaceAccessAuthorized,
-			expectErr: errCrossNamespaceNotAuthorized,
+			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr:  errCrossNamespaceNotAuthorized,
 		},
 	}
 
