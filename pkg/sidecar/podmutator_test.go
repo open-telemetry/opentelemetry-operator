@@ -71,7 +71,7 @@ func TestGetCollectorInstanceCrossNamespace(t *testing.T) {
 		sarAllowed      bool
 		sarErr          error
 		crAccess        v1beta1.CrossNamespaceAccess
-		configDefault   string
+		configAccess    string
 		expectErr       error
 		expectCollector bool
 	}{
@@ -114,27 +114,51 @@ func TestGetCollectorInstanceCrossNamespace(t *testing.T) {
 			expectCollector: true,
 		},
 		{
-			name:            "cross-namespace, CR unset, config default Open — no SAR",
+			name:            "cross-namespace, flag Open, CR unset — no SAR",
 			annotation:      targetNS + "/" + collectorName,
 			podSA:           "my-sa",
-			configDefault:   string(v1beta1.CrossNamespaceAccessOpen),
+			configAccess:    string(v1beta1.CrossNamespaceAccessOpen),
 			expectCollector: true,
 		},
 		{
-			name:          "cross-namespace, CR unset, config default Authorized, SAR denied",
-			annotation:    targetNS + "/" + collectorName,
-			podSA:         "my-sa",
-			sarAllowed:    false,
-			configDefault: string(v1beta1.CrossNamespaceAccessAuthorized),
-			expectErr:     errCrossNamespaceNotAuthorized,
+			name:         "cross-namespace, flag Authorized, CR unset — SAR denied",
+			annotation:   targetNS + "/" + collectorName,
+			podSA:        "my-sa",
+			sarAllowed:   false,
+			configAccess: string(v1beta1.CrossNamespaceAccessAuthorized),
+			expectErr:    errCrossNamespaceNotAuthorized,
 		},
 		{
-			name:            "cross-namespace, CR unset, config default Authorized, SAR allowed",
+			name:            "cross-namespace, flag Authorized, CR unset — SAR allowed",
 			annotation:      targetNS + "/" + collectorName,
 			podSA:           "my-sa",
 			sarAllowed:      true,
-			configDefault:   string(v1beta1.CrossNamespaceAccessAuthorized),
+			configAccess:    string(v1beta1.CrossNamespaceAccessAuthorized),
 			expectCollector: true,
+		},
+		{
+			name:            "cross-namespace, flag Authorized, CR Open — SAR still enforced",
+			annotation:      targetNS + "/" + collectorName,
+			podSA:           "my-sa",
+			sarAllowed:      true,
+			crAccess:        v1beta1.CrossNamespaceAccessOpen,
+			configAccess:    string(v1beta1.CrossNamespaceAccessAuthorized),
+			expectCollector: true,
+		},
+		{
+			name:         "cross-namespace, flag Disabled — injection blocked",
+			annotation:   targetNS + "/" + collectorName,
+			podSA:        "my-sa",
+			configAccess: "Disabled",
+			expectErr:    errCrossNamespaceDisabled,
+		},
+		{
+			name:         "cross-namespace, flag Disabled, CR Open — still blocked",
+			annotation:   targetNS + "/" + collectorName,
+			podSA:        "my-sa",
+			crAccess:     v1beta1.CrossNamespaceAccessOpen,
+			configAccess: "Disabled",
+			expectErr:    errCrossNamespaceDisabled,
 		},
 		{
 			name:       "cross-namespace, empty SA — uses default SA",
@@ -154,7 +178,7 @@ func TestGetCollectorInstanceCrossNamespace(t *testing.T) {
 			reviewer := newFakeReviewer(tt.sarAllowed, tt.sarErr)
 			cl := newFakeClient(t, col.DeepCopy(), sameNSCol.DeepCopy(), &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "app-ns"}})
 			cfg := config.New()
-			cfg.CrossNamespaceAccessDefault = tt.configDefault
+			cfg.CrossNamespaceAccess = tt.configAccess
 			mutator := NewMutator(logr.Discard(), cfg, cl, reviewer)
 
 			result, err := mutator.getCollectorInstance(context.Background(), podNS, tt.annotation, tt.podSA)

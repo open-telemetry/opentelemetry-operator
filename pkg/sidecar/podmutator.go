@@ -28,6 +28,7 @@ var (
 	errNoInstancesAvailable        = errors.New("no OpenTelemetry Collector instances available")
 	errInstanceNotSidecar          = errors.New("the OpenTelemetry Collector's mode is not set to sidecar")
 	errCrossNamespaceNotAuthorized = errors.New("cross-namespace sidecar injection not authorized")
+	errCrossNamespaceDisabled      = errors.New("cross-namespace sidecar injection is disabled")
 )
 
 type sidecarPodMutator struct {
@@ -74,7 +75,7 @@ func (p *sidecarPodMutator) Mutate(ctx context.Context, ns corev1.Namespace, pod
 	// which instance should it talk to?
 	otelcol, err := p.getCollectorInstance(ctx, ns, annValue, pod.Spec.ServiceAccountName)
 	if err != nil {
-		if errors.Is(err, errMultipleInstancesPossible) || errors.Is(err, errNoInstancesAvailable) || errors.Is(err, errInstanceNotSidecar) || errors.Is(err, errCrossNamespaceNotAuthorized) {
+		if errors.Is(err, errMultipleInstancesPossible) || errors.Is(err, errNoInstancesAvailable) || errors.Is(err, errInstanceNotSidecar) || errors.Is(err, errCrossNamespaceNotAuthorized) || errors.Is(err, errCrossNamespaceDisabled) {
 			// we still allow the pod to be created, but we log a message to the operator's logs
 			logger.Error(err, "failed to select an OpenTelemetry Collector instance for this pod's sidecar")
 			return pod, nil
@@ -114,8 +115,11 @@ func (p *sidecarPodMutator) getCollectorInstance(ctx context.Context, ns corev1.
 		return otelcol, err
 	}
 
-	if namespaced && instNamespace != ns.Name && p.reviewer != nil {
-		if p.requiresCrossNamespaceAuth(otelcol.Spec.CrossNamespaceAccess) {
+	if namespaced && instNamespace != ns.Name {
+		if p.config.CrossNamespaceAccess == "Disabled" {
+			return v1beta1.OpenTelemetryCollector{}, errCrossNamespaceDisabled
+		}
+		if p.reviewer != nil && p.requiresCrossNamespaceAuth(otelcol.Spec.CrossNamespaceAccess) {
 			if err := p.checkCrossNamespaceAccess(ctx, ns.Name, podServiceAccount, instNamespace, instName, "opentelemetrycollectors"); err != nil {
 				return v1beta1.OpenTelemetryCollector{}, err
 			}
@@ -130,10 +134,10 @@ func (p *sidecarPodMutator) getCollectorInstance(ctx context.Context, ns corev1.
 }
 
 func (p *sidecarPodMutator) requiresCrossNamespaceAuth(crValue v1beta1.CrossNamespaceAccess) bool {
-	if crValue != "" {
-		return crValue == v1beta1.CrossNamespaceAccessAuthorized
+	if p.config.CrossNamespaceAccess == string(v1beta1.CrossNamespaceAccessAuthorized) {
+		return true
 	}
-	return p.config.CrossNamespaceAccessDefault == string(v1beta1.CrossNamespaceAccessAuthorized)
+	return crValue == v1beta1.CrossNamespaceAccessAuthorized
 }
 
 func (p *sidecarPodMutator) checkCrossNamespaceAccess(ctx context.Context, podNamespace, podServiceAccount, targetNamespace, resourceName, resource string) error {

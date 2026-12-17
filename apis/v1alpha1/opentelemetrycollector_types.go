@@ -296,8 +296,10 @@ type OpenTelemetryCollectorSpec struct {
 	// CrossNamespaceAccess controls whether cross-namespace sidecar injection
 	// into this collector requires authorization. When set to "Authorized", the
 	// pod ServiceAccount must have get access on this resource. When set to
-	// "Open" or left empty, no authorization check is performed and the
-	// operator-level default (--cross-namespace-access-default) applies.
+	// "Open" or left empty, no authorization check is performed. This field
+	// only takes effect when the operator flag --cross-namespace-access is set
+	// to "Open". When the flag is "Authorized" or "Disabled", the flag value
+	// takes precedence and this field is ignored.
 	// +optional
 	CrossNamespaceAccess CrossNamespaceAccess `json:"crossNamespaceAccess,omitempty"`
 }

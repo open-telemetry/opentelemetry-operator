@@ -54,15 +54,15 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 	}()
 
 	tests := []struct {
-		name          string
-		crossNS       bool
-		podSA         string
-		sarAllowed    bool
-		sarErr        error
-		crAccess      v1alpha1.CrossNamespaceAccess
-		configDefault string
-		expectInst    bool
-		expectErr     bool
+		name         string
+		crossNS      bool
+		podSA        string
+		sarAllowed   bool
+		sarErr       error
+		crAccess     v1alpha1.CrossNamespaceAccess
+		configAccess string
+		expectInst   bool
+		expectErr    error
 	}{
 		{
 			name:       "same-namespace, CR Authorized — no SAR, returns instrumentation",
@@ -80,12 +80,12 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 			expectInst: true,
 		},
 		{
-			name:       "cross-namespace, CR Authorized, SAR denied — returns error",
-			crossNS:    true,
-			podSA:      "my-sa",
+			name:      "cross-namespace, CR Authorized, SAR denied — returns error",
+			crossNS:   true,
+			podSA:     "my-sa",
 			sarAllowed: false,
-			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
-			expectErr:  true,
+			crAccess:  v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr: errCrossNamespaceNotAuthorized,
 		},
 		{
 			name:      "cross-namespace, CR Authorized, SAR error — returns error",
@@ -93,7 +93,7 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 			podSA:     "my-sa",
 			sarErr:    errors.New("api unavailable"),
 			crAccess:  v1alpha1.CrossNamespaceAccessAuthorized,
-			expectErr: true,
+			expectErr: errCrossNamespaceNotAuthorized,
 		},
 		{
 			name:       "cross-namespace, CR Open — no SAR, returns instrumentation",
@@ -103,35 +103,59 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 			expectInst: true,
 		},
 		{
-			name:          "cross-namespace, CR unset, config default Open — no SAR",
-			crossNS:       true,
-			podSA:         "my-sa",
-			configDefault: string(v1alpha1.CrossNamespaceAccessOpen),
-			expectInst:    true,
+			name:         "cross-namespace, flag Open, CR unset — no SAR",
+			crossNS:      true,
+			podSA:        "my-sa",
+			configAccess: string(v1alpha1.CrossNamespaceAccessOpen),
+			expectInst:   true,
 		},
 		{
-			name:          "cross-namespace, CR unset, config default Authorized, SAR denied",
-			crossNS:       true,
-			podSA:         "my-sa",
-			sarAllowed:    false,
-			configDefault: string(v1alpha1.CrossNamespaceAccessAuthorized),
-			expectErr:     true,
+			name:         "cross-namespace, flag Authorized, CR unset — SAR denied",
+			crossNS:      true,
+			podSA:        "my-sa",
+			sarAllowed:   false,
+			configAccess: string(v1alpha1.CrossNamespaceAccessAuthorized),
+			expectErr:    errCrossNamespaceNotAuthorized,
 		},
 		{
-			name:          "cross-namespace, CR unset, config default Authorized, SAR allowed",
-			crossNS:       true,
-			podSA:         "my-sa",
-			sarAllowed:    true,
-			configDefault: string(v1alpha1.CrossNamespaceAccessAuthorized),
-			expectInst:    true,
+			name:         "cross-namespace, flag Authorized, CR unset — SAR allowed",
+			crossNS:      true,
+			podSA:        "my-sa",
+			sarAllowed:   true,
+			configAccess: string(v1alpha1.CrossNamespaceAccessAuthorized),
+			expectInst:   true,
 		},
 		{
-			name:       "cross-namespace, empty SA — uses default SA",
-			crossNS:    true,
-			podSA:      "",
+			name:         "cross-namespace, flag Authorized, CR Open — SAR still enforced",
+			crossNS:      true,
+			podSA:        "my-sa",
+			sarAllowed:   true,
+			crAccess:     v1alpha1.CrossNamespaceAccessOpen,
+			configAccess: string(v1alpha1.CrossNamespaceAccessAuthorized),
+			expectInst:   true,
+		},
+		{
+			name:         "cross-namespace, flag Disabled — injection blocked",
+			crossNS:      true,
+			podSA:        "my-sa",
+			configAccess: "Disabled",
+			expectErr:    errCrossNamespaceDisabled,
+		},
+		{
+			name:         "cross-namespace, flag Disabled, CR Open — still blocked",
+			crossNS:      true,
+			podSA:        "my-sa",
+			crAccess:     v1alpha1.CrossNamespaceAccessOpen,
+			configAccess: "Disabled",
+			expectErr:    errCrossNamespaceDisabled,
+		},
+		{
+			name:      "cross-namespace, empty SA — uses default SA",
+			crossNS:   true,
+			podSA:     "",
 			sarAllowed: false,
-			crAccess:   v1alpha1.CrossNamespaceAccessAuthorized,
-			expectErr:  true,
+			crAccess:  v1alpha1.CrossNamespaceAccessAuthorized,
+			expectErr: errCrossNamespaceNotAuthorized,
 		},
 	}
 
@@ -158,7 +182,7 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 
 			reviewer := newFakeReviewer(tt.sarAllowed, tt.sarErr)
 			cfg := config.New()
-			cfg.CrossNamespaceAccessDefault = tt.configDefault
+			cfg.CrossNamespaceAccess = tt.configAccess
 			mutator := &instPodMutator{
 				Client:   k8sClient,
 				Logger:   logr.Discard(),
@@ -179,9 +203,8 @@ func TestGetInstrumentationInstanceCrossNamespace(t *testing.T) {
 			}
 
 			inst, err := mutator.getInstrumentationInstance(t.Context(), podNS, pod, annotationInjectJava)
-			if tt.expectErr {
-				require.Error(t, err)
-				assert.ErrorIs(t, err, errCrossNamespaceNotAuthorized)
+			if tt.expectErr != nil {
+				require.ErrorIs(t, err, tt.expectErr)
 				assert.Nil(t, inst)
 			} else {
 				require.NoError(t, err)

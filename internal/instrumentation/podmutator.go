@@ -29,6 +29,7 @@ var (
 	errMultipleInstancesPossible   = errors.New("multiple OpenTelemetry Instrumentation instances available, cannot determine which one to select")
 	errNoInstancesAvailable        = errors.New("no OpenTelemetry Instrumentation instances available")
 	errCrossNamespaceNotAuthorized = errors.New("cross-namespace instrumentation injection not authorized")
+	errCrossNamespaceDisabled      = errors.New("cross-namespace instrumentation injection is disabled")
 )
 
 type instPodMutator struct {
@@ -439,8 +440,11 @@ func (pm *instPodMutator) getInstrumentationInstance(ctx context.Context, ns cor
 		return nil, err
 	}
 
-	if namespaced && instNamespace != ns.Name && pm.reviewer != nil {
-		if pm.requiresCrossNamespaceAuth(otelInst.Spec.CrossNamespaceAccess) {
+	if namespaced && instNamespace != ns.Name {
+		if pm.config.CrossNamespaceAccess == "Disabled" {
+			return nil, errCrossNamespaceDisabled
+		}
+		if pm.reviewer != nil && pm.requiresCrossNamespaceAuth(otelInst.Spec.CrossNamespaceAccess) {
 			if err := pm.checkCrossNamespaceAccess(ctx, ns.Name, pod.Spec.ServiceAccountName, instNamespace, instName); err != nil {
 				return nil, err
 			}
@@ -451,10 +455,10 @@ func (pm *instPodMutator) getInstrumentationInstance(ctx context.Context, ns cor
 }
 
 func (pm *instPodMutator) requiresCrossNamespaceAuth(crValue v1alpha1.CrossNamespaceAccess) bool {
-	if crValue != "" {
-		return crValue == v1alpha1.CrossNamespaceAccessAuthorized
+	if pm.config.CrossNamespaceAccess == string(v1alpha1.CrossNamespaceAccessAuthorized) {
+		return true
 	}
-	return pm.config.CrossNamespaceAccessDefault == string(v1alpha1.CrossNamespaceAccessAuthorized)
+	return crValue == v1alpha1.CrossNamespaceAccessAuthorized
 }
 
 func (pm *instPodMutator) checkCrossNamespaceAccess(ctx context.Context, podNamespace, podServiceAccount, targetNamespace, resourceName string) error {
