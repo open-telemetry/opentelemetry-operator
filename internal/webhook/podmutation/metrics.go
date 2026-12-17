@@ -16,13 +16,11 @@ const (
 	stageMarshal         = "marshal"
 )
 
-var (
-	// errorsTotal counts requests that failed. The mutator label is only set for the mutate stage.
-	errorsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
-		Name: "opentelemetry_operator_pod_mutation_errors_total",
-		Help: "Number of pod admission requests the pod mutation webhook failed to handle, by stage and mutator.",
-	}, []string{"stage", "mutator"})
-)
+// errorsTotal counts requests that failed. The mutator label is only set for the mutate stage.
+var errorsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+	Name: "opentelemetry_operator_pod_mutation_errors_total",
+	Help: "Number of pod admission requests the pod mutation webhook failed to handle, by stage and mutator.",
+}, []string{"stage", "mutator"})
 
 func init() {
 	metrics.Registry.MustRegister(errorsTotal)
