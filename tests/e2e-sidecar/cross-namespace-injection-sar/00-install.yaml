@@ -13,6 +13,7 @@ metadata:
   namespace: (join('-', [$namespace, 'collector']))
 spec:
   mode: sidecar
+  crossNamespaceAccess: Authorized
   config:
     receivers:
       otlp:
