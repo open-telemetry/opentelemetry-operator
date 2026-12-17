@@ -9,22 +9,23 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel/attribute"
+	otelprom "go.opentelemetry.io/otel/exporters/prometheus"
+	"go.opentelemetry.io/otel/metric/noop"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	admv1 "k8s.io/api/admission/v1"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
-	"sigs.k8s.io/controller-runtime/pkg/metrics"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	. "github.com/open-telemetry/opentelemetry-operator/internal/webhook/podmutation"
-)
-
-const (
-	errorsMetric = "opentelemetry_operator_pod_mutation_errors_total"
 )
 
 type stubMutator struct {
@@ -38,26 +39,32 @@ func (s stubMutator) Mutate(_ context.Context, _ corev1.Namespace, pod corev1.Po
 	return pod, s.err
 }
 
-// counterValue returns the value of the counter series with the given labels, or zero if it does not exist yet.
-func counterValue(t *testing.T, name string, labels map[string]string) float64 {
+func testMetrics(t *testing.T) *Metrics {
 	t.Helper()
-	families, err := metrics.Registry.Gather()
+	m, err := NewMetrics(noop.NewMeterProvider())
 	require.NoError(t, err)
-	for _, family := range families {
-		if family.GetName() != name {
-			continue
-		}
-		for _, m := range family.GetMetric() {
-			got := map[string]string{}
-			for _, l := range m.GetLabel() {
-				got[l.GetName()] = l.GetValue()
-			}
-			if assert.ObjectsAreEqual(labels, got) {
-				return m.GetCounter().GetValue()
+	return m
+}
+
+// collectErrors returns the attributes of every error series and its value.
+func collectErrors(t *testing.T, reader sdkmetric.Reader) map[attribute.Distinct]int64 {
+	t.Helper()
+	var rm metricdata.ResourceMetrics
+	require.NoError(t, reader.Collect(context.Background(), &rm))
+	got := map[attribute.Distinct]int64{}
+	for _, sm := range rm.ScopeMetrics {
+		assert.Equal(t, "pod-mutation-metrics", sm.Scope.Name)
+		for _, m := range sm.Metrics {
+			assert.Equal(t, "opentelemetry_operator_pod_mutation_errors", m.Name)
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			require.True(t, ok)
+			assert.True(t, sum.IsMonotonic)
+			for _, dp := range sum.DataPoints {
+				got[dp.Attributes.Equivalent()] = dp.Value
 			}
 		}
 	}
-	return 0
+	return got
 }
 
 func TestPodMutationMetrics(t *testing.T) {
@@ -80,8 +87,8 @@ func TestPodMutationMetrics(t *testing.T) {
 		name     string
 		req      admission.Request
 		mutators []PodMutator
-		// errorLabels is the error series expected to increase by one, or nil if the request succeeds.
-		errorLabels map[string]string
+		// errorAttrs is the only error series expected, with value one, or nil if the request succeeds.
+		errorAttrs []attribute.KeyValue
 	}{
 		{
 			name:     "successful request",
@@ -89,14 +96,14 @@ func TestPodMutationMetrics(t *testing.T) {
 			mutators: []PodMutator{stubMutator{name: "stub"}},
 		},
 		{
-			name:        "request that cannot be decoded",
-			req:         admission.Request{},
-			errorLabels: map[string]string{"stage": "decode", "mutator": ""},
+			name:       "request that cannot be decoded",
+			req:        admission.Request{},
+			errorAttrs: []attribute.KeyValue{attribute.String("stage", "decode")},
 		},
 		{
-			name:        "namespace does not exist",
-			req:         missingNamespaceReq,
-			errorLabels: map[string]string{"stage": "namespace_lookup", "mutator": ""},
+			name:       "namespace does not exist",
+			req:        missingNamespaceReq,
+			errorAttrs: []attribute.KeyValue{attribute.String("stage", "namespace_lookup")},
 		},
 		{
 			name: "mutator fails",
@@ -105,32 +112,54 @@ func TestPodMutationMetrics(t *testing.T) {
 				stubMutator{name: "first"},
 				stubMutator{name: "second", err: errors.New("mutation failed")},
 			},
-			errorLabels: map[string]string{"stage": "mutate", "mutator": "second"},
+			errorAttrs: []attribute.KeyValue{attribute.String("stage", "mutate"), attribute.String("mutator", "second")},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			handler := NewWebhookHandler(config.New(), logger, admission.NewDecoder(scheme.Scheme), k8sClient, tt.mutators)
-
-			errorsBefore := map[string]float64{}
-			for _, stage := range []string{"decode", "namespace_lookup", "mutate", "marshal"} {
-				for _, mutator := range []string{"", "first", "second", "stub"} {
-					labels := map[string]string{"stage": stage, "mutator": mutator}
-					errorsBefore[stage+"/"+mutator] = counterValue(t, errorsMetric, labels)
-				}
-			}
+			reader := sdkmetric.NewManualReader()
+			m, err := NewMetrics(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)))
+			require.NoError(t, err)
+			handler := NewWebhookHandler(config.New(), logger, admission.NewDecoder(scheme.Scheme), k8sClient, tt.mutators, m)
 
 			handler.Handle(context.Background(), tt.req)
 
-			for _, stage := range []string{"decode", "namespace_lookup", "mutate", "marshal"} {
-				for _, mutator := range []string{"", "first", "second", "stub"} {
-					labels := map[string]string{"stage": stage, "mutator": mutator}
-					expected := errorsBefore[stage+"/"+mutator]
-					if assert.ObjectsAreEqual(tt.errorLabels, labels) {
-						expected++
-					}
-					assert.InDelta(t, expected, counterValue(t, errorsMetric, labels), 0, "stage %q mutator %q", stage, mutator)
-				}
+			want := map[attribute.Distinct]int64{}
+			if tt.errorAttrs != nil {
+				set := attribute.NewSet(tt.errorAttrs...)
+				want[set.Equivalent()] = 1
 			}
+			assert.Equal(t, want, collectErrors(t, reader))
 		})
 	}
+}
+
+// The metric is exported to Prometheus through the exporter set up in internal/metrics.
+func TestPodMutationErrorsExportedName(t *testing.T) {
+	registry := prometheus.NewRegistry()
+	exporter, err := otelprom.New(otelprom.WithRegisterer(registry))
+	require.NoError(t, err)
+	m, err := NewMetrics(sdkmetric.NewMeterProvider(sdkmetric.WithReader(exporter)))
+	require.NoError(t, err)
+	handler := NewWebhookHandler(config.New(), logger, admission.NewDecoder(scheme.Scheme), k8sClient, nil, m)
+
+	handler.Handle(context.Background(), admission.Request{})
+
+	families, err := registry.Gather()
+	require.NoError(t, err)
+	found := false
+	for _, family := range families {
+		if family.GetName() != "opentelemetry_operator_pod_mutation_errors_total" {
+			continue
+		}
+		found = true
+		require.Len(t, family.GetMetric(), 1)
+		labels := map[string]string{}
+		for _, l := range family.GetMetric()[0].GetLabel() {
+			labels[l.GetName()] = l.GetValue()
+		}
+		assert.Equal(t, "decode", labels["stage"])
+		assert.NotContains(t, labels, "mutator")
+		assert.InDelta(t, 1, family.GetMetric()[0].GetCounter().GetValue(), 0)
+	}
+	assert.True(t, found)
 }
