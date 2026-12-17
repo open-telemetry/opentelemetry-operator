@@ -79,6 +79,7 @@ func TestVolumeWithTargetAllocatorMTLS(t *testing.T) {
 		}
 
 		ta := &v1alpha1.TargetAllocator{}
+		ta.Name = otelcol.Name
 		ta.Spec.Mtls = &v1beta1.TargetAllocatorMTLS{Enabled: true}
 
 		volumes := Volumes(cfg, otelcol, ta)
@@ -88,6 +89,33 @@ func TestVolumeWithTargetAllocatorMTLS(t *testing.T) {
 			VolumeSource: corev1.VolumeSource{
 				Secret: &corev1.SecretVolumeSource{
 					SecretName: naming.TAClientCertificateSecretName(otelcol.Name),
+				},
+			},
+		}
+		assert.Contains(t, volumes, expectedVolume)
+	})
+
+	t.Run("CertManager available and TargetAllocator name differs from collector", func(t *testing.T) {
+		otelcol := v1beta1.OpenTelemetryCollector{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: "test-collector",
+			},
+		}
+		cfg := config.Config{
+			CertManagerAvailability: certmanager.Available,
+		}
+
+		ta := &v1alpha1.TargetAllocator{}
+		ta.Name = "test-targetallocator"
+		ta.Spec.Mtls = &v1beta1.TargetAllocatorMTLS{Enabled: true}
+
+		volumes := Volumes(cfg, otelcol, ta)
+
+		expectedVolume := corev1.Volume{
+			Name: naming.TAClientCertificate(ta.Name),
+			VolumeSource: corev1.VolumeSource{
+				Secret: &corev1.SecretVolumeSource{
+					SecretName: naming.TAClientCertificateSecretName(ta.Name),
 				},
 			},
 		}

@@ -971,6 +971,26 @@ func TestContainerWithCertManagerAvailable(t *testing.T) {
 	})
 }
 
+func TestContainerWithCertManagerAvailableAndTargetAllocatorNameDiffers(t *testing.T) {
+	otelcol := v1beta1.OpenTelemetryCollector{}
+	otelcol.Name = "test-collector"
+
+	cfg := config.Config{
+		CertManagerAvailability: certmanager.Available,
+	}
+
+	ta := &v1alpha1.TargetAllocator{}
+	ta.Name = "test-targetallocator"
+	ta.Spec.Mtls = &v1beta1.TargetAllocatorMTLS{Enabled: true}
+
+	c := Container(cfg, testLogger, otelcol, true, ta)
+
+	assert.Contains(t, c.VolumeMounts, corev1.VolumeMount{
+		Name:      naming.TAClientCertificate(ta.Name),
+		MountPath: constants.TACollectorTLSDirPath,
+	})
+}
+
 func TestContainerWithMTLSEnabledButNilTA(t *testing.T) {
 	otelcol := v1beta1.OpenTelemetryCollector{}
 
