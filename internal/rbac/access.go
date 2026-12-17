@@ -101,6 +101,12 @@ func (r *Reviewer) CanAccess(ctx context.Context, serviceAccount, serviceAccount
 // CheckPolicyRulesForUser is a convenience function that checks whether a user holds all the
 // permissions described by the given PolicyRules.
 func (r *Reviewer) CheckPolicyRulesForUser(ctx context.Context, user authenticationv1.UserInfo, rules ...*rbacv1.PolicyRule) ([]*v1.SubjectAccessReview, error) {
+	return r.CheckPolicyRulesForUserInNamespace(ctx, user, "", rules...)
+}
+
+// CheckPolicyRulesForUserInNamespace checks a user's access for PolicyRules scoped to a specific
+// namespace. When targetNamespace is empty, it checks cluster-scoped access.
+func (r *Reviewer) CheckPolicyRulesForUserInNamespace(ctx context.Context, user authenticationv1.UserInfo, targetNamespace string, rules ...*rbacv1.PolicyRule) ([]*v1.SubjectAccessReview, error) {
 	var subjectAccessReviews []*v1.SubjectAccessReview
 	var errs []error
 	for _, rule := range rules {
@@ -110,6 +116,9 @@ func (r *Reviewer) CheckPolicyRulesForUser(ctx context.Context, user authenticat
 		resourceAttributes := policyRuleToResourceAttributes(rule)
 		nonResourceAttributes := policyRuleToNonResourceAttributes(rule)
 		for _, res := range resourceAttributes {
+			if targetNamespace != "" {
+				res.Namespace = targetNamespace
+			}
 			sar, err := r.CanAccessAsUser(ctx, user, res, nil)
 			subjectAccessReviews = append(subjectAccessReviews, sar)
 			errs = append(errs, err)

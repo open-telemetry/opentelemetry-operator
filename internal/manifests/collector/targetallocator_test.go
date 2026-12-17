@@ -18,6 +18,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
+	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 )
 
 func TestTargetAllocator(t *testing.T) {
@@ -333,6 +334,29 @@ func TestTargetAllocatorFilterAnnotations(t *testing.T) {
 	actual, err := TargetAllocator(params)
 	assert.NoError(t, err)
 	assert.Equal(t, map[string]string{"kept": "1"}, actual.Annotations)
+}
+
+func TestTargetAllocatorOmitsAuthorizationAnnotation(t *testing.T) {
+	params := manifests.Params{
+		OtelCol: v1beta1.OpenTelemetryCollector{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test",
+				Namespace: "default",
+				Annotations: map[string]string{
+					"annotation_key":               "annotation_value",
+					rbac.AuthorizedRulesAnnotation: "stamp",
+				},
+			},
+			Spec: v1beta1.OpenTelemetryCollectorSpec{
+				TargetAllocator: v1beta1.TargetAllocatorEmbedded{Enabled: true},
+			},
+		},
+	}
+
+	ta, err := TargetAllocator(params)
+	assert.NoError(t, err)
+	assert.Equal(t, map[string]string{"annotation_key": "annotation_value"}, ta.Annotations)
+	assert.Equal(t, "stamp", params.OtelCol.Annotations[rbac.AuthorizedRulesAnnotation])
 }
 
 func TestTargetAllocatorPreservesExplicitFilterStrategy(t *testing.T) {

@@ -9,6 +9,7 @@ import (
 	"fmt"
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
+	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 )
 
 // PrometheusAnnotationsAddedKey is the pod-template annotation the operator
@@ -26,6 +27,11 @@ func Annotations(instance v1beta1.OpenTelemetryCollector, filterAnnotations []st
 
 	if instance.Annotations != nil {
 		for k, v := range instance.Annotations {
+			// The authorization stamp stays on the collector: copying it would expose it to
+			// anyone who can read the generated objects and restart pods whenever it changes.
+			if k == rbac.AuthorizedRulesAnnotation {
+				continue
+			}
 			if !IsFilteredSet(k, filterAnnotations) {
 				annotations[k] = v
 			}

@@ -92,7 +92,7 @@ func runWebhookServer(cfg config.Config, configFile string, opts zap.Options, sc
 	defer cancel()
 
 	bv := operatorsetup.NewStandaloneBuildValidator(mgr, result.Config, result.Reviewer)
-	if err := operatorsetup.SetupWebhooks(ctx, mgr, result.Config, result.Reviewer, result.Autodetector, bv); err != nil {
+	if err := operatorsetup.SetupWebhooks(ctx, mgr, result.Config, result.Reviewer, result.Autodetector, bv, result.AuthzKeySource); err != nil {
 		setupLog.Error(err, "unable to setup webhooks")
 		os.Exit(1)
 	}

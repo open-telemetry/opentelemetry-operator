@@ -471,3 +471,17 @@ func TestReviewer_CheckPolicyRulesForUser(t *testing.T) {
 		})
 	}
 }
+
+func TestReviewer_CheckPolicyRulesForUserInNamespace(t *testing.T) {
+	cr := &captureReactor{status: v1.SubjectAccessReviewStatus{Allowed: true}}
+	c := fake.NewClientset()
+	c.PrependReactor(createVerb, sarResource, cr.react)
+	user := authenticationv1.UserInfo{Username: "alice"}
+	rule := &rbacv1.PolicyRule{Verbs: []string{"get"}, APIGroups: []string{""}, Resources: []string{"pods"}}
+
+	_, err := NewReviewer(c).CheckPolicyRulesForUserInNamespace(context.Background(), user, "team-a", rule)
+	require.NoError(t, err)
+	require.Len(t, cr.captured, 1)
+	assert.Equal(t, "team-a", cr.captured[0].Spec.ResourceAttributes.Namespace)
+	assert.Equal(t, "alice", cr.captured[0].Spec.User)
+}

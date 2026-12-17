@@ -216,3 +216,50 @@ spec:
             - expression: "!has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.hostPath))"
               message: "hostPath volumes are not allowed"
 ```
+
+## Automatic RBAC for collector ServiceAccounts
+
+Some collector components need Kubernetes RBAC, for example the `k8sattributes` processor reads
+pods and namespaces. When the operator's ServiceAccount can create `ClusterRole`s and
+`ClusterRoleBinding`s (or `Role`s and `RoleBinding`s), the operator grants the collector's
+ServiceAccount the permissions its configuration requires.
+
+The collector webhook rejects a collector whose configuration requires permissions that neither
+the collector's ServiceAccount nor the requesting user holds. When a user who holds all the
+required permissions creates the collector, or changes its ServiceAccount or the permissions its
+configuration requires, the webhook records this on the collector in the
+`opentelemetry.io/rbac-authorized` annotation. The operator then grants the required permissions,
+and recreates them when they are deleted. Without a valid annotation, the operator adds no
+permissions: it keeps only those it granted the collector's ServiceAccount before, through the role
+and binding it created for the collector, and reports the others in a `RBACPermissionsWithheld`
+Warning event on the collector.
+
+The annotation value is keyed by a random key that the operator stores in the
+`opentelemetry-operator-rbac-authz` Secret in its namespace, so it cannot be set by hand. The
+operator needs permission to get and create Secrets in its namespace; without it, the operator
+adds no permissions. Anyone who can read Secrets in the operator namespace can create a valid
+annotation, so restrict that access to cluster administrators.
+
+A collector created before the operator could create RBAC, or before the operator version that
+added the annotation, has no valid annotation. The same applies when a new operator version
+requires more permissions for a component. In these cases the operator keeps the permissions it
+granted before and reports the missing ones in the event. To grant them, a user who holds all the
+required permissions sets the annotation:
+
+```shell
+kubectl annotate opentelemetrycollector <name> -n <namespace> opentelemetry.io/rbac-authorized=update --overwrite
+```
+
+The webhook replaces the value with a valid one, or removes the annotation when the user does not
+hold all the required permissions. Other updates, such as label changes or the operator's own
+updates, keep a valid annotation but never add one.
+
+Because permissions granted before are kept, a permission that was granted before the annotation
+existed stays granted. To remove it, delete the `ClusterRole` or `Role` the operator created for the
+collector, or its binding. Without a valid annotation, the operator does not recreate them. A
+change of the collector's ServiceAccount without a valid annotation also removes the permissions,
+because they were granted to the previous ServiceAccount.
+
+Permissions that the collector's ServiceAccount holds through other bindings, for example ones an
+administrator created, are not added to the operator's role. The collector keeps them through those
+bindings, and the event still lists them.
