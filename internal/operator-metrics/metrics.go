@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/go-logr/logr"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
@@ -39,6 +40,9 @@ var (
 
 	// openshiftInClusterMonitoringNamespace declares the namespace for the OpenShift in-cluster monitoring.
 	openshiftInClusterMonitoringNamespace = "openshift-monitoring"
+
+	// deleteTimeout bounds the Service Monitor cleanup on shutdown.
+	deleteTimeout = 10 * time.Second
 )
 
 var _ manager.Runnable = operatorMetrics{}
@@ -190,5 +194,11 @@ func (om operatorMetrics) createOperatorMetricsServiceMonitor(ctx context.Contex
 
 	<-ctx.Done()
 
-	return om.kubeClient.Delete(ctx, &sm)
+	// ctx is canceled at this point, so the cleanup needs a context of its own.
+	deleteCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), deleteTimeout)
+	defer cancel()
+	if err := om.kubeClient.Delete(deleteCtx, &sm); err != nil && !apierrors.IsNotFound(err) {
+		return fmt.Errorf("error deleting Service Monitor: %w", err)
+	}
+	return nil
 }
