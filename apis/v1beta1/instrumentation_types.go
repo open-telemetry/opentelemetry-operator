@@ -10,8 +10,17 @@ import (
 
 // InstrumentationSpec defines the desired state of OpenTelemetry SDK and instrumentation.
 type InstrumentationSpec struct {
+	// DeclarativeConfig defines the OTel SDK configuration as a free-form object
+	// matching the OTel declarative configuration schema.
+	// The operator serializes this to a YAML file and mounts it into the workload.
+	// Mutually exclusive with EnvConfig.
+	// +optional
+	// +kubebuilder:pruning:PreserveUnknownFields
+	DeclarativeConfig *DeclarativeConfig `json:"declarativeConfig,omitempty"`
+
 	// EnvConfig defines the SDK configuration via environment variables.
 	// This is the same configuration model as v1alpha1 (exporter, sampler, propagators).
+	// Mutually exclusive with DeclarativeConfig.
 	// +optional
 	EnvConfig *EnvConfig `json:"envConfig,omitempty"`
 

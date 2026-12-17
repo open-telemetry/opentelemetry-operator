@@ -1,0 +1,16 @@
+file_format: "0.4"
+resource:
+  attributes:
+    - name: service.namespace
+      value: production
+tracer_provider:
+  sampler:
+    parent_based:
+      root:
+        trace_id_ratio_based:
+          ratio: 0.25
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: http://collector:4318

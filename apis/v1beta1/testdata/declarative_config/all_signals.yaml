@@ -1,0 +1,34 @@
+file_format: "0.4"
+disabled: false
+resource:
+  attributes:
+    - name: service.namespace
+      value: production
+propagator:
+  composite:
+    - tracecontext: {}
+    - baggage: {}
+tracer_provider:
+  sampler:
+    parent_based:
+      root:
+        trace_id_ratio_based:
+          ratio: 0.25
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: http://collector:4318
+meter_provider:
+  readers:
+    - periodic:
+        interval: 5000
+        exporter:
+          otlp_http:
+            endpoint: http://collector:4318
+logger_provider:
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: http://collector:4318
