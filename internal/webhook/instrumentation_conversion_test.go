@@ -405,6 +405,7 @@ func TestInstrumentationRoundTrip(t *testing.T) {
 				Env: []corev1.EnvVar{
 					{Name: "NODE_OPTIONS", Value: "--max-old-space-size=4096"},
 				},
+				UseImport: true,
 			},
 			Python: v1alpha1.Python{
 				Image: "python-image:v1",

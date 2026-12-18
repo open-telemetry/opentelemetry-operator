@@ -117,7 +117,7 @@ func (i *sdkInjector) injectNodeJS(ctx context.Context, inst instrumentationWith
 				i.logger.Info("Skipping NodeJS SDK injection", "reason", err.Error(), "container", container.Name)
 			} else {
 				i.injectCommonEnvVar(otelinst, container)
-				i.injectDefaultNodeJSEnvVars(container)
+				i.injectDefaultNodeJSEnvVars(container, otelinst.Spec.NodeJS)
 				pod = i.injectCommonSDKConfig(ctx, otelinst, ns, pod, container, container)
 			}
 		}
@@ -475,8 +475,8 @@ func (*sdkInjector) injectDefaultJavaEnvVars(container *corev1.Container, javaSp
 }
 
 // injectDefaultNodeJSEnvVars injects default environment variables for Node.js.
-func (*sdkInjector) injectDefaultNodeJSEnvVars(container *corev1.Container) {
-	envVars := getDefaultNodeJSEnvVars(container)
+func (*sdkInjector) injectDefaultNodeJSEnvVars(container *corev1.Container, nodeJSSpec v1alpha1.NodeJS) {
+	envVars := getDefaultNodeJSEnvVars(container, nodeJSSpec)
 	container.Env = appendOrReplace(container.Env, envVars...)
 }
 

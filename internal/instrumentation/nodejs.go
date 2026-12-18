@@ -12,6 +12,7 @@ import (
 const (
 	envNodeOptions          = "NODE_OPTIONS"
 	nodeRequireArgument     = " --require /otel-auto-instrumentation-nodejs/autoinstrumentation.js"
+	nodeImportArgument      = " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.mjs"
 	nodejsInitContainerName = initContainerName + "-nodejs"
 	nodejsVolumeName        = volumeName + "-nodejs"
 	nodejsInstrMountPath    = "/otel-auto-instrumentation-nodejs"
@@ -73,21 +74,26 @@ func injectNodeJSSDK(nodeJSSpec v1alpha1.NodeJS, pod *corev1.Pod, containers []*
 	return nil
 }
 
-func getDefaultNodeJSEnvVars(container *corev1.Container) []corev1.EnvVar {
+func getDefaultNodeJSEnvVars(container *corev1.Container, nodeJSSpec v1alpha1.NodeJS) []corev1.EnvVar {
 	var envVars []corev1.EnvVar
+
+	nodeArgument := nodeRequireArgument
+	if nodeJSSpec.UseImport {
+		nodeArgument = nodeImportArgument
+	}
 
 	idx := getIndexOfEnv(container.Env, envNodeOptions)
 	if idx == -1 {
 		envVars = append(envVars, corev1.EnvVar{
 			Name:  envNodeOptions,
-			Value: nodeRequireArgument,
+			Value: nodeArgument,
 		})
 	} else if container.Env[idx].ValueFrom == nil {
 		// NODE_OPTIONS is set, append the required argument.
 		// Don't modify NODE_OPTIONS if it uses ValueFrom.
 		envVars = append(envVars, corev1.EnvVar{
 			Name:  envNodeOptions,
-			Value: container.Env[idx].Value + nodeRequireArgument,
+			Value: container.Env[idx].Value + nodeArgument,
 		})
 	}
 

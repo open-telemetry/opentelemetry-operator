@@ -308,6 +308,20 @@ func TestJavaCrossNamespaceInstrumentation(t *testing.T) {
 	testenv.Test(t, instrumentationFeature(tc, appData))
 }
 
+func TestNodeJSImportInstrumentation(t *testing.T) {
+	t.Parallel()
+	if instrumentationImages["NodeJSImage"] == "" {
+		t.Skip("INSTRUMENTATION_NODEJS_IMG is not set and the default Node.js image has no autoinstrumentation.mjs before 0.84.1-2; remove this skip once versions.txt uses 0.84.1-2 or later, see #3414")
+	}
+	tc := caseByName(t, "nodejs")
+	tc.name = "nodejs-import"
+	tc.instrumentation = "instrumentation-nodejs-import.yaml"
+	tc.podCheck = func(t *testing.T, pod *corev1.Pod) {
+		assert.NoError(t, containerHasEnv(pod, "myapp", "NODE_OPTIONS", " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.mjs"), "pod %s", pod.Name)
+	}
+	testenv.Test(t, instrumentationFeature(tc, nil))
+}
+
 // instrumentationFeature builds the feature that runs one scenario: deploy the sink,
 // the Instrumentation CR, the collector and the app into a fresh namespace, assert the
 // webhook injected the agent, then assert the telemetry the sink received. appData,
