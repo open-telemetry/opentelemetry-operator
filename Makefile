@@ -26,6 +26,7 @@ INSTRUMENTATION_JAVA_VERSION ?= "$(shell cat autoinstrumentation/java/version.tx
 INSTRUMENTATION_NODEJS_VERSION ?= "$(shell grep -o '"@opentelemetry/auto-instrumentations-node": "[^"]*' autoinstrumentation/nodejs/package.json | cut -d'"' -f4)"
 INSTRUMENTATION_PYTHON_VERSION ?= "$(shell grep -o '^opentelemetry-instrumentation==[^ ]*' autoinstrumentation/python/requirements.txt | cut -d'=' -f3)"
 INSTRUMENTATION_DOTNET_VERSION ?= "$(shell cat autoinstrumentation/dotnet/version.txt)"
+INSTRUMENTATION_DOTNET_INJECTOR_VERSION ?= "$(shell cat autoinstrumentation/dotnet/injector-version.txt)"
 INSTRUMENTATION_APACHE_HTTPD_VERSION ?= "$(shell cat autoinstrumentation/apache-httpd/version.txt)"
 
 # Operator-owned build revisions appended to the published image tags (see autoinstrumentation/README.md).
@@ -343,6 +344,11 @@ add-instrumentation-params:
 	@$(MAKE) add-operator-arg OPERATOR_ARG=--enable-go-instrumentation=true
 	@$(MAKE) add-operator-arg OPERATOR_ARG=--enable-php-instrumentation=true
 	@$(MAKE) add-operator-arg OPERATOR_ARG=--enable-ruby-instrumentation=true
+
+# Enable auto-instrumentation activation via the opentelemetry-injector
+.PHONY: add-instrumentation-injector-params
+add-instrumentation-injector-params:
+	@$(MAKE) add-operator-arg OPERATOR_ARG=--feature-gates=operator.autoinstrumentation.injector
 
 # Enable multi-instrumentation support
 .PHONY: add-multi-instrumentation-params
@@ -711,7 +717,7 @@ e2e-collector-metrics: gotestsum
 # built from autoinstrumentation/ in the Instrumentation CRs; e2e-instrumentation-go-default
 # leaves them unset, so the operator's default images are used.
 .PHONY: e2e-instrumentation-go e2e-instrumentation-go-default
-e2e-instrumentation-go: E2E_INSTRUMENTATION_IMAGES = \
+e2e-instrumentation-go e2e-instrumentation-injector-go: E2E_INSTRUMENTATION_IMAGES = \
 	INSTRUMENTATION_JAVA_IMG=$(INSTRUMENTATION_JAVA_IMG) \
 	INSTRUMENTATION_NODEJS_IMG=$(INSTRUMENTATION_NODEJS_IMG) \
 	INSTRUMENTATION_PYTHON_IMG=$(INSTRUMENTATION_PYTHON_IMG) \
@@ -720,6 +726,20 @@ e2e-instrumentation-go: E2E_INSTRUMENTATION_IMAGES = \
 e2e-instrumentation-go e2e-instrumentation-go-default: gotestsum
 	@mkdir -p ./.testresults/e2e
 	$(E2E_INSTRUMENTATION_IMAGES) OTLPSINK_IMG=$(OTLPSINK_IMG) $(GOTESTSUM) --junitfile ./.testresults/e2e/$@.xml -- -tags e2e -count=1 -timeout 30m ./tests/e2e-instrumentation-go/...
+
+# Auto-instrumentation activated via the opentelemetry-injector. Both targets require the
+# operator to run with the operator.autoinstrumentation.injector feature gate
+# (add-instrumentation-injector-params) and the agent images built from autoinstrumentation/.
+# e2e-instrumentation-injector asserts the injected pod shape with chainsaw;
+# e2e-instrumentation-injector-go asserts the telemetry the instrumented apps send.
+.PHONY: e2e-instrumentation-injector
+e2e-instrumentation-injector: chainsaw
+	$(CHAINSAW) test --test-dir ./tests/e2e-instrumentation-injector --report-name e2e-instrumentation-injector
+
+.PHONY: e2e-instrumentation-injector-go
+e2e-instrumentation-injector-go: gotestsum
+	@mkdir -p ./.testresults/e2e
+	INSTRUMENTATION_INJECTOR=true $(E2E_INSTRUMENTATION_IMAGES) OTLPSINK_IMG=$(OTLPSINK_IMG) $(GOTESTSUM) --junitfile ./.testresults/e2e/$@.xml -- -tags e2e -count=1 -timeout 30m -run TestInjectorInstrumentation ./tests/e2e-instrumentation-go/...
 
 # Prepare environment for e2e tests
 .PHONY: prepare-e2e
@@ -821,7 +841,8 @@ container-instrumentation-python:
 .PHONY: container-instrumentation-dotnet
 container-instrumentation-dotnet:
 	docker build --load -t ${INSTRUMENTATION_DOTNET_IMG} autoinstrumentation/dotnet \
-		--build-arg version=${INSTRUMENTATION_DOTNET_VERSION}
+		--build-arg version=${INSTRUMENTATION_DOTNET_VERSION} \
+		--build-arg injector_version=${INSTRUMENTATION_DOTNET_INJECTOR_VERSION}
 
 # Build Apache HTTPD auto-instrumentation container image
 .PHONY: container-instrumentation-apache-httpd
