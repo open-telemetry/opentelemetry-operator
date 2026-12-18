@@ -152,6 +152,10 @@ type OpenTelemetryCommonFields struct {
 	// the operator will not automatically Create a ServiceAccount.
 	// +optional
 	ServiceAccount string `json:"serviceAccount,omitempty"`
+	// AutomountServiceAccountToken indicates whether a service account token should be automatically
+	// mounted on the generated pods. Defaults to the Kubernetes default (true) when unset.
+	// +optional
+	AutomountServiceAccountToken *bool `json:"automountServiceAccountToken,omitempty"`
 	// Image indicates the container image to use for the generated pods.
 	// +optional
 	Image string `json:"image,omitempty"`
