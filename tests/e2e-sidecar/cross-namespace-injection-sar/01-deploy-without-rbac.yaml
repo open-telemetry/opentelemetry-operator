@@ -1,0 +1,25 @@
+# Deploy a workload in the test namespace that references the collector in the
+# collector namespace. No RBAC is set up, so the SAR check denies the
+# cross-namespace injection — the pod starts without a sidecar.
+#
+# Uses __COLLECTOR_NS__ placeholder; the chainsaw-test script step substitutes
+# the real namespace before applying.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-without-rbac
+spec:
+  selector:
+    matchLabels:
+      app: app-without-rbac
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: app-without-rbac
+      annotations:
+        sidecar.opentelemetry.io/inject: "__COLLECTOR_NS__/sidecar-cross-ns"
+    spec:
+      containers:
+      - name: myapp
+        image: ghcr.io/open-telemetry/opentelemetry-operator/e2e-test-app-python:main

@@ -71,6 +71,7 @@ func TestToStringMap(t *testing.T) {
 		"webhook-port":                            "0",
 		"enable-webhooks":                         "false",
 		"gateway-apis-availability":               "0",
+		"cross-namespace-access":                  "",
 	}, cfg.ToStringMap())
 }
 

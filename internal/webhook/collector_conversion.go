@@ -148,6 +148,7 @@ func tov1beta1(in v1alpha1.OpenTelemetryCollector) v1beta1.OpenTelemetryCollecto
 				Type:          c.Spec.DeploymentUpdateStrategy.Type,
 				RollingUpdate: c.Spec.DeploymentUpdateStrategy.RollingUpdate,
 			},
+			CrossNamespaceAccess: v1beta1.CrossNamespaceAccess(c.Spec.CrossNamespaceAccess),
 		},
 	}
 }
@@ -374,6 +375,7 @@ func tov1alpha1(in v1beta1.OpenTelemetryCollector) (*v1alpha1.OpenTelemetryColle
 			UpdateStrategy:            c.Spec.DaemonSetUpdateStrategy,
 			DeploymentUpdateStrategy:  c.Spec.DeploymentUpdateStrategy,
 			TrafficDistribution:       c.Spec.TrafficDistribution,
+			CrossNamespaceAccess:      v1alpha1.CrossNamespaceAccess(c.Spec.CrossNamespaceAccess),
 		},
 	}, nil
 }
