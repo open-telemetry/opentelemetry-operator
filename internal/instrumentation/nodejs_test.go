@@ -144,7 +144,7 @@ func TestInjectNodeJSSDK(t *testing.T) {
 			err: nil,
 		},
 		{
-			name:   "NODE_OPTIONS not defined and UseImport true",
+			name:   "NODE_OPTIONS not defined, useImport true",
 			NodeJS: v1alpha1.NodeJS{Image: "foo/bar:1", UseImport: true},
 			pod: corev1.Pod{
 				Spec: corev1.PodSpec{
@@ -187,7 +187,7 @@ func TestInjectNodeJSSDK(t *testing.T) {
 							Env: []corev1.EnvVar{
 								{
 									Name:  "NODE_OPTIONS",
-									Value: " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.js",
+									Value: " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.mjs",
 								},
 								{
 									Name:  "OTEL_METRICS_EXPORTER",
@@ -201,7 +201,7 @@ func TestInjectNodeJSSDK(t *testing.T) {
 			err: nil,
 		},
 		{
-			name:   "NODE_OPTIONS defined and UseImport true",
+			name:   "NODE_OPTIONS defined, useImport true",
 			NodeJS: v1alpha1.NodeJS{Image: "foo/bar:1", Resources: testResourceRequirements, UseImport: true},
 			pod: corev1.Pod{
 				Spec: corev1.PodSpec{
@@ -252,7 +252,7 @@ func TestInjectNodeJSSDK(t *testing.T) {
 							Env: []corev1.EnvVar{
 								{
 									Name:  "NODE_OPTIONS",
-									Value: "-Dbaz=bar" + " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.js",
+									Value: "-Dbaz=bar" + " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.mjs",
 								},
 								{
 									Name:  "OTEL_METRICS_EXPORTER",

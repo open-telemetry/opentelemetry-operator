@@ -12,7 +12,7 @@ import (
 const (
 	envNodeOptions          = "NODE_OPTIONS"
 	nodeRequireArgument     = " --require /otel-auto-instrumentation-nodejs/autoinstrumentation.js"
-	nodeImportArgument      = " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.js"
+	nodeImportArgument      = " --import /otel-auto-instrumentation-nodejs/autoinstrumentation.mjs"
 	nodejsInitContainerName = initContainerName + "-nodejs"
 	nodejsVolumeName        = volumeName + "-nodejs"
 	nodejsInstrMountPath    = "/otel-auto-instrumentation-nodejs"
@@ -77,12 +77,11 @@ func injectNodeJSSDK(nodeJSSpec v1alpha1.NodeJS, pod *corev1.Pod, containers []*
 func getDefaultNodeJSEnvVars(container *corev1.Container, nodeJSSpec v1alpha1.NodeJS) []corev1.EnvVar {
 	var envVars []corev1.EnvVar
 
-	var nodeArgument string
+	nodeArgument := nodeRequireArgument
 	if nodeJSSpec.UseImport {
 		nodeArgument = nodeImportArgument
-	} else {
-		nodeArgument = nodeRequireArgument
 	}
+
 	idx := getIndexOfEnv(container.Env, envNodeOptions)
 	if idx == -1 {
 		envVars = append(envVars, corev1.EnvVar{

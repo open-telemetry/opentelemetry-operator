@@ -170,6 +170,7 @@ func toV1beta1NodeJS(in v1alpha1.NodeJS) *v1beta1.NodeJS {
 			Env:                 in.Env,
 			Resources:           in.Resources,
 		},
+		UseImport: in.UseImport,
 	}
 }
 
@@ -269,6 +270,7 @@ func toV1alpha1NodeJS(in *v1beta1.NodeJS) v1alpha1.NodeJS {
 		Env:                 in.Env,
 		VolumeClaimTemplate: in.VolumeClaimTemplate,
 		Resources:           in.Resources,
+		UseImport:           in.UseImport,
 	}
 }
 
