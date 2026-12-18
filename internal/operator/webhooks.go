@@ -6,6 +6,8 @@ package operator
 import (
 	"context"
 
+	otelmetric "go.opentelemetry.io/otel/metric"
+	"go.opentelemetry.io/otel/metric/noop"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
@@ -36,18 +38,26 @@ import (
 func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, reviewer *rbac.Reviewer, autodetector autodetect.AutoDetect, bv wh.BuildValidator) error {
 	logger := ctrl.Log
 
+	// A single meter provider, and so a single Prometheus exporter, serves all operator metrics.
+	var meterProvider otelmetric.MeterProvider = noop.NewMeterProvider()
+	if mp, metricsErr := metrics.Bootstrap(); metricsErr != nil {
+		setupLog.Error(metricsErr, "Error bootstrapping metrics")
+	} else {
+		meterProvider = mp
+	}
+
 	var crdMetrics *metrics.Metrics
 	if cfg.EnableCRMetrics {
-		meterProvider, metricsErr := metrics.Bootstrap()
-		if metricsErr != nil {
-			setupLog.Error(metricsErr, "Error bootstrapping CRD metrics")
-		} else {
-			var err error
-			crdMetrics, err = metrics.New(ctx, meterProvider, mgr.GetAPIReader())
-			if err != nil {
-				setupLog.Error(err, "Error init CRD metrics")
-			}
+		var err error
+		crdMetrics, err = metrics.New(ctx, meterProvider, mgr.GetAPIReader())
+		if err != nil {
+			setupLog.Error(err, "Error init CRD metrics")
 		}
+	}
+
+	podMutationMetrics, err := podmutation.NewMetrics(meterProvider)
+	if err != nil {
+		return err
 	}
 
 	if cfg.CollectorAvailability == collector.Available {
@@ -78,7 +88,7 @@ func SetupWebhooks(ctx context.Context, mgr ctrl.Manager, cfg config.Config, rev
 			[]podmutation.PodMutator{
 				sidecar.NewMutator(logger, cfg, mgr.GetClient()),
 				instrumentation.NewMutator(logger, mgr.GetClient(), mgr.GetEventRecorder("opentelemetry-operator"), cfg),
-			}),
+			}, podMutationMetrics),
 	})
 
 	if cfg.OpAmpBridgeAvailability == opampbridge.Available {
