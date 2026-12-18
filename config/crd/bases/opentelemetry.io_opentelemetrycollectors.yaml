@@ -6062,6 +6062,8 @@ spec:
                 additionalProperties:
                   type: string
                 type: object
+              automountServiceAccountToken:
+                type: boolean
               autoscaler:
                 properties:
                   behavior:
