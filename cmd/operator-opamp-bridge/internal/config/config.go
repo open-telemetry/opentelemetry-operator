@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"net/http"
 	"net/url"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -94,6 +96,7 @@ type Config struct {
 	Endpoint          string                         `yaml:"endpoint"`
 	TLS               *v1alpha1.OpAMPBridgeTLSConfig `yaml:"tls,omitempty"`
 	Headers           Headers                        `yaml:"headers,omitempty"`
+	OAuth2            *OAuth2Config                  `yaml:"oauth2,omitempty"`
 	Proxy             *ProxyConfig                   `yaml:"proxy,omitempty"`
 	Capabilities      map[Capability]bool            `yaml:"capabilities"`
 	HeartbeatInterval time.Duration                  `yaml:"heartbeatInterval,omitempty"`
@@ -112,6 +115,17 @@ type AgentDescription struct {
 	// NonIdentifyingAttributes are a map of key-value pairs that may be specified to provide
 	// extra information about the agent to the OpAMP server.
 	NonIdentifyingAttributes map[string]string `yaml:"non_identifying_attributes"`
+}
+
+type OAuth2Config struct {
+	ClientID         string            `yaml:"clientId,omitempty"`
+	ClientIDFile     string            `yaml:"clientIdFile,omitempty"`
+	ClientSecretFile string            `yaml:"clientSecretFile"`
+	TokenURL         string            `yaml:"tokenUrl"`
+	Scopes           []string          `yaml:"scopes,omitempty"`
+	EndpointParams   map[string]string `yaml:"endpointParams,omitempty"`
+	Timeout          time.Duration     `yaml:"timeout,omitempty"`
+	ExpiryBuffer     time.Duration     `yaml:"expiryBuffer,omitempty"`
 }
 
 type ProxyConfig struct {
@@ -270,6 +284,7 @@ func NewStandaloneAgentConfig(base *Config, agent StandaloneAgentConfig, cluster
 		ComponentsAllowed:  cloneStringSliceMap(base.ComponentsAllowed),
 		Endpoint:           base.Endpoint,
 		TLS:                base.TLS.DeepCopy(),
+		OAuth2:             cloneOAuth2Config(base.OAuth2),
 		Proxy:              cloneProxyConfig(base.Proxy),
 		Headers:            headers,
 		Capabilities:       capabilities,
@@ -280,6 +295,16 @@ func NewStandaloneAgentConfig(base *Config, agent StandaloneAgentConfig, cluster
 		},
 		Mode: standaloneMode,
 	}
+}
+
+func cloneOAuth2Config(in *OAuth2Config) *OAuth2Config {
+	if in == nil {
+		return nil
+	}
+	out := *in
+	out.Scopes = slices.Clone(in.Scopes)
+	out.EndpointParams = maps.Clone(in.EndpointParams)
+	return &out
 }
 
 func cloneProxyConfig(in *ProxyConfig) *ProxyConfig {
@@ -313,6 +338,9 @@ func (c *Config) Validate() error {
 	// documented default. This keeps logs/state consistent with the flag default.
 	if c.Mode == "" {
 		c.Mode = defaultMode
+	}
+	if err := c.validateOAuth2Config(); err != nil {
+		return err
 	}
 	if err := c.validateProxyConfig(); err != nil {
 		return err
@@ -372,6 +400,35 @@ func (c *Config) Validate() error {
 			if strings.TrimSpace(entry.Key) == "" {
 				return fmt.Errorf("standalone agent %q config %q key is required", agent.WorkloadRef.Name, remoteName)
 			}
+		}
+	}
+	return nil
+}
+
+func (c *Config) validateOAuth2Config() error {
+	if c.OAuth2 == nil {
+		return nil
+	}
+	hasClientID, hasClientIDFile := strings.TrimSpace(c.OAuth2.ClientID) != "", strings.TrimSpace(c.OAuth2.ClientIDFile) != ""
+	if hasClientID == hasClientIDFile {
+		return errors.New("exactly one of oauth2.clientId and oauth2.clientIdFile is required")
+	}
+	if strings.TrimSpace(c.OAuth2.ClientSecretFile) == "" {
+		return errors.New("oauth2.clientSecretFile is required")
+	}
+	tokenURL, err := url.Parse(c.OAuth2.TokenURL)
+	if err != nil || tokenURL.Scheme == "" || tokenURL.Host == "" {
+		return fmt.Errorf("invalid oauth2.tokenUrl %q: must be an absolute URL", c.OAuth2.TokenURL)
+	}
+	if c.OAuth2.Timeout < 0 {
+		return errors.New("oauth2.timeout must not be negative")
+	}
+	if c.OAuth2.ExpiryBuffer < 0 {
+		return errors.New("oauth2.expiryBuffer must not be negative")
+	}
+	for key := range c.Headers {
+		if http.CanonicalHeaderKey(key) == "Authorization" {
+			return errors.New("headers.Authorization cannot be used with oauth2")
 		}
 	}
 	return nil
