@@ -1359,3 +1359,8 @@ markdown-link-check:
 		exit 1; \
 	}
 	lychee --config .github/lychee.toml --root-dir "$(CURDIR)" --verbose --no-progress .
+
+# Generate manager configuration documentation
+.PHONY: config-docs
+config-docs:
+	go run ./hack/config-docs
