@@ -84,6 +84,7 @@ func (p *podMutationWebhook) Handle(ctx context.Context, req admission.Request) 
 		return res
 	}
 
+	ctx = withMetrics(ctx, p.metrics)
 	for _, m := range p.podMutators {
 		pod, err = m.Mutate(ctx, ns, pod)
 		if err != nil {

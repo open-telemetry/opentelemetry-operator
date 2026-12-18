@@ -26,16 +26,22 @@ import (
 
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	. "github.com/open-telemetry/opentelemetry-operator/internal/webhook/podmutation"
+	"github.com/open-telemetry/opentelemetry-operator/pkg/sidecar"
 )
 
 type stubMutator struct {
 	name string
 	err  error
+	// skipReason is reported through RecordSkipped when set.
+	skipReason string
 }
 
 func (s stubMutator) Name() string { return s.name }
 
-func (s stubMutator) Mutate(_ context.Context, _ corev1.Namespace, pod corev1.Pod) (corev1.Pod, error) {
+func (s stubMutator) Mutate(ctx context.Context, _ corev1.Namespace, pod corev1.Pod) (corev1.Pod, error) {
+	if s.skipReason != "" {
+		RecordSkipped(ctx, s.name, s.skipReason)
+	}
 	return pod, s.err
 }
 
@@ -114,6 +120,18 @@ func TestPodMutationMetrics(t *testing.T) {
 			},
 			errorAttrs: []attribute.KeyValue{attribute.String("stage", "mutate"), attribute.String("mutator", "second")},
 		},
+		{
+			name: "mutator skips without an error",
+			req:  validReq,
+			mutators: []PodMutator{
+				stubMutator{name: "first", skipReason: SkipReasonNoCollector},
+			},
+			errorAttrs: []attribute.KeyValue{
+				attribute.String("stage", "skipped"),
+				attribute.String("mutator", "first"),
+				attribute.String("reason", "no_collector"),
+			},
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			reader := sdkmetric.NewManualReader()
@@ -162,4 +180,41 @@ func TestPodMutationErrorsExportedName(t *testing.T) {
 		assert.InDelta(t, 1, family.GetMetric()[0].GetCounter().GetValue(), 0)
 	}
 	assert.True(t, found)
+}
+
+func TestRecordSkippedWithoutWebhookContext(t *testing.T) {
+	assert.NotPanics(t, func() { RecordSkipped(context.Background(), "sidecar", SkipReasonNoCollector) })
+}
+
+// A sidecar request with no collector to select is logged by the mutator, not returned.
+func TestSidecarMissingCollectorIsCounted(t *testing.T) {
+	ns := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "pod-mutation-skipped"}}
+	require.NoError(t, k8sClient.Create(context.Background(), &ns))
+	t.Cleanup(func() { _ = k8sClient.Delete(context.Background(), &ns) })
+
+	encoded, err := json.Marshal(corev1.Pod{ObjectMeta: metav1.ObjectMeta{
+		Name:        "p",
+		Annotations: map[string]string{"sidecar.opentelemetry.io/inject": "true"},
+	}})
+	require.NoError(t, err)
+	req := admission.Request{AdmissionRequest: admv1.AdmissionRequest{
+		Namespace: ns.Name,
+		Object:    runtime.RawExtension{Raw: encoded},
+	}}
+
+	reader := sdkmetric.NewManualReader()
+	m, err := NewMetrics(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)))
+	require.NoError(t, err)
+	mutators := []PodMutator{sidecar.NewMutator(logger, config.New(), k8sClient)}
+	handler := NewWebhookHandler(config.New(), logger, admission.NewDecoder(scheme.Scheme), k8sClient, mutators, m)
+
+	resp := handler.Handle(context.Background(), req)
+
+	assert.True(t, resp.Allowed)
+	want := attribute.NewSet(
+		attribute.String("stage", "skipped"),
+		attribute.String("mutator", "sidecar"),
+		attribute.String("reason", "no_collector"),
+	)
+	assert.Equal(t, map[attribute.Distinct]int64{want.Equivalent(): 1}, collectErrors(t, reader))
 }

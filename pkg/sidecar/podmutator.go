@@ -76,6 +76,7 @@ func (p *sidecarPodMutator) Mutate(ctx context.Context, ns corev1.Namespace, pod
 		if errors.Is(err, errMultipleInstancesPossible) || errors.Is(err, errNoInstancesAvailable) || errors.Is(err, errInstanceNotSidecar) {
 			// we still allow the pod to be created, but we log a message to the operator's logs
 			logger.Error(err, "failed to select an OpenTelemetry Collector instance for this pod's sidecar")
+			podmutation.RecordSkipped(ctx, p.Name(), skipReason(err))
 			return pod, nil
 		}
 
@@ -92,6 +93,17 @@ func (p *sidecarPodMutator) Mutate(ctx context.Context, ns corev1.Namespace, pod
 	logger.V(1).Info("injecting sidecar into pod", "otelcol-namespace", otelcol.Namespace, "otelcol-name", otelcol.Name)
 
 	return add(p.config, p.logger, otelcol, pod, attributes)
+}
+
+func skipReason(err error) string {
+	switch {
+	case errors.Is(err, errMultipleInstancesPossible):
+		return podmutation.SkipReasonMultipleCollectors
+	case errors.Is(err, errInstanceNotSidecar):
+		return podmutation.SkipReasonCollectorNotSidecar
+	default:
+		return podmutation.SkipReasonNoCollector
+	}
 }
 
 func (p *sidecarPodMutator) getCollectorInstance(ctx context.Context, ns corev1.Namespace, ann string) (v1beta1.OpenTelemetryCollector, error) {

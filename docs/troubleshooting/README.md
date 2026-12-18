@@ -37,15 +37,18 @@ Running the Operator with the parameters `--zap-encoder=json`, `--zap-message-ke
 
 The pod mutation webhook, which handles sidecar injection and auto-instrumentation, never blocks pod creation. When it fails to handle a request, the pod is created without the change and the failure is only visible in the Operator logs and events. The Operator metrics endpoint exposes a counter that can be used to alert on these failures:
 
-- `opentelemetry_operator_pod_mutation_errors_total`: requests the webhook failed to handle. The `stage` label is one of `decode`, `namespace_lookup`, `mutate` or `marshal`. For the `mutate` stage, the `mutator` label is `sidecar` or `instrumentation`.
+- `opentelemetry_operator_pod_mutation_errors_total`: requests the webhook failed to handle, or that a mutator skipped because of a misconfiguration. The `stage` label is one of `decode`, `namespace_lookup`, `mutate`, `marshal` or `skipped`. For the `mutate` and `skipped` stages, the `mutator` label is `sidecar` or `instrumentation`.
 
 For example, `sum(rate(opentelemetry_operator_pod_mutation_errors_total{mutator="instrumentation"}[5m]))` shows how often auto-instrumentation failed. To get an error ratio, divide by the request count that controller-runtime already exposes, `controller_runtime_webhook_requests_total{webhook="/mutate-v1-pod"}`. Its `code` label is the HTTP status of the response, which stays 200 when the webhook reports an error to the API server, so it cannot be used to count failures.
 
-The `mutate` stage only counts errors that a mutator returns. Some common misconfigurations are only logged. The mutator skips the injection and returns no error, so these cases do not show up in the metrics:
+The `mutate` stage counts errors that a mutator returns. Some common misconfigurations are only logged: the mutator skips the injection, returns no error and the pod is created unchanged. These are counted in the `skipped` stage, with a `reason` label:
 
-- Sidecar: `sidecar.opentelemetry.io/inject` is `"true"` and the namespace has no `OpenTelemetryCollector` in `sidecar` mode, or has more than one.
-- Sidecar: the annotation names a collector that is not in `sidecar` mode.
-- Auto-instrumentation: the requested language is not enabled in the Operator.
-- Auto-instrumentation: multi-instrumentation is enabled and the container names set for the instrumentations are not valid, for example a container listed twice for one language.
+- `no_collector`: `sidecar.opentelemetry.io/inject` is `"true"` and the namespace has no `OpenTelemetryCollector` in `sidecar` mode.
+- `multiple_collectors`: the same, but the namespace has more than one.
+- `collector_not_sidecar`: the annotation names a collector that is not in `sidecar` mode.
+- `language_not_enabled`: an auto-instrumentation annotation asks for a language that is not enabled in the Operator.
+- `invalid_containers`: multi-instrumentation is enabled and the container names set for the instrumentations are not valid, for example a container listed twice for one language.
 
-If a pod was not injected or instrumented and the error counter did not move, check the Operator logs.
+Cases where nothing is logged as a problem, such as a pod that was expected to be instrumented but has no annotation, are not counted.
+
+If a pod was not injected or instrumented and the error counter did not move for any stage, check the Operator logs.

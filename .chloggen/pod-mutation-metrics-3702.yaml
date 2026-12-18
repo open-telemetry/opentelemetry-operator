@@ -15,5 +15,5 @@ issues: [3702]
 # Use pipe (|) for multiline entries.
 subtext: |
   The pod admission request count is already available as `controller_runtime_webhook_requests_total{webhook="/mutate-v1-pod"}`.
-  The errors metric has a `stage` label (decode, namespace_lookup, mutate or marshal) and a `mutator` label (sidecar or instrumentation) that is set for the mutate stage.
-  The mutate stage only counts errors returned by a mutator. Skips that are only logged, such as no sidecar collector to select or a language that is not enabled, are not counted.
+  The errors metric has a `stage` label (decode, namespace_lookup, mutate, marshal or skipped) and a `mutator` label (sidecar or instrumentation) that is set for the mutate and skipped stages.
+  The skipped stage counts misconfigurations that a mutator only logs, such as no sidecar collector to select or a language that is not enabled, and has a `reason` label.
