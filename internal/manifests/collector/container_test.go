@@ -12,6 +12,7 @@ import (
 	colfg "go.opentelemetry.io/collector/featuregate"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
@@ -954,19 +955,19 @@ func mustUnmarshalToConfig(t *testing.T, config string) v1beta1.Config {
 }
 
 func TestContainerWithCertManagerAvailable(t *testing.T) {
-	otelcol := v1beta1.OpenTelemetryCollector{}
+	otelcol := v1beta1.OpenTelemetryCollector{ObjectMeta: metav1.ObjectMeta{Name: "test-collector"}}
 
 	cfg := config.Config{
 		CertManagerAvailability: certmanager.Available,
 	}
 
-	ta := &v1alpha1.TargetAllocator{}
+	ta := &v1alpha1.TargetAllocator{ObjectMeta: metav1.ObjectMeta{Name: "test-ta"}}
 	ta.Spec.Mtls = &v1beta1.TargetAllocatorMTLS{Enabled: true}
 
 	c := Container(cfg, testLogger, otelcol, true, ta)
 
 	assert.Contains(t, c.VolumeMounts, corev1.VolumeMount{
-		Name:      naming.TAClientCertificate(""),
+		Name:      naming.TAClientCertificate(ta.Name),
 		MountPath: constants.TACollectorTLSDirPath,
 	})
 }

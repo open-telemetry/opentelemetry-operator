@@ -78,20 +78,28 @@ func TestVolumeWithTargetAllocatorMTLS(t *testing.T) {
 			CertManagerAvailability: certmanager.Available,
 		}
 
-		ta := &v1alpha1.TargetAllocator{}
+		ta := &v1alpha1.TargetAllocator{ObjectMeta: metav1.ObjectMeta{Name: "test-ta"}}
 		ta.Spec.Mtls = &v1beta1.TargetAllocatorMTLS{Enabled: true}
 
 		volumes := Volumes(cfg, otelcol, ta)
 
 		expectedVolume := corev1.Volume{
+			Name: naming.TAClientCertificate(ta.Name),
+			VolumeSource: corev1.VolumeSource{
+				Secret: &corev1.SecretVolumeSource{
+					SecretName: naming.TAClientCertificateSecretName(ta.Name),
+				},
+			},
+		}
+		assert.Contains(t, volumes, expectedVolume)
+		assert.NotContains(t, volumes, corev1.Volume{
 			Name: naming.TAClientCertificate(otelcol.Name),
 			VolumeSource: corev1.VolumeSource{
 				Secret: &corev1.SecretVolumeSource{
 					SecretName: naming.TAClientCertificateSecretName(otelcol.Name),
 				},
 			},
-		}
-		assert.Contains(t, volumes, expectedVolume)
+		})
 	})
 
 	t.Run("CertManager not available", func(t *testing.T) {

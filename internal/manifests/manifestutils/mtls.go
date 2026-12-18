@@ -70,12 +70,12 @@ func TAServerCertificateVolumes(
 //     onto the corresponding file under /tls via subPath mounts.
 func TAClientCertificateVolumes(
 	ta *v1alpha1.TargetAllocator,
-	otelcolName string,
+	taName string,
 ) ([]corev1.Volume, []corev1.VolumeMount) {
 	return taCertificateVolumes(
 		ta,
-		naming.TAClientCertificate(otelcolName),
-		naming.TAClientCertificateSecretName(otelcolName),
+		naming.TAClientCertificate(taName),
+		naming.TAClientCertificateSecretName(taName),
 		taClientCertificateReference(ta.Spec.Mtls),
 	)
 }
