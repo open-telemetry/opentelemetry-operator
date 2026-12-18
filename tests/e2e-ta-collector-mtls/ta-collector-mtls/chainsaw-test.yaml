@@ -70,9 +70,22 @@ spec:
             selector: app.kubernetes.io/managed-by=opentelemetry-operator
     - name: cert-manager-availability-changes
       bindings:
+        # The ClusterRole bound to the operator's service account that grants the cert-manager permissions: the
+        # manager-role of the kustomize manifests, or the ClusterRole of another installer, such as one granting them
+        # next to an OLM install.
+        - name: operatorRoleNames
+          value: (x_k8s_list($client, 'rbac.authorization.k8s.io/v1', 'ClusterRoleBinding', '').items[?roleRef.kind == 'ClusterRole' && subjects[?kind == 'ServiceAccount' && name == 'opentelemetry-operator-controller-manager' && namespace == 'opentelemetry-operator-system']].roleRef.name)
+        - name: certManagerRoles
+          value: (x_k8s_list($client, 'rbac.authorization.k8s.io/v1', 'ClusterRole', '').items[?contains($operatorRoleNames, metadata.name) && rules[?contains(apiGroups || `[]`, 'cert-manager.io')]])
         - name: operatorRole
-          value: (x_k8s_get($client, 'rbac.authorization.k8s.io/v1', 'ClusterRole', '', 'opentelemetry-operator-manager-role'))
+          value: ($certManagerRoles[0])
       try:
+        # Revoking the permissions makes cert-manager unavailable only if a single ClusterRole grants them.
+        - assert:
+            timeout: 5s
+            resource:
+              ($certManagerRoles):
+                (length(@)): 1
         - apply:
             file: 04-collector.yaml
             dryRun: true
@@ -109,13 +122,27 @@ spec:
         - script:
             timeout: 4m
             env:
+              - name: ROLE_NAME
+                value: ($operatorRole.metadata.name || '')
               - name: ROLE_RULES
                 value: (to_string($operatorRole.rules))
             content: |
               set -e
-              kubectl patch clusterrole opentelemetry-operator-manager-role --type=merge -p "{\"rules\":$ROLE_RULES}"
+              if [ -z "$ROLE_NAME" ]; then
+                exit 0
+              fi
+              kubectl patch clusterrole "$ROLE_NAME" --type=merge -p "{\"rules\":$ROLE_RULES}"
+              restored=$(date +%s)
               for _attempt in $(seq 1 90); do
                 if kubectl --request-timeout=10s create --dry-run=server -n "$NAMESPACE" -f 04-collector.yaml; then
+                  # Each replica of a separate webhook deployment checks cert-manager availability on its own, once a
+                  # minute with up to 20% jitter and a 30s check timeout, so one accepting the dry run says nothing of
+                  # the others. Wait out a check period from the restore, so that no replica rejects mTLS Collectors,
+                  # or their deletion. See open-telemetry/opentelemetry-operator#5984.
+                  remaining=$((restored + 105 - $(date +%s)))
+                  if [ "$remaining" -gt 0 ]; then
+                    sleep "$remaining"
+                  fi
                   exit 0
                 fi
                 sleep 2
