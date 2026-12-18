@@ -37,6 +37,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/certmanager"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
+	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/fips"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
@@ -1533,8 +1534,9 @@ func TestOTELColValidatingWebhook(t *testing.T) {
 	bv := func(_ context.Context, collector v1beta1.OpenTelemetryCollector) admission.Warnings {
 		var warnings admission.Warnings
 		cfg := config.Config{
-			CollectorImage:       "default-collector",
-			TargetAllocatorImage: "default-ta-allocator",
+			TargetAllocatorAvailability: targetallocator.Available,
+			CollectorImage:              "default-collector",
+			TargetAllocatorImage:        "default-ta-allocator",
 		}
 		params := manifests.Params{
 			Log:     logr.Discard(),
@@ -1552,8 +1554,9 @@ func TestOTELColValidatingWebhook(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			cfg := config.Config{
-				CollectorImage:       "default-collector",
-				TargetAllocatorImage: "default-ta-allocator",
+				TargetAllocatorAvailability: targetallocator.Available,
+				CollectorImage:              "default-collector",
+				TargetAllocatorImage:        "default-ta-allocator",
 			}
 			cvw := webhook.NewCollectorWebhook(
 				logr.Discard(),
@@ -1581,6 +1584,7 @@ func TestOTELColValidatingWebhook(t *testing.T) {
 func TestCollectorMTLSAvailabilityChanges(t *testing.T) {
 	var current atomic.Int64
 	cfg := config.New()
+	cfg.TargetAllocatorAvailability = targetallocator.Available
 	cfg.Internal.CertManagerAvailability = func() certmanager.Availability { return certmanager.Availability(current.Load()) }
 	col := v1beta1.OpenTelemetryCollector{
 		Spec: v1beta1.OpenTelemetryCollectorSpec{
@@ -1708,9 +1712,10 @@ func TestCollectorMTLSValidation(t *testing.T) {
 				cmAvailability = certmanager.Available
 			}
 			cfg := config.Config{
-				CollectorImage:          "default-collector",
-				TargetAllocatorImage:    "default-ta-allocator",
-				CertManagerAvailability: cmAvailability,
+				TargetAllocatorAvailability: targetallocator.Available,
+				CollectorImage:              "default-collector",
+				TargetAllocatorImage:        "default-ta-allocator",
+				CertManagerAvailability:     cmAvailability,
 			}
 			cvw := webhook.NewCollectorWebhook(
 				logr.Discard(),
@@ -2334,4 +2339,56 @@ func TestValidateAutoscalerDoesNotBypassDownstreamChecks(t *testing.T) {
 		_, err := cvw.ValidateCreate(context.Background(), col.DeepCopy())
 		require.ErrorContains(t, err, "Ingress can only be used in combination with the modes")
 	})
+}
+
+func TestValidateRejectsTargetAllocatorWithoutCRD(t *testing.T) {
+	collector := func(taEnabled bool) *v1beta1.OpenTelemetryCollector {
+		return &v1beta1.OpenTelemetryCollector{
+			ObjectMeta: metav1.ObjectMeta{Name: "test-collector", Namespace: "default"},
+			Spec: v1beta1.OpenTelemetryCollectorSpec{
+				Mode:            v1beta1.ModeStatefulSet,
+				TargetAllocator: v1beta1.TargetAllocatorEmbedded{Enabled: taEnabled},
+				Config: v1beta1.Config{
+					Receivers: v1beta1.AnyConfig{Object: map[string]any{
+						"prometheus": map[string]any{
+							"config": map[string]any{
+								"scrape_configs": []any{map[string]any{"job_name": "example"}},
+							},
+						},
+					}},
+					Exporters: v1beta1.AnyConfig{Object: map[string]any{"debug": map[string]any{}}},
+					Service: v1beta1.Service{Pipelines: map[string]*v1beta1.Pipeline{
+						"metrics": {Receivers: []string{"prometheus"}, Exporters: []string{"debug"}},
+					}},
+				},
+			},
+		}
+	}
+
+	tests := []struct {
+		name         string
+		availability targetallocator.Availability
+		taEnabled    bool
+		wantErr      string
+	}{
+		{name: "enabled without the CRD", availability: targetallocator.NotAvailable, taEnabled: true, wantErr: "the TargetAllocator CRD is not installed"},
+		{name: "enabled with the CRD", availability: targetallocator.Available, taEnabled: true},
+		{name: "disabled without the CRD", availability: targetallocator.NotAvailable, taEnabled: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			cfg := config.Config{
+				CollectorImage:              "collector:v0.0.0",
+				TargetAllocatorImage:        "ta:v0.0.0",
+				TargetAllocatorAvailability: test.availability,
+			}
+			cvw := webhook.NewCollectorWebhook(logr.Discard(), testScheme, cfg, getReviewer(false), nil, nil, nil, nil)
+			_, err := cvw.ValidateCreate(context.Background(), collector(test.taEnabled))
+			if test.wantErr == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.ErrorContains(t, err, test.wantErr)
+			}
+		})
+	}
 }

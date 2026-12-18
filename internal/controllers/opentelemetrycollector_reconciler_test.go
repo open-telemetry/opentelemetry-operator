@@ -5,6 +5,7 @@ package controllers
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -24,6 +25,7 @@ import (
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/tools/events"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -32,6 +34,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
+	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/constants"
@@ -279,6 +282,32 @@ func TestRemoveFinalizer(t *testing.T) {
 				assert.False(t, controllerutil.ContainsFinalizer(instance, collectorFinalizer),
 					"expected finalizer to be removed")
 			}
+		})
+	}
+}
+
+// See open-telemetry/opentelemetry-operator#6052.
+func TestGetOwnedResourceTypesTargetAllocator(t *testing.T) {
+	testCases := []struct {
+		name         string
+		availability targetallocator.Availability
+		expectOwned  bool
+	}{
+		{name: "CRD available", availability: targetallocator.Available, expectOwned: true},
+		{name: "CRD not available", availability: targetallocator.NotAvailable, expectOwned: false},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			reconciler := &OpenTelemetryCollectorReconciler{
+				config: config.Config{TargetAllocatorAvailability: tc.availability},
+			}
+
+			owned := slices.ContainsFunc(reconciler.GetOwnedResourceTypes(), func(o client.Object) bool {
+				_, ok := o.(*v1alpha1.TargetAllocator)
+				return ok
+			})
+			assert.Equal(t, tc.expectOwned, owned)
 		})
 	}
 }
