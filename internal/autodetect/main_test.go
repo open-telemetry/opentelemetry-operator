@@ -32,6 +32,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/prometheus"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
+	autoVAP "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/vap"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 )
@@ -521,6 +522,7 @@ type mockAutoDetect struct {
 	OpAmpBridgeAvailabilityFunc     func() (opampbridge.Availability, error)
 	NativeSidecarSupportFunc        func() (bool, error)
 	GatewayAPIsAvailabilityFunc     func() (gatewayapi.ApiAvailability, error)
+	VAPAvailabilityFunc             func() (autoVAP.Availability, error)
 }
 
 func (m *mockAutoDetect) OpAmpBridgeAvailablity() (opampbridge.Availability, error) {
@@ -595,4 +597,11 @@ func (m *mockAutoDetect) GatewayAPIsAvailability() (gatewayapi.ApiAvailability, 
 		return m.GatewayAPIsAvailabilityFunc()
 	}
 	return gatewayapi.ApiNotAvailable, nil
+}
+
+func (m *mockAutoDetect) VAPAvailability() (autoVAP.Availability, error) {
+	if m.VAPAvailabilityFunc != nil {
+		return m.VAPAvailabilityFunc()
+	}
+	return autoVAP.NotAvailable, nil
 }
