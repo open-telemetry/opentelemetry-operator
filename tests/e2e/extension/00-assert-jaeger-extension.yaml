@@ -128,6 +128,9 @@ metadata:
     app.kubernetes.io/version: latest
     operator.opentelemetry.io/collector-service-type: extension
 spec:
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
   selector:
     app.kubernetes.io/component: opentelemetry-collector
     app.kubernetes.io/managed-by: opentelemetry-operator
