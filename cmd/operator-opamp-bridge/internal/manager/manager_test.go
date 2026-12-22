@@ -43,6 +43,48 @@ func TestManager_StartStartsRuntimesBeforeKubernetesClient(t *testing.T) {
 	require.True(t, kubernetesClient.started)
 }
 
+func TestManager_StartHealthCacheBeforeRuntimes(t *testing.T) {
+	tests := []struct {
+		name     string
+		cacheErr error
+	}{
+		{name: "cache synced"},
+		{name: "cache sync failed", cacheErr: errors.New("cache sync failed")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := config.NewConfig(logr.Discard())
+			cfg.Endpoint = "ws://example.test/v1/opamp"
+			opampClient := &recordingOpAMPClient{}
+			agent := opampagent.NewAgent(logr.Discard(), healthyApplier{}, cfg, opampClient, proxy.NoopServer{})
+			var cacheCtx context.Context
+			manager, err := New(
+				WithLogger(logr.Discard()),
+				WithRuntimes([]Runtime{{Name: "test", OpAMPAgent: agent, Client: opampClient}}),
+				WithHealthCache(startKubernetesClientFunc(func(ctx context.Context) error {
+					require.False(t, opampClient.Started())
+					cacheCtx = ctx
+					return tt.cacheErr
+				})),
+			)
+			require.NoError(t, err)
+
+			err = manager.Start(t.Context())
+			require.NotNil(t, cacheCtx)
+			if tt.cacheErr != nil {
+				require.ErrorIs(t, err, tt.cacheErr)
+				require.False(t, opampClient.Started())
+			} else {
+				require.NoError(t, err)
+				require.True(t, opampClient.Started())
+				require.NoError(t, cacheCtx.Err())
+				manager.Shutdown(t.Context())
+			}
+			require.ErrorIs(t, cacheCtx.Err(), context.Canceled)
+		})
+	}
+}
+
 func TestManager_NewRequiresPermissionReviewClientWithRequiredPermissions(t *testing.T) {
 	manager, err := New(
 		WithRequiredPermissions(func() ([]config.Permission, error) {
@@ -66,6 +108,12 @@ func TestManager_NewRequiresRuntimeOpAMPAgent(t *testing.T) {
 type orderCheckingKubernetesClient struct {
 	opampClient *recordingOpAMPClient
 	started     bool
+}
+
+type startKubernetesClientFunc func(context.Context) error
+
+func (f startKubernetesClientFunc) Start(ctx context.Context) error {
+	return f(ctx)
 }
 
 func (c *orderCheckingKubernetesClient) Start(context.Context) error {

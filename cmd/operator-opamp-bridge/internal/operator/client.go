@@ -58,20 +58,36 @@ type Client struct {
 	log               logr.Logger
 	componentsAllowed map[string]map[string]bool
 	k8sClient         client.Client
+	healthReader      client.Reader
 	close             chan bool
 	name              string
 }
 
 var _ ConfigApplier = &Client{}
 
-func NewClient(name string, log logr.Logger, c client.Client, componentsAllowed map[string]map[string]bool) *Client {
-	return &Client{
+// ClientOption configures an Operator-mode client.
+type ClientOption func(*Client)
+
+// WithHealthReader sets the reader used only for Collector and pod health.
+func WithHealthReader(reader client.Reader) ClientOption {
+	return func(c *Client) {
+		c.healthReader = reader
+	}
+}
+
+func NewClient(name string, log logr.Logger, c client.Client, componentsAllowed map[string]map[string]bool, options ...ClientOption) *Client {
+	result := &Client{
 		log:               log,
 		componentsAllowed: componentsAllowed,
 		k8sClient:         c,
+		healthReader:      c,
 		close:             make(chan bool, 1),
 		name:              name,
 	}
+	for _, option := range options {
+		option(result)
+	}
+	return result
 }
 
 func (c Client) Apply(key string, configmap *protobufs.AgentConfigObject) error {
@@ -234,7 +250,7 @@ func (c Client) Delete(key string) error {
 // Sidecar mode collectors are skipped (they have no standalone workload).
 // All other collectors are restarted via rollout.TriggerRollout; errors are joined and returned.
 func (c Client) Restart(ctx context.Context) error {
-	collectors, err := c.listOpenTelemetryCollectors()
+	collectors, err := c.listOpenTelemetryCollectors(c.k8sClient)
 	if err != nil {
 		return fmt.Errorf("failed to list collectors for restart: %w", err)
 	}
@@ -264,7 +280,7 @@ func (c Client) Restart(ctx context.Context) error {
 
 // ListInstances returns all collectors that are visible to OpAMP as effective config entries.
 func (c Client) ListInstances() ([]CollectorInstance, error) {
-	collectors, err := c.listOpenTelemetryCollectors()
+	collectors, err := c.listOpenTelemetryCollectors(c.k8sClient)
 	if err != nil {
 		return nil, err
 	}
@@ -277,7 +293,7 @@ func (c Client) ListInstances() ([]CollectorInstance, error) {
 
 // GetHealth reports bridge root health with managed collector health as children.
 func (c Client) GetHealth() (Health, error) {
-	collectors, err := c.listOpenTelemetryCollectors()
+	collectors, err := c.listOpenTelemetryCollectors(c.healthReader)
 	if err != nil {
 		return Health{}, err
 	}
@@ -334,7 +350,7 @@ func (c Client) generateCollectorHealth(selectorLabels map[string]string, namesp
 }
 
 // listOpenTelemetryCollectors returns collectors managed by this bridge plus reporting-only collectors.
-func (c Client) listOpenTelemetryCollectors() ([]CRDInstance, error) {
+func (c Client) listOpenTelemetryCollectors(reader client.Reader) ([]CRDInstance, error) {
 	ctx := context.Background()
 
 	labelSelector := labels.NewSelector()
@@ -345,14 +361,14 @@ func (c Client) listOpenTelemetryCollectors() ([]CRDInstance, error) {
 	managedCollectorLabelSelector := client.MatchingLabelsSelector{Selector: labelSelector.Add(*requirement)}
 
 	managedCollectors := v1beta1.OpenTelemetryCollectorList{}
-	err = c.k8sClient.List(ctx, &managedCollectors, managedCollectorLabelSelector)
+	err = reader.List(ctx, &managedCollectors, managedCollectorLabelSelector)
 	if err != nil {
 		return nil, err
 	}
 
 	reportingCollectorLabelMatcher := client.MatchingLabels{ReportingLabelKey: "true"}
 	reportingCollectors := v1beta1.OpenTelemetryCollectorList{}
-	err = c.k8sClient.List(ctx, &reportingCollectors, reportingCollectorLabelMatcher)
+	err = reader.List(ctx, &reportingCollectors, reportingCollectorLabelMatcher)
 	if err != nil {
 		return nil, err
 	}
@@ -392,7 +408,7 @@ func (c Client) GetInstance(name, namespace string) (*v1beta1.OpenTelemetryColle
 func (c Client) getCollectorPods(selectorLabels map[string]string, namespace string) (*v1.PodList, error) {
 	ctx := context.Background()
 	podList := &v1.PodList{}
-	err := c.k8sClient.List(ctx, podList, client.MatchingLabels(selectorLabels), client.InNamespace(namespace))
+	err := c.healthReader.List(ctx, podList, client.MatchingLabels(selectorLabels), client.InNamespace(namespace))
 	return podList, err
 }
 

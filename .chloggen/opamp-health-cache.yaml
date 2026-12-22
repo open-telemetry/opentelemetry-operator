@@ -1,0 +1,7 @@
+change_type: enhancement
+component: opamp
+note: Read Operator-mode OpAMP Bridge health from informers instead of listing Collectors and pods on each heartbeat.
+issues: [4987]
+subtext: |
+  The bridge uses the cache when it has watch permissions on both OpenTelemetryCollectors and pods.
+  Without these permissions, it continues to read health directly from the Kubernetes API.
