@@ -227,6 +227,11 @@ func (c *Config) GetInstanceId() uuid.UUID {
 	return c.instanceId
 }
 
+// SetInstanceId replaces the instance ID, e.g. when the OpAMP server assigns a new one.
+func (c *Config) SetInstanceId(instanceId uuid.UUID) {
+	c.instanceId = instanceId
+}
+
 func (c *Config) GetDescription() *protobufs.AgentDescription {
 	return &protobufs.AgentDescription{
 		IdentifyingAttributes: []*protobufs.KeyValue{
