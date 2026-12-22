@@ -1,0 +1,36 @@
+apiVersion: opentelemetry.io/v1alpha1
+kind: TargetAllocator
+metadata:
+  name: ta-mtls
+spec:
+  serviceAccount: ta
+  mtls:
+    enabled: true
+  prometheusCR:
+    enabled: true
+    scrapeInterval: 1s
+    serviceMonitorSelector: {}
+    podMonitorSelector: {}
+---
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: collector-mtls
+  labels:
+    opentelemetry.io/target-allocator: ta-mtls
+spec:
+  mode: statefulset
+  serviceAccount: collector
+  config:
+    receivers:
+      prometheus:
+        config:
+          scrape_configs: []
+    exporters:
+      prometheus:
+        endpoint: 0.0.0.0:9090
+    service:
+      pipelines:
+        metrics:
+          receivers: [prometheus]
+          exporters: [prometheus]

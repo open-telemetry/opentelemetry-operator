@@ -1,0 +1,34 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ta-mtls-ca-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ta-mtls-ta-server-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ta-mtls-ta-client-cert
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ta-mtls-targetallocator
+status:
+  readyReplicas: 1
+  replicas: 1
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: collector-mtls-collector
+spec:
+  template:
+    spec:
+      (volumes[?secret.secretName == 'ta-mtls-ta-client-cert'] | length(@)): 1
+status:
+  readyReplicas: 1
+  replicas: 1
