@@ -954,6 +954,7 @@ GOLANGCI_LINT ?= $(LOCALBIN)/golangci-lint
 CHAINSAW ?= $(LOCALBIN)/chainsaw
 GOTESTSUM ?= $(LOCALBIN)/gotestsum
 GOVULNCHECK ?= $(LOCALBIN)/govulncheck
+ENVTEST ?= $(LOCALBIN)/setup-envtest
 
 # renovate: datasource=go depName=sigs.k8s.io/kustomize/kustomize/v5
 KUSTOMIZE_VERSION ?= v5.8.2
@@ -969,6 +970,8 @@ CHAINSAW_VERSION ?= v0.2.15
 GOTESTSUM_VERSION ?= v1.13.0
 # renovate: datasource=go depName=golang.org/x/vuln/cmd/govulncheck
 GOVULNCHECK_VERSION ?= v1.10.0
+# renovate: datasource=go depName=sigs.k8s.io/controller-runtime/tools/setup-envtest
+ENVTEST_VERSION ?= v0.25.3
 PROMTOOL ?= $(LOCALBIN)/promtool
 # promtool is the golden source for the target-allocator conformance suite. It must match
 # the prometheus/prometheus library the operator links against, so derive the release version
@@ -1037,6 +1040,17 @@ gotestsum: ## Find or download gotestsum
 .PHONY: govulncheck
 govulncheck: ## Download govulncheck locally if necessary.
 	$(call go-install-tool,$(GOVULNCHECK),golang.org/x/vuln/cmd/govulncheck,$(GOVULNCHECK_VERSION))
+
+# Download setup-envtest locally if necessary
+.PHONY: envtest
+envtest: ## Download setup-envtest locally if necessary.
+	$(call go-install-tool,$(ENVTEST),sigs.k8s.io/controller-runtime/tools/setup-envtest,$(ENVTEST_VERSION))
+
+# testenv.Start looks for the binaries in setup-envtest's default directory and uses the latest
+# patch release in the index, so `!` makes setup-envtest pick that release too.
+.PHONY: setup-envtest
+setup-envtest: envtest ## Download the envtest binaries for KUBE_VERSION.
+	$(ENVTEST) use '$(KUBE_VERSION)!'
 
 # Download promtool locally if necessary (conformance suite golden source; can't be go-installed
 # because prometheus/prometheus uses replace directives, so pull the release binary).

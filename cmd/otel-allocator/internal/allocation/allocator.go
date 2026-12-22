@@ -358,7 +358,7 @@ func (a *allocator) handleCollectors(diff diff.Changes[string, *Collector]) {
 		err := a.addTargetToTargetItems(item)
 		if err != nil {
 			assignmentErrors = append(assignmentErrors, err)
-			item.CollectorName = ""
+			a.unassignTargetItem(item)
 		}
 	}
 	// Check for unassigned targets

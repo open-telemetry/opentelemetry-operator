@@ -24,6 +24,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/certmanager"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
+	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/fips"
 	adapters "github.com/open-telemetry/opentelemetry-operator/internal/manifests/collector/adapters"
@@ -352,6 +353,10 @@ func (c CollectorWebhook) validatePolicy(ctx context.Context, r *v1beta1.OpenTel
 }
 
 func (c CollectorWebhook) validateTargetAllocatorConfig(ctx context.Context, r *v1beta1.OpenTelemetryCollector) (admission.Warnings, error) {
+	if c.cfg.TargetAllocatorAvailability != targetallocator.Available {
+		return nil, errors.New("the target allocator is enabled, but the TargetAllocator CRD is not installed in the cluster; install the CRD and restart the operator, or disable the target allocator")
+	}
+
 	if r.Spec.Mode != v1beta1.ModeStatefulSet && r.Spec.Mode != v1beta1.ModeDaemonSet {
 		return nil, fmt.Errorf("the OpenTelemetry Collector mode is set to %s, which does not support the target allocation deployment", r.Spec.Mode)
 	}

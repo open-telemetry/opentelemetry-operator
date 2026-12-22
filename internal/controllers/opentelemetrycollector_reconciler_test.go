@@ -4,11 +4,14 @@
 package controllers
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/go-logr/logr"
+	"github.com/go-logr/logr/funcr"
 	routev1 "github.com/openshift/api/route/v1"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
 	"github.com/stretchr/testify/assert"
@@ -22,6 +25,7 @@ import (
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/tools/events"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -30,6 +34,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
+	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/constants"
@@ -281,6 +286,32 @@ func TestRemoveFinalizer(t *testing.T) {
 	}
 }
 
+// See open-telemetry/opentelemetry-operator#6052.
+func TestGetOwnedResourceTypesTargetAllocator(t *testing.T) {
+	testCases := []struct {
+		name         string
+		availability targetallocator.Availability
+		expectOwned  bool
+	}{
+		{name: "CRD available", availability: targetallocator.Available, expectOwned: true},
+		{name: "CRD not available", availability: targetallocator.NotAvailable, expectOwned: false},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			reconciler := &OpenTelemetryCollectorReconciler{
+				config: config.Config{TargetAllocatorAvailability: tc.availability},
+			}
+
+			owned := slices.ContainsFunc(reconciler.GetOwnedResourceTypes(), func(o client.Object) bool {
+				_, ok := o.(*v1alpha1.TargetAllocator)
+				return ok
+			})
+			assert.Equal(t, tc.expectOwned, owned)
+		})
+	}
+}
+
 func TestReconcileReportsParamsAndBuildErrors(t *testing.T) {
 	const configYAML = `
 receivers:
@@ -375,4 +406,100 @@ service:
 			assert.True(t, strings.Contains(ready.Message, tc.wantErrMsg), "condition message %q should contain %q", ready.Message, tc.wantErrMsg)
 		})
 	}
+}
+
+func TestUnreferencedRBACTypes(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		cluster     rbac.Availability
+		namespaced  rbac.Availability
+		wantTypes   []string
+		wantSkipped []string
+	}{
+		{
+			name:       "both scopes",
+			cluster:    rbac.Available,
+			namespaced: rbac.Available,
+			wantTypes:  []string{"*v1.ClusterRole", "*v1.ClusterRoleBinding", "*v1.Role", "*v1.RoleBinding"},
+		},
+		{
+			name:        "only cluster RBAC",
+			cluster:     rbac.Available,
+			namespaced:  rbac.NotAvailable,
+			wantTypes:   []string{"*v1.ClusterRole", "*v1.ClusterRoleBinding"},
+			wantSkipped: []string{"Role", "RoleBinding"},
+		},
+		{
+			name:        "only namespaced RBAC",
+			cluster:     rbac.NotAvailable,
+			namespaced:  rbac.Available,
+			wantTypes:   []string{"*v1.Role", "*v1.RoleBinding"},
+			wantSkipped: []string{"ClusterRole", "ClusterRoleBinding"},
+		},
+		{
+			name:        "no RBAC",
+			cluster:     rbac.NotAvailable,
+			namespaced:  rbac.NotAvailable,
+			wantSkipped: []string{"ClusterRole", "ClusterRoleBinding", "Role", "RoleBinding"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := config.Config{Internal: config.Internal{
+				CreateClusterRBACPermissions:    tc.cluster,
+				CreateNamespacedRBACPermissions: tc.namespaced,
+			}}
+			objectTypes, skipped := unreferencedRBACTypes(cfg)
+			var gotTypes []string
+			for _, o := range objectTypes {
+				gotTypes = append(gotTypes, fmt.Sprintf("%T", o))
+			}
+			assert.Equal(t, tc.wantTypes, gotTypes)
+			assert.Equal(t, tc.wantSkipped, skipped)
+		})
+	}
+}
+
+// TestFinalizeCollectorLogsSkippedRBACKinds checks that the finalizer says which RBAC kinds it
+// leaves behind, so that objects created while the operator could manage them can be found.
+func TestFinalizeCollectorLogsSkippedRBACKinds(t *testing.T) {
+	col := v1beta1.OpenTelemetryCollector{ObjectMeta: metav1.ObjectMeta{Name: "my-collector", Namespace: "observability"}}
+	newReconciler := func(cfg config.Config, logged *[]string) *OpenTelemetryCollectorReconciler {
+		return NewReconciler(Params{
+			Client: fake.NewClientBuilder().WithScheme(reconcilerTestScheme).Build(),
+			Log: funcr.New(func(_, args string) {
+				*logged = append(*logged, args)
+			}, funcr.Options{}),
+			Scheme: reconcilerTestScheme,
+			Config: cfg,
+		})
+	}
+
+	t.Run("skipped kinds are logged with the label selector of the collector's objects", func(t *testing.T) {
+		var logged []string
+		cfg := config.Config{Internal: config.Internal{
+			CreateClusterRBACPermissions:    rbac.NotAvailable,
+			CreateNamespacedRBACPermissions: rbac.Available,
+		}}
+		r := newReconciler(cfg, &logged)
+
+		require.NoError(t, r.finalizeCollector(t.Context(), manifests.Params{Config: cfg, OtelCol: col, Log: r.log}))
+
+		require.Len(t, logged, 1)
+		assert.Contains(t, logged[0], `"kinds"=["ClusterRole" "ClusterRoleBinding"]`)
+		assert.Contains(t, logged[0], "app.kubernetes.io/instance=observability.my-collector")
+		assert.Contains(t, logged[0], `"opentelemetrycollector"={"name"="my-collector" "namespace"="observability"}`)
+	})
+
+	t.Run("nothing is logged when no kind is skipped", func(t *testing.T) {
+		var logged []string
+		cfg := config.Config{Internal: config.Internal{
+			CreateClusterRBACPermissions:    rbac.Available,
+			CreateNamespacedRBACPermissions: rbac.Available,
+		}}
+		r := newReconciler(cfg, &logged)
+
+		require.NoError(t, r.finalizeCollector(t.Context(), manifests.Params{Config: cfg, OtelCol: col, Log: r.log}))
+
+		assert.Empty(t, logged)
+	})
 }
