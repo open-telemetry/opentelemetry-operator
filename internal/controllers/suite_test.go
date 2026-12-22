@@ -48,6 +48,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/prometheus"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
+	autoVAP "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/vap"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests/collector/testdata"
@@ -167,6 +168,10 @@ func (m *mockAutoDetect) GatewayAPIsAvailability() (gatewayapi.ApiAvailability, 
 		return m.GatewayAPIsAvailabilityFunc()
 	}
 	return gatewayapi.ApiNotAvailable, nil
+}
+
+func (*mockAutoDetect) VAPAvailability() (autoVAP.Availability, error) {
+	return autoVAP.NotAvailable, nil
 }
 
 func TestMain(m *testing.M) {

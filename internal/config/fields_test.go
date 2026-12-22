@@ -90,6 +90,8 @@ var expectedTriples = []configTriple{
 	{"instrumentations", "", ""},
 	{"enable-instrumentation-crds", "", ""},
 	{"openshift-webhook-replicas", "openshift-webhook-replicas", "OPENSHIFT_WEBHOOK_REPLICAS"},
+	{"vap-availability", "", ""},
+	{"enable-admission-policy", "enable-admission-policy", "ENABLE_ADMISSION_POLICY"},
 }
 
 func TestConfigFieldTriples(t *testing.T) {

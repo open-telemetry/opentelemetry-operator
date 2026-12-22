@@ -25,6 +25,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/prometheus"
 	autoRBAC "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
+	autoVAP "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/vap"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 )
@@ -44,6 +45,7 @@ type AutoDetect interface {
 	FIPSEnabled(ctx context.Context) bool
 	NativeSidecarSupport() (bool, error)
 	GatewayAPIsAvailability() (gatewayapi.ApiAvailability, error)
+	VAPAvailability() (autoVAP.Availability, error)
 }
 
 type k8sVersionDiscovery interface {
@@ -327,6 +329,32 @@ func (a *autoDetect) GatewayAPIsAvailability() (gatewayapi.ApiAvailability, erro
 	return gatewayapi.ApiNotAvailable, nil
 }
 
+// VAPAvailability checks if ValidatingAdmissionPolicy (admissionregistration.k8s.io/v1) is available.
+func (a *autoDetect) VAPAvailability() (autoVAP.Availability, error) {
+	apiList, err := a.dcl.ServerGroups()
+	if err != nil {
+		return autoVAP.NotAvailable, err
+	}
+
+	for _, group := range apiList.Groups {
+		if group.Name == "admissionregistration.k8s.io" {
+			for _, version := range group.Versions {
+				resources, err := a.dcl.ServerResourcesForGroupVersion(version.GroupVersion)
+				if err != nil {
+					continue
+				}
+				for _, resource := range resources.APIResources {
+					if resource.Kind == "ValidatingAdmissionPolicy" {
+						return autoVAP.Available, nil
+					}
+				}
+			}
+		}
+	}
+
+	return autoVAP.NotAvailable, nil
+}
+
 // ApplyAutoDetect attempts to automatically detect relevant information for this operator.
 func ApplyAutoDetect(autoDetect AutoDetect, c *config.Config, logger logr.Logger) error {
 	ora, err := autoDetect.OpenShiftRoutesAvailability()
@@ -399,6 +427,13 @@ func ApplyAutoDetect(autoDetect AutoDetect, c *config.Config, logger logr.Logger
 	}
 	c.GatewayAPIsAvailability = gapiAvl
 	logger.V(2).Info("determined Gateway API availability", "availability", gapiAvl)
+
+	vapAvl, err := autoDetect.VAPAvailability()
+	if err != nil {
+		logger.V(2).Info("failed to detect ValidatingAdmissionPolicy availability", "reason", err)
+	}
+	c.VAPAvailability = vapAvl
+	logger.V(2).Info("determined ValidatingAdmissionPolicy availability", "availability", vapAvl)
 
 	return nil
 }

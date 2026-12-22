@@ -67,6 +67,8 @@ func TestToStringMap(t *testing.T) {
 		"target-allocator-availability":           "0",
 		"target-allocator-configmap-entry":        "",
 		"targetallocator-image":                   "",
+		"vap-availability":                        "0",
+		"enable-admission-policy":                 "false",
 		"watch-namespace":                         "",
 		"webhook-port":                            "0",
 		"enable-webhooks":                         "false",
