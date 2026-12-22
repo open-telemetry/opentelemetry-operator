@@ -4,24 +4,6 @@ metadata:
   name: opentelemetry-operator
   namespace: openshift-opentelemetry-operator
 spec:
-  egress:
-    # API server endpoints: one ipBlock per control plane node, the addresses depend on the cluster
-    - ports:
-        - port: 6443
-          protocol: TCP
-      (length(to) > `0`): true
-      (length(to[?ipBlock == null]) == `0`): true
-    # API server pods
-    - ports:
-        - port: 6443
-          protocol: TCP
-      to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: openshift-kube-apiserver
-          podSelector:
-            matchLabels:
-              apiserver: "true"
   ingress:
     - ports:
         - port: 9443
@@ -34,6 +16,18 @@ spec:
   policyTypes:
     - Ingress
     - Egress
+  # The operator builds the egress rules from the API server endpoints (internal/operatornetworkpolicy), sorted by port:
+  # the Service ClusterIP on 443, the API server addresses on 6443 and, on OpenShift, the kube-apiserver pods on 6443.
+  # The addresses depend on the cluster, so only the shape of the rules is asserted.
+  (length(egress)): 3
+  (egress[0].ports[0].port): 443
+  (length(egress[0].to)): 1
+  (ends_with(egress[0].to[0].ipBlock.cidr, '/32')): true
+  (egress[1].ports[0].port): 6443
+  (length(egress[1].to) > `0`): true
+  (egress[2].ports[0].port): 6443
+  (egress[2].to[0].namespaceSelector.matchLabels."kubernetes.io/metadata.name"): openshift-kube-apiserver
+  (egress[2].to[0].podSelector.matchLabels.apiserver): "true"
 
 ---
 apiVersion: networking.k8s.io/v1
