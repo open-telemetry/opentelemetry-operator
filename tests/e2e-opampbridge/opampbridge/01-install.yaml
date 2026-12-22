@@ -30,6 +30,7 @@ rules:
     verbs:
       - list
       - get
+      - watch
   - apiGroups:
       - apps
     resources:

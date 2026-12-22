@@ -239,7 +239,10 @@ policy, so a cluster role and a cluster role binding need to be created as per
 below.
 
 The cluster role provides the OpAMP Bridge with permissions to report and manage
-OpenTelemetry Collector resources:
+OpenTelemetry Collector resources. In operator mode, `watch` on both
+`opentelemetrycollectors` and `pods` lets the bridge report health from a local
+cache. If either watch permission is missing, the bridge continues to query the
+Kubernetes API directly for health:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -260,6 +263,7 @@ rules:
     verbs:
       - get
       - list
+      - watch
 ```
 
 The cluster role binding assigns the role above to the OpAMP Bridge service

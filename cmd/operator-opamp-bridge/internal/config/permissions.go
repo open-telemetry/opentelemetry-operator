@@ -58,3 +58,11 @@ func (c *Config) OperatorPermissions() ([]Permission, error) {
 	}
 	return perms, nil
 }
+
+// OperatorHealthCachePermissions returns the optional permissions for cached health reads in operator mode.
+func OperatorHealthCachePermissions() []Permission {
+	return []Permission{
+		{Verb: "watch", APIGroup: "opentelemetry.io", Resource: "opentelemetrycollectors"},
+		{Verb: "watch", Resource: "pods"},
+	}
+}
