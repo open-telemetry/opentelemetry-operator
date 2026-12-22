@@ -160,6 +160,37 @@ spec:
       - otlphttp
 ```
 
+### In-cluster OpAMP server
+
+In operator mode, the bridge also acts as a read-only OpAMP server for
+Collectors in the cluster. It listens on `:8080` by default. The `listenAddr`
+setting in the bridge config file and the `--listen-addr` flag control this
+listener; they do not configure the upstream OpAMP server connection, which is
+set by `endpoint`. Standalone mode does not start this server.
+
+The operator creates a Service named `<name>-opamp-bridge` for an `OpAMPBridge`
+named `<name>`. This Service exposes port `80` and forwards to port `8080` on
+the bridge. Collectors using the
+[OpAMP extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/opampextension)
+connect to the Service's `/v1/opamp` endpoint over WebSocket or HTTP. For
+example, with an `OpAMPBridge` named `opamp-bridge` in the `default` namespace
+and the WebSocket transport:
+
+```yaml
+extensions:
+  opamp:
+    server:
+      ws:
+        endpoint: ws://opamp-bridge-opamp-bridge.default.svc:80/v1/opamp
+
+service:
+  extensions: [opamp]
+```
+
+The bridge includes the health and effective configuration reported by these
+Collectors in its own report to the upstream OpAMP server. It does not send
+remote configuration or commands to Collectors connected to it.
+
 ### OpenTelemetryCollector CRD
 
 The [OpenTelemetryCollector](../../docs/api/opentelemetrycollectors.md) CRD
