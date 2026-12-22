@@ -72,7 +72,7 @@ func (d dashboardManagement) Start(ctx context.Context) error {
 
 	// The manager cancels ctx before shutdown, so the delete needs a context
 	// that survives cancellation. Otherwise the ConfigMap is never removed.
-	deleteCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	deleteCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 
 	deleteErr := d.clientset.CoreV1().ConfigMaps(openshiftDashboardsNamespace).Delete(deleteCtx, configMapName, metav1.DeleteOptions{})
