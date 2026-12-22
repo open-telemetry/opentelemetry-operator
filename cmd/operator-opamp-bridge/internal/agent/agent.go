@@ -339,6 +339,11 @@ func (agent *Agent) updateAgentIdentity(instanceId uuid.UUID) {
 		"old instanceId", agent.instanceId.String(),
 		"new instanceid", instanceId.String())
 	agent.instanceId = instanceId
+	agent.config.SetInstanceId(instanceId)
+	agent.agentDescription = agent.config.GetDescription()
+	if err := agent.opampClient.SetAgentDescription(agent.agentDescription); err != nil {
+		agent.logger.Error(err, "failed to update agent description with new instance id")
+	}
 }
 
 // getEffectiveConfig is called when a remote server needs to learn of the current effective configuration of each

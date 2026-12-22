@@ -187,6 +187,7 @@ type mockOpampClient struct {
 	lastStatus          *protobufs.RemoteConfigStatus
 	lastHealth          *protobufs.ComponentHealth
 	lastEffectiveConfig *protobufs.EffectiveConfig
+	lastDescription     *protobufs.AgentDescription
 	settings            types.StartSettings
 }
 
@@ -213,7 +214,10 @@ func (*mockOpampClient) Stop(context.Context) error {
 	return nil
 }
 
-func (*mockOpampClient) SetAgentDescription(*protobufs.AgentDescription) error {
+func (m *mockOpampClient) SetAgentDescription(descr *protobufs.AgentDescription) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.lastDescription = descr
 	return nil
 }
 
@@ -1336,6 +1340,16 @@ func Test_CanUpdateIdentity(t *testing.T) {
 	})
 	assert.NotEqual(t, previousInstanceId, newId.String())
 	assert.Equal(t, agent.instanceId, newId)
+	assert.Equal(t, newId, conf.GetInstanceId())
+	mockClient.mu.Lock()
+	var reportedInstanceId string
+	for _, kv := range mockClient.lastDescription.GetIdentifyingAttributes() {
+		if kv.GetKey() == "service.instance.id" {
+			reportedInstanceId = kv.GetValue().GetStringValue()
+		}
+	}
+	mockClient.mu.Unlock()
+	assert.Equal(t, newId.String(), reportedInstanceId)
 	parsedUUID, err := uuid.FromBytes(marshalledId)
 	require.NoError(t, err)
 	assert.Equal(t, newId, parsedUUID)
