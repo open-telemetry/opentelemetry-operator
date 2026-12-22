@@ -6,6 +6,7 @@ package openshift
 import (
 	"context"
 	_ "embed"
+	"time"
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
@@ -69,7 +70,16 @@ func (d dashboardManagement) Start(ctx context.Context) error {
 
 	<-ctx.Done()
 
-	return d.clientset.CoreV1().ConfigMaps(openshiftDashboardsNamespace).Delete(ctx, configMapName, metav1.DeleteOptions{})
+	// The manager cancels ctx before shutdown, so the delete needs a context
+	// that survives cancellation. Otherwise the ConfigMap is never removed.
+	deleteCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+
+	deleteErr := d.clientset.CoreV1().ConfigMaps(openshiftDashboardsNamespace).Delete(deleteCtx, configMapName, metav1.DeleteOptions{})
+	if deleteErr != nil && !errors.IsNotFound(deleteErr) {
+		return deleteErr
+	}
+	return nil
 }
 
 func (dashboardManagement) NeedLeaderElection() bool {
