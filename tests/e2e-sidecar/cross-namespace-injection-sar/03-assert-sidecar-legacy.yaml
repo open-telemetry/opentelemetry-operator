@@ -1,0 +1,13 @@
+# The pod must have the sidecar container injected (as a regular container on
+# Kubernetes versions before 1.29).
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app: app-with-rbac
+spec:
+  containers:
+  - name: myapp
+  - name: otc-container
+status:
+  phase: Running

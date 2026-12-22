@@ -152,6 +152,21 @@ Each ConfigMap will be added to the Collector's Deployments as a volume named `c
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>crossNamespaceAccess</b></td>
+        <td>enum</td>
+        <td>
+          CrossNamespaceAccess controls whether cross-namespace sidecar injection
+into this collector requires authorization. When set to "Authorized", the
+pod ServiceAccount must have get access on this resource. When set to
+"Open" or left empty, no authorization check is performed. This field
+only takes effect when the operator flag --cross-namespace-access is set
+to "Open". When the flag is "Authorized" or "Disabled", the flag value
+takes precedence and this field is ignored.<br/>
+          <br/>
+            <i>Enum</i>: Open, Authorized<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecdeploymentupdatestrategy">deploymentUpdateStrategy</a></b></td>
         <td>object</td>
         <td>
@@ -20662,6 +20677,21 @@ Defaults to 3. The minimum value is 1.<br/>
           ConfigMaps is a list of ConfigMaps in the same namespace as the OpenTelemetryCollector
 object, which shall be mounted into the Collector Pods.
 Each ConfigMap will be added to the Collector's Deployments as a volume named `configmap-<configmap-name>`.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>crossNamespaceAccess</b></td>
+        <td>enum</td>
+        <td>
+          CrossNamespaceAccess controls whether cross-namespace sidecar injection
+into this collector requires authorization. When set to "Authorized", the
+pod ServiceAccount must have get access on this resource. When set to
+"Open" or left empty, no authorization check is performed. This field
+only takes effect when the operator flag --cross-namespace-access is set
+to "Open". When the flag is "Authorized" or "Disabled", the flag value
+takes precedence and this field is ignored.<br/>
+          <br/>
+            <i>Enum</i>: Open, Authorized<br/>
         </td>
         <td>false</td>
       </tr><tr>
