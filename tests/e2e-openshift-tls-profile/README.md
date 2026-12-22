@@ -100,19 +100,21 @@ remains configurable under TLS 1.3, unlike `cipher_suites`.
 - Verifies via `nmap` that the collector enforces the changed profile
 - For Modern: only TLSv1.3 (no TLSv1.2)
 - For Custom TLS 1.0: TLSv1.2+ (GCM ciphers require TLS 1.2)
+- Scans again when the scanner or collector pod changes during a scan: on OpenShift the profile change also rolls out a new kubelet config, which drains every node
 
 ### Step 8: Revert APIServer TLS Profile
 - **Script:** [`11-revert-apiserver.sh`](tls-profile/11-revert-apiserver.sh)
 - Removes the `tlsSecurityProfile` from the APIServer spec
 
 ### Step 9: Deploy User Override Collector
-- Waits for operator readiness after TLS profile revert
+- Waits until the operator has reconciled the first collector with the reverted profile (`min_version: "1.2"`), then for the operator and the webhook service
 - Deploys a collector with user-specified TLS overrides:
   - gRPC: user sets `min_version: "1.3"` and `curve_preferences: [P384]`, does NOT set `cipher_suites`
   - HTTP: user sets `cipher_suites`, does NOT set `min_version` or `curve_preferences`
 
 ### Step 10: Verify User Overrides
 - **Script:** [`10-verify-user-override.sh`](tls-profile/10-verify-user-override.sh)
+- Waits until the collector Deployment mounts this collector's ConfigMap, which the operator creates after the Deployment
 - Verifies user-specified `min_version: "1.3"` is preserved on gRPC
 - Verifies cluster `cipher_suites` are injected on gRPC (user didn't set them)
 - Verifies user-specified `curve_preferences: [P384]` is preserved on gRPC
@@ -146,5 +148,5 @@ oc patch apiserver cluster --type json \
 ## Important Notes
 
 - This test **patches the cluster-wide APIServer TLS profile**. It runs with `concurrent: false` and includes catch handlers to revert the APIServer on failure.
-- The operator restarts when the TLS profile changes. Steps 5 and 9 include polling logic to wait for the operator pod to be ready before proceeding.
+- The operator restarts when the TLS profile changes. Steps 5 and 9 wait until the collector ConfigMap carries the new profile before proceeding.
 - The test uses a `tls-scanner` pod with a privileged SCC for `nmap` scanning. The SCC is scoped to the test namespace service account.

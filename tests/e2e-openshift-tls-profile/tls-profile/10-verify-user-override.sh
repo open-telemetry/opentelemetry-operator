@@ -5,13 +5,33 @@ set -euo pipefail
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-# Get the collector ConfigMap name (it includes a hash suffix)
-CM_NAME=$(kubectl get configmap -n "$NAMESPACE" -l app.kubernetes.io/component=opentelemetry-collector \
-  -o jsonpath='{.items[0].metadata.name}')
-[ -n "$CM_NAME" ] || fail "collector ConfigMap not found"
-
-# Extract the collector.yaml from the ConfigMap and convert YAML to JSON
-CONFIG=$(kubectl get configmap "$CM_NAME" -n "$NAMESPACE" -o jsonpath='{.data.collector\.yaml}' | yq -o json)
+# The operator creates the ConfigMap after the Deployment, and collector A's Deployment of the same
+# name is garbage-collected in the background, so wait for the otlp http tls block of collector B.
+DEADLINE=$((SECONDS + 120))
+while :; do
+  CM_NAME=$(kubectl get deployment tls-profile-test-collector -n "$NAMESPACE" --request-timeout=10s \
+    -o jsonpath='{.spec.template.spec.volumes[?(@.name=="otc-internal")].configMap.name}' 2>/dev/null || true)
+  CM_YAML=""
+  if [ -n "$CM_NAME" ]; then
+    CM_YAML=$(kubectl get configmap "$CM_NAME" -n "$NAMESPACE" --request-timeout=10s -o jsonpath='{.data.collector\.yaml}' 2>/dev/null || true)
+  fi
+  CONFIG=""
+  if [ -n "$CM_YAML" ]; then
+    # Convert the collector.yaml of the ConfigMap from YAML to JSON
+    CONFIG=$(echo "$CM_YAML" | yq -o json)
+    if echo "$CONFIG" | jq -e '.receivers.otlp.protocols.http.tls' >/dev/null; then
+      break
+    fi
+  fi
+  if [ "$SECONDS" -ge "$DEADLINE" ]; then
+    echo "Timed out waiting for a collector ConfigMap with the otlp http tls block, checking '$CM_NAME' as it is"
+    break
+  fi
+  echo "Waiting for the collector ConfigMap (deployment volume references '$CM_NAME')"
+  sleep 2
+done
+[ -n "$CM_NAME" ] || fail "collector ConfigMap not found in deployment volume spec"
+[ -n "$CONFIG" ] || fail "collector ConfigMap $CM_NAME not found"
 
 # --- gRPC: user set min_version="1.3", did NOT set cipher_suites ---
 
