@@ -229,7 +229,7 @@ func (pm *instPodMutator) Mutate(ctx context.Context, ns corev1.Namespace, pod c
 	}
 
 	// We check if Pod is already instrumented.
-	if isAutoInstrumentationInjected(pod) {
+	if isAutoInstrumentationInjected(pod, pm.config) {
 		logger.Info("Skipping pod instrumentation - already instrumented")
 		return pod, nil
 	}
