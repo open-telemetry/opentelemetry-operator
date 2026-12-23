@@ -75,6 +75,19 @@
     },
     {
       "customType": "regex",
+      "description": "Update the OpenTelemetry injector version in the .NET auto-instrumentation image",
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "open-telemetry/opentelemetry-injector",
+      "extractVersionTemplate": "^v?(?<version>.*)$",
+      "managerFilePatterns": [
+        "/(^|/)autoinstrumentation/dotnet/injector-version\\.txt$/"
+      ],
+      "matchStrings": [
+        "^(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\\s*$"
+      ]
+    },
+    {
+      "customType": "regex",
       "description": "Update OpenTelemetry PHP autoinstrumentation-php version",
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/opentelemetry-php/autoinstrumentation-php",
@@ -137,6 +150,11 @@
       "matchManagers": ["custom.regex"],
       "matchFileNames": ["autoinstrumentation/dotnet/version.txt"],
       "commitMessageTopic": "OpenTelemetry dotnet agent version"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["autoinstrumentation/dotnet/injector-version.txt"],
+      "commitMessageTopic": "OpenTelemetry injector version for the dotnet image"
     },
     {
       "matchManagers": ["custom.regex"],

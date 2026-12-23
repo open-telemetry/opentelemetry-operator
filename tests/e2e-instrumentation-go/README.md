@@ -101,6 +101,24 @@ always use the operator's defaults.
 The built images are in the CI image archive. Locally, build and load them with
 `make load-images-instrumentation`, or the cluster pulls them from the registry.
 
+### Injector mode
+
+`TestInjectorInstrumentation` runs the scenarios in `injectorTestCases` with the
+agent activated by the
+[opentelemetry-injector](https://github.com/open-telemetry/opentelemetry-injector)
+via `LD_PRELOAD`. It needs an operator running with the
+`operator.autoinstrumentation.injector` feature gate and the agent images built
+from `autoinstrumentation/`, which ship the injector, so it is skipped unless
+`INSTRUMENTATION_INJECTOR=true`. The chainsaw tests in
+`tests/e2e-instrumentation-injector` assert the shape of the injected pods
+against the same operator setup:
+
+```bash
+make add-instrumentation-injector-params add-instrumentation-params prepare-e2e
+make e2e-instrumentation-injector     # chainsaw: pod shape
+make e2e-instrumentation-injector-go  # Go: telemetry
+```
+
 ## Out of scope
 
 This suite covers scenarios where telemetry has to reach a backend. It does not

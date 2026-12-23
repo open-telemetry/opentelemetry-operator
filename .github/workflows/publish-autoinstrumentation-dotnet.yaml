@@ -38,6 +38,9 @@ jobs:
       - name: Read version
         run: echo "VERSION=$(cat autoinstrumentation/dotnet/version.txt)" >> $GITHUB_ENV
 
+      - name: Read injector version
+        run: echo "INJECTOR_VERSION=$(cat autoinstrumentation/dotnet/injector-version.txt)" >> $GITHUB_ENV
+
       - name: Read revision
         run: echo "REVISION=$(cat autoinstrumentation/dotnet/revision.txt)" >> $GITHUB_ENV
 
@@ -79,7 +82,9 @@ jobs:
           context: autoinstrumentation/dotnet
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'push' }}
-          build-args: version=${{ env.VERSION }}
+          build-args: |
+            version=${{ env.VERSION }}
+            injector_version=${{ env.INJECTOR_VERSION }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=publish-autoinstrumentation-dotnet
