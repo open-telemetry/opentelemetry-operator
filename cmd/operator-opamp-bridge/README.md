@@ -160,6 +160,46 @@ spec:
       - otlphttp
 ```
 
+#### OAuth2 authentication
+
+If the OpAMP Server requires OAuth2, the bridge can obtain access tokens with the
+client credentials flow and send them in the `Authorization` header. Mount the
+client secret from a Secret and set `clientSecretFile` to the mounted path:
+
+```yaml
+apiVersion: opentelemetry.io/v1alpha1
+kind: OpAMPBridge
+metadata:
+  name: opamp-bridge
+spec:
+  endpoint: "<OPAMP_SERVER_ENDPOINT>"
+  oauth2:
+    clientId: opamp-bridge
+    clientSecretFile: /etc/opamp-oauth2/client-secret
+    tokenUrl: "<TOKEN_ENDPOINT>"
+    scopes:
+      - opamp
+  volumes:
+    - name: opamp-oauth2
+      secret:
+        secretName: opamp-oauth2
+  volumeMounts:
+    - name: opamp-oauth2
+      mountPath: /etc/opamp-oauth2
+      readOnly: true
+  capabilities:
+    ReportsHealth: true
+```
+
+The bridge reads `clientSecretFile` again each time it requests a new token.
+Kubernetes does not update Secret volumes mounted with `subPath`, so mount the
+whole Secret if you rotate the client secret. `oauth2` cannot be combined with
+an `Authorization` entry in `headers`. See the [API docs](../../docs/api/opampbridges.md)
+for the other `oauth2` options.
+
+To read the client ID from a Secret as well, set `clientIdFile` instead of
+`clientId`.
+
 ### OpenTelemetryCollector CRD
 
 The [OpenTelemetryCollector](../../docs/api/opentelemetrycollectors.md) CRD

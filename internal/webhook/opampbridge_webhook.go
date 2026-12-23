@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/go-logr/logr"
@@ -85,6 +86,17 @@ func (*OpAMPBridgeWebhook) validate(r *v1alpha1.OpAMPBridge) (admission.Warnings
 
 	if r.Spec.TLS != nil && r.Spec.TLS.Insecure && r.Spec.TLS.InsecureSkipVerify {
 		return warnings, errors.New("tls.insecure and tls.insecure_skip_verify cannot both be true")
+	}
+
+	if r.Spec.OAuth2 != nil {
+		if (strings.TrimSpace(r.Spec.OAuth2.ClientID) == "") == (strings.TrimSpace(r.Spec.OAuth2.ClientIDFile) == "") {
+			return warnings, errors.New("exactly one of oauth2.clientId and oauth2.clientIdFile is required")
+		}
+		for key := range r.Spec.Headers {
+			if http.CanonicalHeaderKey(key) == "Authorization" {
+				return warnings, errors.New("headers.Authorization cannot be used with oauth2")
+			}
+		}
 	}
 
 	// validate OpAMPBridge capabilities
