@@ -1,0 +1,28 @@
+file_format: "0.4"
+tracer_provider:
+  processors:
+    - batch:
+        schedule_delay: 5000
+        max_queue_size: 2048
+        max_export_batch_size: 512
+        exporter:
+          otlp_grpc:
+            endpoint: https://collector:4317
+            compression: gzip
+            timeout: 10000
+            headers:
+              - name: api-key
+                value: secret123
+            tls:
+              ca_file: /etc/tls/ca.crt
+              cert_file: /etc/tls/tls.crt
+              key_file: /etc/tls/tls.key
+              insecure: false
+meter_provider:
+  readers:
+    - periodic:
+        interval: 60000
+        exporter:
+          otlp_grpc:
+            endpoint: https://collector:4317
+            temporality_preference: delta

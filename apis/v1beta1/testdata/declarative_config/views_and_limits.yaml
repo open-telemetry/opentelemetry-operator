@@ -1,0 +1,39 @@
+file_format: "0.4"
+attribute_limits:
+  attribute_value_length_limit: 4096
+  attribute_count_limit: 128
+tracer_provider:
+  limits:
+    attribute_count_limit: 64
+    event_count_limit: 128
+    link_count_limit: 16
+  processors:
+    - simple:
+        exporter:
+          console: {}
+meter_provider:
+  views:
+    - selector:
+        instrument_name: http.server.duration
+        instrument_type: histogram
+      stream:
+        aggregation:
+          explicit_bucket_histogram:
+            boundaries: [0, 5, 10, 25, 50, 75, 100, 250, 500, 1000]
+            record_min_max: true
+    - selector:
+        instrument_name: "process.*"
+      stream:
+        aggregation:
+          drop: {}
+  readers:
+    - periodic:
+        exporter:
+          console: {}
+logger_provider:
+  limits:
+    attribute_count_limit: 32
+  processors:
+    - simple:
+        exporter:
+          console: {}
