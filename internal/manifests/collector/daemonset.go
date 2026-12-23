@@ -46,6 +46,7 @@ func DaemonSet(params manifests.Params) (*appsv1.DaemonSet, error) {
 				},
 				Spec: corev1.PodSpec{
 					ServiceAccountName:            ServiceAccountName(params.OtelCol),
+					AutomountServiceAccountToken:  params.OtelCol.Spec.AutomountServiceAccountToken,
 					InitContainers:                params.OtelCol.Spec.InitContainers,
 					Containers:                    append([]corev1.Container{Container(params.Config, params.Log, params.OtelCol, true, params.TargetAllocator)}, params.OtelCol.Spec.AdditionalContainers...),
 					Volumes:                       Volumes(params.Config, params.OtelCol, params.TargetAllocator),

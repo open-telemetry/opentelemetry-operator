@@ -1232,6 +1232,8 @@ spec:
                 additionalProperties:
                   type: string
                 type: object
+              automountServiceAccountToken:
+                type: boolean
               collectorNotReadyGracePeriod:
                 default: 30s
                 format: duration
