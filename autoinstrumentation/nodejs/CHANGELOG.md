@@ -8,6 +8,10 @@ recorded here, one entry per published `<sdk-version>-<revision>` image tag. See
 Entries are added automatically by the autoinstrumentation-revision tooling when
 the image's SDK version or contents change; see [../README.md](../README.md).
 
+## 0.84.1-2
+
+- Add `autoinstrumentation.mjs`, which the operator loads with `--import` when `useImport` is set. It registers the ES module hooks before it starts the SDK.
+
 ## 0.84.1-1
 
 - Update Node.js auto-instrumentation from 0.83.1 to 0.84.1. (#6026)

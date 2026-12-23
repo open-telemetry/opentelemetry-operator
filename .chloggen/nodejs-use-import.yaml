@@ -1,0 +1,26 @@
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. collector, target allocator, auto-instrumentation, opamp, github action)
+component: auto-instrumentation
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Add `useImport` to the Node.js instrumentation, which loads the agent with `--import` instead of `--require`.
+
+# One or more tracking issues related to the change
+issues: [3414]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+# These lines will be padded with 2 spaces and then inserted directly into the document.
+# Use pipe (|) for multiline entries.
+subtext: |
+  With `spec.nodejs.useImport: true`, the operator adds `--import /otel-auto-instrumentation-nodejs/autoinstrumentation.mjs`
+  to `NODE_OPTIONS`. Without `autoinstrumentation.mjs` the application fails to start, so this needs the Node.js
+  image 0.84.1-2 or later, or a custom image that provides the file.
+  The default image's `autoinstrumentation.mjs` registers the ES module hooks, so modules loaded with `import` are
+  instrumented too, for example Express imported by NestJS 12 in a CommonJS application.
+  It registers the hooks with `module.registerHooks` on Node.js ^22.22.3 || ^24.11.1 || >=25.1.0, with
+  `module.register` on other versions that have it (^18.19.0 || ^20.6.0 || >=22), and otherwise logs a warning
+  and starts without them.
+  Node.js accepts `--import` in `NODE_OPTIONS` from ^18.18.0 || >=19.0.0, and the SDK in the default image needs
+  Node.js >=22.15.0.
