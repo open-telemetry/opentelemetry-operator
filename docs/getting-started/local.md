@@ -70,9 +70,6 @@ make stop-kind
 
 ## Troubleshooting
 
-- `Bind for 0.0.0.0:80 failed: port is already allocated`: the `kind-*.yaml` files map
-  ports 80 and 443 to your host. Stop anything else bound to those ports, including
-  another `kind` cluster.
 - `failed calling webhook ...: context deadline exceeded`: the operator just restarted;
   wait a moment and retry.
 - The operator does not reconcile for a couple of minutes after a restart: the new pod is
