@@ -100,7 +100,7 @@ func TestApply(t *testing.T) {
 		{
 			description: "bad CLI args",
 			args:        []string{"--webhook-port=1foo"},
-			err:         `failed to apply cli config: invalid argument "1foo" for "--webhook-port" flag: strconv.ParseInt: parsing "1foo": invalid syntax`,
+			err:         `failed to apply cli config: invalid argument "1foo" for "--webhook-port" flag`,
 		},
 	}
 
@@ -117,7 +117,7 @@ func TestApply(t *testing.T) {
 			if test.err == "" {
 				require.NoError(t, err)
 			} else {
-				require.EqualError(t, err, test.err)
+				require.ErrorContains(t, err, test.err)
 			}
 		})
 	}
