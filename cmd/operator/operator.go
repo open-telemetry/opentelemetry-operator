@@ -269,7 +269,7 @@ func runOperator(cfg config.Config, configFile string, opts zap.Options, feature
 	}
 
 	if result.Config.PrometheusCRAvailability == prometheus.Available && result.Config.CreateServiceMonitorOperatorMetrics {
-		operatorMetrics, opError := operatormetrics.NewOperatorMetrics(mgr.GetConfig(), scheme, ctrl.Log.WithName("operator-metrics-sm"))
+		operatorMetrics, opError := operatormetrics.NewOperatorMetrics(mgr.GetConfig(), scheme, ctrl.Log.WithName("operator-metrics-sm"), result.Config.EnableLeaderElection)
 		if opError != nil {
 			setupLog.Error(opError, "Failed to create the operator metrics SM")
 		}

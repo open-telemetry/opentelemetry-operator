@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/go-logr/logr"
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
@@ -39,24 +40,29 @@ var (
 
 	// openshiftInClusterMonitoringNamespace declares the namespace for the OpenShift in-cluster monitoring.
 	openshiftInClusterMonitoringNamespace = "openshift-monitoring"
+
+	// deleteTimeout bounds the Service Monitor cleanup on shutdown.
+	deleteTimeout = 10 * time.Second
 )
 
 var _ manager.Runnable = operatorMetrics{}
 
 type operatorMetrics struct {
-	kubeClient client.Client
-	log        logr.Logger
+	kubeClient       client.Client
+	log              logr.Logger
+	deleteOnShutdown bool
 }
 
-func NewOperatorMetrics(config *rest.Config, scheme *runtime.Scheme, log logr.Logger) (manager.Runnable, error) {
+func NewOperatorMetrics(config *rest.Config, scheme *runtime.Scheme, log logr.Logger, deleteOnShutdown bool) (manager.Runnable, error) {
 	kubeClient, err := client.New(config, client.Options{Scheme: scheme})
 	if err != nil {
 		return operatorMetrics{}, err
 	}
 
 	return operatorMetrics{
-		kubeClient: kubeClient,
-		log:        log,
+		kubeClient:       kubeClient,
+		log:              log,
+		deleteOnShutdown: deleteOnShutdown,
 	}, nil
 }
 
@@ -189,6 +195,15 @@ func (om operatorMetrics) createOperatorMetricsServiceMonitor(ctx context.Contex
 	}
 
 	<-ctx.Done()
+	if !om.deleteOnShutdown {
+		return nil
+	}
 
-	return om.kubeClient.Delete(ctx, &sm)
+	// ctx is canceled at this point, so the cleanup needs a context of its own.
+	deleteCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), deleteTimeout)
+	defer cancel()
+	if err := om.kubeClient.Delete(deleteCtx, &sm); err != nil && !apierrors.IsNotFound(err) {
+		return fmt.Errorf("error deleting Service Monitor: %w", err)
+	}
+	return nil
 }
