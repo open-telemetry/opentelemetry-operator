@@ -30,7 +30,7 @@ import (
 func TestNewOperatorMetrics(t *testing.T) {
 	config := &rest.Config{}
 	scheme := runtime.NewScheme()
-	metrics, err := NewOperatorMetrics(config, scheme, logr.Discard())
+	metrics, err := NewOperatorMetrics(config, scheme, logr.Discard(), true)
 	assert.NoError(t, err)
 	assert.NotNil(t, metrics.(operatorMetrics).kubeClient)
 }
@@ -65,7 +65,7 @@ func TestOperatorMetrics_Start(t *testing.T) {
 		},
 	}).Build()
 
-	metrics := operatorMetrics{kubeClient: client, log: logr.Discard()}
+	metrics := operatorMetrics{kubeClient: client, log: logr.Discard(), deleteOnShutdown: true}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	errChan := make(chan error)
@@ -104,6 +104,63 @@ func TestOperatorMetrics_Start(t *testing.T) {
 	// The Service Monitor is removed on shutdown.
 	errGet := client.Get(context.Background(), types.NamespacedName{Name: "opentelemetry-operator-metrics-monitor", Namespace: "test-namespace"}, serviceMonitor)
 	assert.True(t, apierrors.IsNotFound(errGet), "expected the Service Monitor to be deleted, got: %v", errGet)
+}
+
+func TestOperatorMetrics_StartWithoutLeaderElectionKeepsServiceMonitor(t *testing.T) {
+	tmpFile, err := os.CreateTemp("", "namespace")
+	require.NoError(t, err)
+	defer os.Remove(tmpFile.Name())
+
+	_, err = tmpFile.WriteString("test-namespace")
+	require.NoError(t, err)
+	require.NoError(t, tmpFile.Close())
+
+	namespaceFile = tmpFile.Name()
+
+	scheme := runtime.NewScheme()
+	require.NoError(t, corev1.AddToScheme(scheme))
+	require.NoError(t, appsv1.AddToScheme(scheme))
+	require.NoError(t, monitoringv1.AddToScheme(scheme))
+
+	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithRuntimeObjects(
+		&appsv1.Deployment{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "opentelemetry-operator",
+				Namespace: "test-namespace",
+				Labels: map[string]string{
+					"app.kubernetes.io/name": "opentelemetry-operator",
+					"control-plane":          "controller-manager",
+				},
+			},
+		},
+	).Build()
+
+	metrics := operatorMetrics{kubeClient: kubeClient, deleteOnShutdown: false}
+	ctx, cancel := context.WithCancel(context.Background())
+	errChan := make(chan error)
+	go func() {
+		errChan <- metrics.Start(ctx)
+	}()
+
+	serviceMonitor := &monitoringv1.ServiceMonitor{}
+	err = wait.PollUntilContextTimeout(
+		context.Background(),
+		10*time.Millisecond,
+		time.Second,
+		true,
+		func(ctx context.Context) (bool, error) {
+			errGet := kubeClient.Get(ctx, types.NamespacedName{Name: "opentelemetry-operator-metrics-monitor", Namespace: "test-namespace"}, serviceMonitor)
+			if apierrors.IsNotFound(errGet) {
+				return false, nil
+			}
+			return errGet == nil, errGet
+		},
+	)
+	require.NoError(t, err)
+
+	cancel()
+	require.NoError(t, <-errChan)
+	require.NoError(t, kubeClient.Get(context.Background(), types.NamespacedName{Name: "opentelemetry-operator-metrics-monitor", Namespace: "test-namespace"}, serviceMonitor))
 }
 
 func TestOperatorMetrics_NeedLeaderElection(t *testing.T) {

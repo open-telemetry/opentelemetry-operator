@@ -48,19 +48,21 @@ var (
 var _ manager.Runnable = operatorMetrics{}
 
 type operatorMetrics struct {
-	kubeClient client.Client
-	log        logr.Logger
+	kubeClient       client.Client
+	log              logr.Logger
+	deleteOnShutdown bool
 }
 
-func NewOperatorMetrics(config *rest.Config, scheme *runtime.Scheme, log logr.Logger) (manager.Runnable, error) {
+func NewOperatorMetrics(config *rest.Config, scheme *runtime.Scheme, log logr.Logger, deleteOnShutdown bool) (manager.Runnable, error) {
 	kubeClient, err := client.New(config, client.Options{Scheme: scheme})
 	if err != nil {
 		return operatorMetrics{}, err
 	}
 
 	return operatorMetrics{
-		kubeClient: kubeClient,
-		log:        log,
+		kubeClient:       kubeClient,
+		log:              log,
+		deleteOnShutdown: deleteOnShutdown,
 	}, nil
 }
 
@@ -193,6 +195,9 @@ func (om operatorMetrics) createOperatorMetricsServiceMonitor(ctx context.Contex
 	}
 
 	<-ctx.Done()
+	if !om.deleteOnShutdown {
+		return nil
+	}
 
 	// ctx is canceled at this point, so the cleanup needs a context of its own.
 	deleteCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), deleteTimeout)
