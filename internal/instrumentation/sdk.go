@@ -173,7 +173,9 @@ func (i *sdkInjector) injectPython(ctx context.Context, inst instrumentationWith
 	i.logger.V(1).Info("injecting Python instrumentation into pod", "otelinst-namespace", otelinst.Namespace, "otelinst-name", otelinst.Name)
 
 	platform := inst.AdditionalAnnotations[annotationPythonPlatform]
-	if _, err := pythonPlatformSrc(platform); err != nil {
+	abi := inst.AdditionalAnnotations[annotationPythonABI]
+	src, err := pythonInstrumentationSrc(platform, abi)
+	if err != nil {
 		i.logger.Info("Skipping Python SDK injection", "reason", err.Error())
 		return pod
 	}
@@ -181,7 +183,7 @@ func (i *sdkInjector) injectPython(ctx context.Context, inst instrumentationWith
 
 	if len(containers) > 0 {
 		for _, container := range containers {
-			if err := injectPythonSDKToContainer(otelinst.Spec.Python, container, platform); err != nil {
+			if err := injectPythonSDKToContainer(otelinst.Spec.Python, container); err != nil {
 				i.logger.Info("Skipping Python SDK injection", "reason", err.Error(), "container", container.Name)
 			} else {
 				i.injectCommonEnvVar(otelinst, container)
@@ -189,7 +191,7 @@ func (i *sdkInjector) injectPython(ctx context.Context, inst instrumentationWith
 				pod = i.injectCommonSDKConfig(ctx, otelinst, ns, pod, container, container)
 			}
 		}
-		pod = injectPythonSDKToPod(otelinst.Spec.Python, pod, containers[0].Name, platform, otelinst.Spec)
+		pod = injectPythonSDKToPod(otelinst.Spec.Python, pod, containers[0].Name, src, otelinst.Spec)
 		pod = i.setInitContainerSecurityContext(pod, resolveInitContainerSecurityContext(otelinst.Spec.InitContainerSecurityContext, containers[0].SecurityContext), pythonInitContainerName)
 	}
 

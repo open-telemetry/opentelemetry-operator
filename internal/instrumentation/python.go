@@ -17,8 +17,8 @@ const (
 	envOtelMetricsExporter           = "OTEL_METRICS_EXPORTER"
 	envOtelLogsExporter              = "OTEL_LOGS_EXPORTER"
 	envOtelExporterOTLPProtocol      = "OTEL_EXPORTER_OTLP_PROTOCOL"
-	glibcLinuxAutoInstrumentationSrc = "/autoinstrumentation/."
-	muslLinuxAutoInstrumentationSrc  = "/autoinstrumentation-musl/."
+	glibcLinuxAutoInstrumentationSrc = "/autoinstrumentation"
+	muslLinuxAutoInstrumentationSrc  = "/autoinstrumentation-musl"
 	pythonPathPrefix                 = "/otel-auto-instrumentation-python/opentelemetry/instrumentation/auto_instrumentation"
 	pythonPathSuffix                 = "/otel-auto-instrumentation-python"
 	pythonInstrMountPath             = "/otel-auto-instrumentation-python"
@@ -28,27 +28,31 @@ const (
 	muslLinux                        = "musl"
 )
 
-func pythonPlatformSrc(platform string) (string, error) {
-	// Validate platform
+func pythonInstrumentationSrc(platform, abi string) (string, error) {
+	var src string
 	switch platform {
 	case "", glibcLinux:
-		return glibcLinuxAutoInstrumentationSrc, nil
+		src = glibcLinuxAutoInstrumentationSrc
 	case muslLinux:
-		return muslLinuxAutoInstrumentationSrc, nil
+		src = muslLinuxAutoInstrumentationSrc
 	default:
-		return "", fmt.Errorf("provided instrumentation.opentelemetry.io/otel-python-platform annotation value '%s' is not supported", platform)
+		return "", fmt.Errorf("provided %s annotation value '%s' is not supported", annotationPythonPlatform, platform)
+	}
+
+	switch abi {
+	case "", "abi3":
+		return src + "/.", nil
+	case "abi3t":
+		return src + "-abi3t/.", nil
+	default:
+		return "", fmt.Errorf("provided %s annotation value '%s' is not supported", annotationPythonABI, abi)
 	}
 }
 
-func injectPythonSDKToContainer(pythonSpec v1alpha1.Python, container *corev1.Container, platform string) error {
+func injectPythonSDKToContainer(pythonSpec v1alpha1.Python, container *corev1.Container) error {
 	volume := instrVolume(pythonSpec.VolumeClaimTemplate, pythonVolumeName, pythonSpec.VolumeSizeLimit)
 
 	err := validateContainerEnv(container.Env, envPythonPath)
-	if err != nil {
-		return err
-	}
-
-	_, err = pythonPlatformSrc(platform)
 	if err != nil {
 		return err
 	}
@@ -73,11 +77,8 @@ func injectPythonSDKToContainer(pythonSpec v1alpha1.Python, container *corev1.Co
 	return nil
 }
 
-func injectPythonSDKToPod(pythonSpec v1alpha1.Python, pod corev1.Pod, firstContainerName, platform string, instSpec v1alpha1.InstrumentationSpec) corev1.Pod {
+func injectPythonSDKToPod(pythonSpec v1alpha1.Python, pod corev1.Pod, firstContainerName, autoInstrumentationSrc string, instSpec v1alpha1.InstrumentationSpec) corev1.Pod {
 	volume := instrVolume(pythonSpec.VolumeClaimTemplate, pythonVolumeName, pythonSpec.VolumeSizeLimit)
-
-	// This has been validated already
-	autoInstrumentationSrc, _ := pythonPlatformSrc(platform)
 
 	// We just inject Volumes and init containers for the first processed container.
 	if isInitContainerMissing(pod, pythonInitContainerName) {
@@ -102,14 +103,18 @@ func injectPythonSDKToPod(pythonSpec v1alpha1.Python, pod corev1.Pod, firstConta
 
 // injectPythonSDK injects Python instrumentation into the specified containers.
 // Containers must point into the provided pod and be ordered with init containers first.
-func injectPythonSDK(pythonSpec v1alpha1.Python, pod *corev1.Pod, containers []*corev1.Container, platform string, instSpec v1alpha1.InstrumentationSpec) error {
+func injectPythonSDK(pythonSpec v1alpha1.Python, pod *corev1.Pod, containers []*corev1.Container, platform, abi string, instSpec v1alpha1.InstrumentationSpec) error {
+	src, err := pythonInstrumentationSrc(platform, abi)
+	if err != nil {
+		return err
+	}
 	for _, container := range containers {
-		if err := injectPythonSDKToContainer(pythonSpec, container, platform); err != nil {
+		if err := injectPythonSDKToContainer(pythonSpec, container); err != nil {
 			return err
 		}
 	}
 	if len(containers) > 0 {
-		*pod = injectPythonSDKToPod(pythonSpec, *pod, containers[0].Name, platform, instSpec)
+		*pod = injectPythonSDKToPod(pythonSpec, *pod, containers[0].Name, src, instSpec)
 	}
 	return nil
 }
