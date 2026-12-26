@@ -326,7 +326,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -334,7 +334,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -349,7 +349,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecapachehttpdattrsindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -361,7 +361,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -376,14 +376,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecapachehttpdattrsindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecapachehttpdattrsindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -391,7 +391,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecapachehttpdattrsindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -399,7 +399,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecapachehttpdattrsindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -407,7 +407,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecapachehttpdattrsindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -419,7 +419,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -434,7 +434,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -442,7 +442,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -455,7 +455,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -467,7 +467,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -483,14 +483,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -502,7 +502,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -518,7 +518,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -527,7 +527,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -535,14 +535,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -562,7 +562,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -578,21 +578,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -604,7 +605,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -619,14 +620,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -639,7 +640,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -666,7 +667,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -674,7 +675,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -689,7 +690,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecapachehttpdenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -701,7 +702,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -716,14 +717,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecapachehttpdenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecapachehttpdenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -731,7 +732,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecapachehttpdenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -739,7 +740,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecapachehttpdenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -747,7 +748,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecapachehttpdenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -759,7 +760,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -774,7 +775,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -782,7 +783,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -795,7 +796,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -807,7 +808,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -823,14 +824,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -842,7 +843,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -858,7 +859,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -867,7 +868,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -875,14 +876,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -902,7 +903,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -918,21 +919,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -944,7 +946,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -959,14 +961,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -979,7 +981,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1006,11 +1008,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecapachehttpdresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -1019,15 +1018,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -1057,7 +1060,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -1066,7 +1069,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -1096,7 +1099,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecapachehttpdvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -1106,7 +1109,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecapachehttpdvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -1120,7 +1123,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -1266,21 +1269,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -1324,21 +1327,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -1347,7 +1350,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -1380,7 +1383,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -1388,7 +1391,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -1485,7 +1488,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -1649,7 +1652,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -1657,7 +1660,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -1672,7 +1675,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecdotnetenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1684,7 +1687,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -1699,14 +1702,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecdotnetenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecdotnetenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -1714,7 +1717,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecdotnetenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -1722,7 +1725,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecdotnetenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -1730,7 +1733,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecdotnetenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1742,7 +1745,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -1757,7 +1760,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -1765,7 +1768,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -1778,7 +1781,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1790,7 +1793,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -1806,14 +1809,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1825,7 +1828,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -1841,7 +1844,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -1850,7 +1853,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -1858,14 +1861,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -1885,7 +1888,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -1901,21 +1904,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1927,7 +1931,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -1942,14 +1946,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -1962,7 +1966,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1989,11 +1993,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecdotnetresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -2002,15 +2003,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -2040,7 +2045,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -2049,7 +2054,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -2079,7 +2084,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecdotnetvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -2089,7 +2094,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecdotnetvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -2103,7 +2108,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -2249,21 +2254,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -2307,21 +2312,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -2330,7 +2335,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -2363,7 +2368,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -2371,7 +2376,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -2468,7 +2473,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -2540,7 +2545,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -2548,7 +2553,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -2563,7 +2568,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2575,7 +2580,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -2590,14 +2595,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -2605,7 +2610,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -2613,7 +2618,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -2621,7 +2626,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2633,7 +2638,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -2648,7 +2653,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -2656,7 +2661,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -2669,7 +2674,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2681,7 +2686,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -2697,14 +2702,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2716,7 +2721,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -2732,7 +2737,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -2741,7 +2746,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -2749,14 +2754,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -2776,7 +2781,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -2792,21 +2797,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2818,7 +2824,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -2833,14 +2839,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -2853,7 +2859,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3054,7 +3060,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -3062,7 +3068,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -3077,7 +3083,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecgoenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3089,7 +3095,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -3104,14 +3110,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecgoenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecgoenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -3119,7 +3125,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecgoenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -3127,7 +3133,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecgoenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -3135,7 +3141,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecgoenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3147,7 +3153,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -3162,7 +3168,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -3170,7 +3176,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -3183,7 +3189,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3195,7 +3201,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -3211,14 +3217,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3230,7 +3236,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -3246,7 +3252,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -3255,7 +3261,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -3263,14 +3269,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -3290,7 +3296,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -3306,21 +3312,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3332,7 +3339,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -3347,14 +3354,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -3367,7 +3374,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3394,11 +3401,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecgoresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -3407,15 +3411,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -3445,7 +3453,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -3454,7 +3462,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -3486,7 +3494,7 @@ access to /sys/kernel/debug to attach uprobes.
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -3508,16 +3516,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecgosecuritycontextcapabilities">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#instrumentationspecgosecuritycontextcgroupoptions">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -3537,7 +3556,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -3546,7 +3565,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -3559,7 +3578,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -3571,7 +3590,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -3584,7 +3603,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecgosecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -3595,7 +3614,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecgosecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -3605,7 +3624,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecgosecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -3663,7 +3682,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -3680,14 +3699,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### Instrumentation.spec.go.securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#instrumentationspecgosecuritycontext)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3699,7 +3757,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -3718,28 +3776,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3751,7 +3809,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -3774,7 +3832,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -3787,6 +3849,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#instrumentationspecgosecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### Instrumentation.spec.go.securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#instrumentationspecgosecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#instrumentationspecgosecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### Instrumentation.spec.go.securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#instrumentationspecgosecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -3796,7 +3964,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -3814,7 +3982,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -3823,14 +3991,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -3840,7 +4008,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -3871,7 +4039,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecgovolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -3881,7 +4049,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecgovolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -3895,7 +4063,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -4041,21 +4209,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -4099,21 +4267,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -4122,7 +4290,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -4155,7 +4323,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -4163,7 +4331,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -4260,7 +4428,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -4338,7 +4506,7 @@ configured via `spec.go.securityContext`.
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -4360,16 +4528,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecinitcontainersecuritycontextcapabilities">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#instrumentationspecinitcontainersecuritycontextcgroupoptions">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -4389,7 +4568,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -4398,7 +4577,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -4411,7 +4590,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -4423,7 +4602,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -4436,7 +4615,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecinitcontainersecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -4447,7 +4626,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecinitcontainersecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -4457,7 +4636,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#instrumentationspecinitcontainersecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -4515,7 +4694,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -4532,14 +4711,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### Instrumentation.spec.initContainerSecurityContext.cgroupOptions
+<sup><sup>[↩ Parent](#instrumentationspecinitcontainersecuritycontext)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -4551,7 +4769,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -4570,28 +4788,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -4603,7 +4821,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -4626,7 +4844,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -4639,6 +4861,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#instrumentationspecinitcontainersecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### Instrumentation.spec.initContainerSecurityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#instrumentationspecinitcontainersecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#instrumentationspecinitcontainersecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### Instrumentation.spec.initContainerSecurityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#instrumentationspecinitcontainersecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -4648,7 +4976,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -4666,7 +4994,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -4675,14 +5003,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -4692,7 +5020,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -4791,7 +5119,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -4799,7 +5127,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -4814,7 +5142,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecjavaenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -4826,7 +5154,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -4841,14 +5169,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecjavaenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecjavaenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -4856,7 +5184,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecjavaenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -4864,7 +5192,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecjavaenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -4872,7 +5200,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecjavaenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -4884,7 +5212,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -4899,7 +5227,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -4907,7 +5235,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -4920,7 +5248,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -4932,7 +5260,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -4948,14 +5276,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -4967,7 +5295,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -4983,7 +5311,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -4992,7 +5320,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -5000,14 +5328,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -5027,7 +5355,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -5043,21 +5371,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5069,7 +5398,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -5084,14 +5413,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -5104,7 +5433,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5165,11 +5494,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecjavaresourcesclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -5178,15 +5504,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -5216,7 +5546,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -5225,7 +5555,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -5255,7 +5585,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecjavavolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -5265,7 +5595,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecjavavolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -5279,7 +5609,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -5425,21 +5755,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -5483,21 +5813,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -5506,7 +5836,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -5539,7 +5869,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -5547,7 +5877,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -5644,7 +5974,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -5794,7 +6124,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -5802,7 +6132,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -5817,7 +6147,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecnginxattrsindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5829,7 +6159,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -5844,14 +6174,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecnginxattrsindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecnginxattrsindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -5859,7 +6189,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecnginxattrsindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -5867,7 +6197,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecnginxattrsindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -5875,7 +6205,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecnginxattrsindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5887,7 +6217,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -5902,7 +6232,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -5910,7 +6240,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -5923,7 +6253,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5935,7 +6265,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -5951,14 +6281,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5970,7 +6300,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -5986,7 +6316,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -5995,7 +6325,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -6003,14 +6333,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -6030,7 +6360,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -6046,21 +6376,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6072,7 +6403,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -6087,14 +6418,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6107,7 +6438,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6134,7 +6465,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -6142,7 +6473,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -6157,7 +6488,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecnginxenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6169,7 +6500,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -6184,14 +6515,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecnginxenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecnginxenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -6199,7 +6530,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecnginxenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -6207,7 +6538,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecnginxenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -6215,7 +6546,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecnginxenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6227,7 +6558,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -6242,7 +6573,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -6250,7 +6581,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6263,7 +6594,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6275,7 +6606,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -6291,14 +6622,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6310,7 +6641,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -6326,7 +6657,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -6335,7 +6666,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -6343,14 +6674,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -6370,7 +6701,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -6386,21 +6717,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6412,7 +6744,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -6427,14 +6759,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6447,7 +6779,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6474,11 +6806,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecnginxresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -6487,15 +6816,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -6525,7 +6858,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -6534,7 +6867,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -6564,7 +6897,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecnginxvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -6574,7 +6907,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecnginxvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -6588,7 +6921,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -6734,21 +7067,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -6792,21 +7125,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -6815,7 +7148,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -6848,7 +7181,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -6856,7 +7189,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -6953,7 +7286,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -7086,7 +7419,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -7094,7 +7427,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -7109,7 +7442,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecnodejsenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7121,7 +7454,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -7136,14 +7469,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecnodejsenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecnodejsenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -7151,7 +7484,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecnodejsenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -7159,7 +7492,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecnodejsenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -7167,7 +7500,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecnodejsenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7179,7 +7512,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -7194,7 +7527,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -7202,7 +7535,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -7215,7 +7548,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7227,7 +7560,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -7243,14 +7576,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7262,7 +7595,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -7278,7 +7611,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -7287,7 +7620,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -7295,14 +7628,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -7322,7 +7655,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -7338,21 +7671,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7364,7 +7698,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -7379,14 +7713,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -7399,7 +7733,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7426,11 +7760,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecnodejsresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -7439,15 +7770,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -7477,7 +7812,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -7486,7 +7821,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -7516,7 +7851,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecnodejsvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -7526,7 +7861,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecnodejsvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -7540,7 +7875,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -7686,21 +8021,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -7744,21 +8079,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -7767,7 +8102,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -7800,7 +8135,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -7808,7 +8143,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -7905,7 +8240,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -8028,7 +8363,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -8036,7 +8371,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -8051,7 +8386,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecphpenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8063,7 +8398,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -8078,14 +8413,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecphpenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecphpenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -8093,7 +8428,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecphpenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -8101,7 +8436,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecphpenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -8109,7 +8444,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecphpenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8121,7 +8456,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -8136,7 +8471,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -8144,7 +8479,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -8157,7 +8492,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8169,7 +8504,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -8185,14 +8520,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8204,7 +8539,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -8220,7 +8555,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -8229,7 +8564,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -8237,14 +8572,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -8264,7 +8599,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -8280,21 +8615,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8306,7 +8642,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -8321,14 +8657,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -8341,7 +8677,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8368,11 +8704,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecphpresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -8381,15 +8714,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -8419,7 +8756,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -8428,7 +8765,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -8458,7 +8795,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecphpvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -8468,7 +8805,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecphpvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -8482,7 +8819,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -8628,21 +8965,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -8686,21 +9023,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -8709,7 +9046,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -8742,7 +9079,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -8750,7 +9087,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -8847,7 +9184,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -8980,7 +9317,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -8988,7 +9325,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -9003,7 +9340,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecpythonenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9015,7 +9352,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -9030,14 +9367,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecpythonenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecpythonenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -9045,7 +9382,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecpythonenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -9053,7 +9390,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecpythonenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -9061,7 +9398,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecpythonenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9073,7 +9410,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -9088,7 +9425,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -9096,7 +9433,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -9109,7 +9446,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9121,7 +9458,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -9137,14 +9474,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9156,7 +9493,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -9172,7 +9509,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -9181,7 +9518,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -9189,14 +9526,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -9216,7 +9553,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -9232,21 +9569,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9258,7 +9596,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -9273,14 +9611,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -9293,7 +9631,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9320,11 +9658,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecpythonresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -9333,15 +9668,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -9371,7 +9710,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -9380,7 +9719,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -9410,7 +9749,7 @@ If omitted, an emptyDir is used with size limit VolumeSizeLimit
         <td><b><a href="#instrumentationspecpythonvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -9420,7 +9759,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecpythonvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -9434,7 +9773,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -9580,21 +9919,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -9638,21 +9977,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -9661,7 +10000,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -9694,7 +10033,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -9702,7 +10041,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -9799,7 +10138,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -9957,7 +10296,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -9965,7 +10304,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -9980,7 +10319,7 @@ Defaults to "".<br/>
         <td><b><a href="#instrumentationspecrubyenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9992,7 +10331,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -10007,14 +10346,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#instrumentationspecrubyenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#instrumentationspecrubyenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -10022,7 +10361,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#instrumentationspecrubyenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -10030,7 +10369,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecrubyenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -10038,7 +10377,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#instrumentationspecrubyenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10050,7 +10389,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -10065,7 +10404,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -10073,7 +10412,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -10086,7 +10425,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10098,7 +10437,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -10114,14 +10453,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10133,7 +10472,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -10149,7 +10488,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -10158,7 +10497,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -10166,14 +10505,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -10193,7 +10532,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -10209,21 +10548,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10235,7 +10575,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -10250,14 +10590,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -10270,7 +10610,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10297,11 +10637,8 @@ Resources describes the compute resource requirements.
         <td><b><a href="#instrumentationspecrubyresourcerequirementsclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -10310,15 +10647,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -10348,7 +10689,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -10357,7 +10698,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -10387,7 +10728,7 @@ If omitted, an emptyDir is used with a size limit of 200Mi.
         <td><b><a href="#instrumentationspecrubyvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -10397,7 +10738,7 @@ are also valid here.<br/>
         <td><b><a href="#instrumentationspecrubyvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -10411,7 +10752,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -10557,21 +10898,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -10615,21 +10956,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -10638,7 +10979,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -10671,7 +11012,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -10679,7 +11020,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -10776,7 +11117,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
