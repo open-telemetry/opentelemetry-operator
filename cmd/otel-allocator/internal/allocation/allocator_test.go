@@ -516,3 +516,88 @@ func TestTargetsRemainingMetric(t *testing.T) {
 		}, collect(t, reader), metricdatatest.IgnoreTimestamp())
 	})
 }
+
+func TestTargetsUnassignedMetric(t *testing.T) {
+	newTarget := func(address, node string) *target.Item {
+		ls := labels.FromStrings("__address__", address, "__meta_kubernetes_pod_node_name", node)
+		return target.NewItem("job", address, ls, "", target.HashLabels(ls, "job"))
+	}
+	// The global meter provider delegates to the first provider that is set, so allocators created by
+	// earlier tests would also report to the first reader below.
+	otel.SetMeterProvider(sdkmetric.NewMeterProvider())
+	newAllocatorWithReader := func(t *testing.T) (Allocator, *sdkmetric.ManualReader) {
+		reader := sdkmetric.NewManualReader()
+		otel.SetMeterProvider(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)))
+		allocator, err := New(perNodeStrategyName, logf.Log.WithName("unit-tests"))
+		require.NoError(t, err)
+		return allocator, reader
+	}
+	assertUnassigned := func(t *testing.T, reader *sdkmetric.ManualReader, expected int64) {
+		t.Helper()
+		var rm metricdata.ResourceMetrics
+		require.NoError(t, reader.Collect(context.Background(), &rm))
+		for _, sm := range rm.ScopeMetrics {
+			for _, m := range sm.Metrics {
+				if m.Name == "opentelemetry_allocator_targets_unassigned" {
+					metricdatatest.AssertEqual(t, metricdata.Gauge[int64]{
+						DataPoints: []metricdata.DataPoint[int64]{{Value: expected}},
+					}, m.Data.(metricdata.Gauge[int64]), metricdatatest.IgnoreTimestamp())
+					return
+				}
+			}
+		}
+		assert.Fail(t, "opentelemetry_allocator_targets_unassigned not recorded")
+	}
+
+	t.Run("collector removed and added back", func(t *testing.T) {
+		allocator, reader := newAllocatorWithReader(t)
+
+		allocator.SetCollectors(MakeNCollectors(2, 0))
+		allocator.SetTargets([]*target.Item{
+			newTarget("10.0.0.1:8080", "node-0"),
+			newTarget("10.0.0.2:8080", "node-1"),
+		})
+		assertUnassigned(t, reader, 0)
+
+		allocator.SetCollectors(MakeNCollectors(1, 0))
+		assertUnassigned(t, reader, 1)
+
+		allocator.SetCollectors(MakeNCollectors(2, 0))
+		assertUnassigned(t, reader, 0)
+	})
+
+	t.Run("targets without a node", func(t *testing.T) {
+		allocator, reader := newAllocatorWithReader(t)
+
+		allocator.SetCollectors(MakeNCollectors(1, 0))
+		allocator.SetTargets([]*target.Item{
+			newTarget("10.0.0.1:8080", ""),
+			newTarget("10.0.0.2:8080", ""),
+		})
+		assertUnassigned(t, reader, 2)
+
+		// Targets left unassigned by an earlier update are still counted.
+		allocator.SetTargets([]*target.Item{
+			newTarget("10.0.0.1:8080", ""),
+			newTarget("10.0.0.2:8080", ""),
+			newTarget("10.0.0.3:8080", ""),
+		})
+		assertUnassigned(t, reader, 3)
+
+		allocator.SetTargets(nil)
+		assertUnassigned(t, reader, 0)
+	})
+
+	t.Run("no collectors", func(t *testing.T) {
+		allocator, reader := newAllocatorWithReader(t)
+
+		allocator.SetTargets([]*target.Item{newTarget("10.0.0.1:8080", "")})
+		assertUnassigned(t, reader, 0)
+
+		allocator.SetCollectors(MakeNCollectors(1, 0))
+		assertUnassigned(t, reader, 1)
+
+		allocator.SetCollectors(nil)
+		assertUnassigned(t, reader, 0)
+	})
+}
