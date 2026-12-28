@@ -1,0 +1,87 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: opampbridge-attestation-trust-anchor
+spec:
+  # Bridges in other tests report every managed collector in the cluster, including the one this test creates.
+  concurrent: false
+  steps:
+    - name: Start the signing test server
+      try:
+        - apply:
+            file: 00-install.yaml
+        - assert:
+            file: 00-assert.yaml
+    - name: Store the server CA as the bridge trust anchor
+      try:
+        - script:
+            content: |
+              #!/bin/bash
+              set -eu
+              ca_file=$(mktemp)
+              trap 'rm -f "$ca_file"' EXIT
+              kubectl get --raw "/api/v1/namespaces/$NAMESPACE/services/e2e-test-app-bridge-server:4321/proxy/signing/ca.pem" > "$ca_file"
+              kubectl create configmap bridge-trust-anchor -n "$NAMESPACE" --from-file=ca.crt="$ca_file"
+    - name: Start the bridge
+      catch:
+        - podLogs:
+            selector: app.kubernetes.io/component=opentelemetry-opamp-bridge
+      try:
+        - apply:
+            file: 01-install.yaml
+        - assert:
+            file: 01-assert.yaml
+    - name: Push a collector config the bridge must verify
+      catch:
+        - podLogs:
+            selector: app=e2e-test-app-bridge-server
+        - podLogs:
+            selector: app.kubernetes.io/component=opentelemetry-opamp-bridge
+      try:
+        - script:
+            timeout: 120s
+            content: |
+              #!/bin/bash
+              set -eu
+              for _ in $(seq 1 60); do
+                count=$(kubectl get --raw "/api/v1/namespaces/$NAMESPACE/services/e2e-test-app-bridge-server:4321/proxy/agents" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" || echo 0)
+                [ "$count" -eq 1 ] && break
+                sleep 1
+              done
+              remote_config=$(cat <<EOF
+              {
+                "config": {
+                  "$NAMESPACE/managed": "apiVersion: opentelemetry.io/v1beta1\nkind: OpenTelemetryCollector\nmetadata:\n  name: managed\n  labels:\n    opentelemetry.io/opamp-managed: \"true\"\nspec:\n  config:\n    receivers:\n      otlp:\n        protocols:\n          grpc: {}\n    exporters:\n      debug: {}\n    service:\n      pipelines:\n        traces:\n          receivers: [otlp]\n          exporters: [debug]\n"
+                },
+                "content_type": "application/yaml"
+              }
+              EOF
+              )
+              printf '%s' "$remote_config" | kubectl run -n "$NAMESPACE" push-collector-config \
+                --image=mirror.gcr.io/alpine/curl:8.21.0 \
+                --restart=Never \
+                --rm -i \
+                --command -- curl -fsS \
+                -X POST \
+                "http://e2e-test-app-bridge-server:4321/agents/push-config-to-agent" \
+                -H "Content-Type: application/json" \
+                --data-binary @-
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: managed-collector
+              status:
+                readyReplicas: 1
+    - name: Ensure the bridge verified every message
+      try:
+        - script:
+            content: |
+              #!/bin/bash
+              logs=$(kubectl logs -l app.kubernetes.io/name=test-opamp-bridge -n "$NAMESPACE")
+              echo "$logs"
+              if printf '%s\n' "$logs" | grep -q "Payload trust verification failed"; then
+                echo "The bridge rejected a signed message"
+                exit 1
+              fi

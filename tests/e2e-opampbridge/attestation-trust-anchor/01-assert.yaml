@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-opamp-bridge
+spec:
+  template:
+    spec:
+      containers:
+        - name: opamp-bridge-container
+          volumeMounts:
+            - mountPath: /conf
+              name: opamp-bridge-internal
+            - mountPath: /etc/opamp-bridge/trust-anchor
+              name: opamp-bridge-trust-anchor
+              readOnly: true
+status:
+  readyReplicas: 1
+  replicas: 1
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: test-opamp-bridge
+data:
+  remoteconfiguration.yaml: |
+    capabilities:
+      AcceptsRemoteConfig: true
+      ReportsEffectiveConfig: true
+      ReportsHealth: true
+      ReportsRemoteConfig: true
+      ReportsStatus: true
+    componentsAllowed:
+      exporters:
+      - debug
+      receivers:
+      - otlp
+    endpoint: ws://e2e-test-app-bridge-server:4320/v1/opamp
+    messageAttestation:
+      trustAnchorFile: /etc/opamp-bridge/trust-anchor/ca.crt
+    name: test
+    tls:
+      insecure: true

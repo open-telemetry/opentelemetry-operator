@@ -1,0 +1,52 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: opampbridge-attestation-wrong-anchor
+spec:
+  steps:
+    - name: Start the signing test server
+      try:
+        - apply:
+            file: 00-install.yaml
+        - assert:
+            file: 00-assert.yaml
+    - name: Store an unrelated CA as the bridge trust anchor
+      try:
+        - script:
+            content: |
+              #!/bin/bash
+              set -eu
+              ca_file=$(mktemp)
+              trap 'rm -f "$ca_file"' EXIT
+              kubectl get --raw "/api/v1/namespaces/$NAMESPACE/services/e2e-test-app-bridge-server:4321/proxy/signing/unrelated-ca.pem" > "$ca_file"
+              kubectl create configmap bridge-trust-anchor -n "$NAMESPACE" --from-file=ca.crt="$ca_file"
+    - name: Start the bridge
+      try:
+        - apply:
+            file: 01-install.yaml
+        - assert:
+            file: 01-assert.yaml
+    - name: The bridge rejects messages signed under another CA
+      catch:
+        - podLogs:
+            selector: app.kubernetes.io/component=opentelemetry-opamp-bridge
+      try:
+        - script:
+            timeout: 120s
+            content: |
+              #!/bin/bash
+              set -eu
+              for _ in $(seq 1 90); do
+                if kubectl logs -l app.kubernetes.io/name=test-opamp-bridge -n "$NAMESPACE" 2>/dev/null | grep -q "Payload trust verification failed"; then
+                  exit 0
+                fi
+                sleep 1
+              done
+              echo "The bridge never reported a verification failure" >&2
+              exit 1
+        - error:
+            resource:
+              apiVersion: opentelemetry.io/v1beta1
+              kind: OpenTelemetryCollector
+              metadata:
+                name: managed

@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ServiceAccount
+automountServiceAccountToken: true
+metadata:
+  name: opamp-bridge
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: opamp-bridge-attestation-wrong-anchor
+rules:
+  - apiGroups: [opentelemetry.io]
+    resources: [opentelemetrycollectors]
+    verbs: ['*']
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [kube-system]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list, get]
+  - apiGroups: [apps]
+    resources: [deployments, daemonsets, statefulsets]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: opamp-bridge-attestation-wrong-anchor
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: opamp-bridge-attestation-wrong-anchor
+subjects:
+  - kind: ServiceAccount
+    name: opamp-bridge
+    namespace: ($namespace)
+---
+apiVersion: opentelemetry.io/v1alpha1
+kind: OpAMPBridge
+metadata:
+  name: test
+spec:
+  serviceAccount: opamp-bridge
+  endpoint: ws://e2e-test-app-bridge-server:4320/v1/opamp
+  tls:
+    insecure: true
+  capabilities:
+    AcceptsRemoteConfig: true
+    ReportsEffectiveConfig: true
+    ReportsHealth: true
+    ReportsRemoteConfig: true
+    ReportsStatus: true
+  componentsAllowed:
+    exporters: [debug]
+    receivers: [otlp]
+  messageAttestation:
+    trustAnchor:
+      configMap:
+        name: bridge-trust-anchor

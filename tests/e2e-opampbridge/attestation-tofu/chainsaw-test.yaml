@@ -1,0 +1,58 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: opampbridge-attestation-tofu
+spec:
+  steps:
+    - name: Start the signing test server
+      try:
+        - apply:
+            file: 00-install.yaml
+        - assert:
+            file: 00-assert.yaml
+    - name: Start the bridge with TOFU enrollment
+      catch:
+        - podLogs:
+            selector: app.kubernetes.io/component=opentelemetry-opamp-bridge
+      try:
+        - apply:
+            file: 01-install.yaml
+        - assert:
+            file: 01-assert.yaml
+    - name: Restart the bridge so it loads the stored anchor
+      try:
+        - script:
+            content: |
+              #!/bin/bash
+              set -eu
+              sleep 5
+              kubectl delete pod -l app.kubernetes.io/name=test-opamp-bridge -n "$NAMESPACE" --wait=true
+        - assert:
+            file: 01-assert.yaml
+    - name: The stored anchor is the server CA
+      try:
+        - apply:
+            file: 02-read-anchor.yaml
+        - script:
+            timeout: 120s
+            content: |
+              #!/bin/bash
+              set -eu
+              kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/read-tofu-anchor -n "$NAMESPACE" --timeout=90s
+              stored=$(kubectl logs read-tofu-anchor -n "$NAMESPACE")
+              served=$(kubectl get --raw "/api/v1/namespaces/$NAMESPACE/services/e2e-test-app-bridge-server:4321/proxy/signing/ca.pem")
+              if [ "$stored" != "$served" ]; then
+                echo "stored anchor:"; echo "$stored"; echo "served CA:"; echo "$served"
+                exit 1
+              fi
+    - name: Ensure the bridge verified every message
+      try:
+        - script:
+            content: |
+              #!/bin/bash
+              logs=$(kubectl logs -l app.kubernetes.io/name=test-opamp-bridge -n "$NAMESPACE")
+              echo "$logs"
+              if printf '%s\n' "$logs" | grep -q "Payload trust verification failed"; then
+                echo "The bridge rejected a signed message"
+                exit 1
+              fi
