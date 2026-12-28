@@ -84,6 +84,17 @@ func (srv *Server) Start() {
 	mux.HandleFunc("/agents/push-config-to-agent", srv.pushConfigToAgent)
 	mux.HandleFunc("/agents/send-command", srv.sendCommandToAgent)
 	mux.HandleFunc("/agents/", srv.getAgentById)
+	if dnsNames := signingDNSNames(); len(dnsNames) > 0 {
+		material, err := newSigningMaterial(dnsNames)
+		if err != nil {
+			srv.logger.Errorf(context.Background(), "Signing setup fail: %v", err.Error())
+			os.Exit(1)
+		}
+		settings.PayloadSigner = material.signer
+		mux.HandleFunc("/signing/ca.pem", servePEM(material.caPEM))
+		mux.HandleFunc("/signing/unrelated-ca.pem", servePEM(material.unrelatedCAPEM))
+		srv.logger.Debugf(context.Background(), "Message signing enabled for %v", dnsNames)
+	}
 	srv.httpServer = &http.Server{
 		Addr:    "0.0.0.0:4321",
 		Handler: mux,
