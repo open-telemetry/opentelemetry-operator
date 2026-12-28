@@ -6,6 +6,8 @@ package v1alpha1
 import (
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 )
 
 // OpAMPBridgeSpec defines the desired state of OpAMPBridge.
@@ -23,6 +25,10 @@ type OpAMPBridgeSpec struct {
 	// Proxy is the optional proxy configuration used only for the OpAMP backend connection.
 	// +optional
 	Proxy *OpAMPBridgeProxyConfig `json:"proxy,omitempty"`
+	// MessageAttestation enables verification of signed messages from the OpAMP server.
+	// Exactly one of trustAnchor or tofu must be set.
+	// +optional
+	MessageAttestation *OpAMPBridgeMessageAttestation `json:"messageAttestation,omitempty"`
 	// Capabilities supported by the OpAMP Bridge
 	// +required
 	Capabilities map[OpAMPBridgeCapability]bool `json:"capabilities"`
@@ -134,6 +140,26 @@ type OpAMPBridgeTLSConfig struct {
 	// InsecureSkipVerify indicates to keep TLS but skip certificate validation.
 	// +optional
 	InsecureSkipVerify bool `json:"insecure_skip_verify,omitempty" yaml:"insecure_skip_verify,omitempty"`
+}
+
+// OpAMPBridgeMessageAttestation configures verification of signed OpAMP server messages.
+type OpAMPBridgeMessageAttestation struct {
+	// TrustAnchor references the CA certificates that sign server messages.
+	// The key defaults to ca.crt. The bridge reads the certificates at startup,
+	// so restart the bridge after they change.
+	// +optional
+	TrustAnchor *v1beta1.CAReference `json:"trustAnchor,omitempty"`
+	// TOFU stores the trust anchor that the server offers on the first connection.
+	// +optional
+	TOFU *OpAMPBridgeTOFU `json:"tofu,omitempty"`
+}
+
+// OpAMPBridgeTOFU configures Trust On First Use enrollment of the trust anchor.
+type OpAMPBridgeTOFU struct {
+	// AnchorFile is the path of the stored trust anchor. It must be on a volume
+	// from spec.volumes that is not an emptyDir, so the anchor survives pod restarts.
+	// +required
+	AnchorFile string `json:"anchorFile"`
 }
 
 type OpAMPBridgeProxyConfig struct {

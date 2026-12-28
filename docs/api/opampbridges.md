@@ -177,6 +177,14 @@ to express the family of an IP expressed by a type (e.g. service.spec.ipFamilies
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#opampbridgespecmessageattestation">messageAttestation</a></b></td>
+        <td>object</td>
+        <td>
+          MessageAttestation enables verification of signed messages from the OpAMP server.
+Exactly one of trustAnchor or tofu must be set.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>nodeSelector</b></td>
         <td>map[string]string</td>
         <td>
@@ -2416,6 +2424,176 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td>boolean</td>
         <td>
           Specify whether the Secret must be defined<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpAMPBridge.spec.messageAttestation
+<sup><sup>[↩ Parent](#opampbridgespec)</sup></sup>
+
+
+
+MessageAttestation enables verification of signed messages from the OpAMP server.
+Exactly one of trustAnchor or tofu must be set.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b><a href="#opampbridgespecmessageattestationtofu">tofu</a></b></td>
+        <td>object</td>
+        <td>
+          TOFU stores the trust anchor that the server offers on the first connection.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opampbridgespecmessageattestationtrustanchor">trustAnchor</a></b></td>
+        <td>object</td>
+        <td>
+          TrustAnchor references the CA certificates that sign server messages.
+The key defaults to ca.crt. The bridge reads the certificates at startup,
+so restart the bridge after they change.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpAMPBridge.spec.messageAttestation.tofu
+<sup><sup>[↩ Parent](#opampbridgespecmessageattestation)</sup></sup>
+
+
+
+TOFU stores the trust anchor that the server offers on the first connection.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>anchorFile</b></td>
+        <td>string</td>
+        <td>
+          AnchorFile is the path of the stored trust anchor. It must be on a volume
+from spec.volumes that is not an emptyDir, so the anchor survives pod restarts.<br/>
+        </td>
+        <td>true</td>
+      </tr></tbody>
+</table>
+
+
+### OpAMPBridge.spec.messageAttestation.trustAnchor
+<sup><sup>[↩ Parent](#opampbridgespecmessageattestation)</sup></sup>
+
+
+
+TrustAnchor references the CA certificates that sign server messages.
+The key defaults to ca.crt. The bridge reads the certificates at startup,
+so restart the bridge after they change.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b><a href="#opampbridgespecmessageattestationtrustanchorconfigmap">configMap</a></b></td>
+        <td>object</td>
+        <td>
+          ConfigMap sources the CA certificate from a ConfigMap.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opampbridgespecmessageattestationtrustanchorsecret">secret</a></b></td>
+        <td>object</td>
+        <td>
+          Secret sources the CA certificate from a Secret.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpAMPBridge.spec.messageAttestation.trustAnchor.configMap
+<sup><sup>[↩ Parent](#opampbridgespecmessageattestationtrustanchor)</sup></sup>
+
+
+
+ConfigMap sources the CA certificate from a ConfigMap.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the ConfigMap, in the same namespace as the workload.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>key</b></td>
+        <td>string</td>
+        <td>
+          Key within the ConfigMap's data. Defaults to ca.crt when omitted.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpAMPBridge.spec.messageAttestation.trustAnchor.secret
+<sup><sup>[↩ Parent](#opampbridgespecmessageattestationtrustanchor)</sup></sup>
+
+
+
+Secret sources the CA certificate from a Secret.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name of the Secret, in the same namespace as the workload.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>key</b></td>
+        <td>string</td>
+        <td>
+          Key within the Secret's data. When omitted, a role-specific default is applied: tls.crt for a
+certificate, tls.key for a private key.<br/>
         </td>
         <td>false</td>
       </tr></tbody>

@@ -623,6 +623,39 @@ spec:
                 type: array
               ipFamilyPolicy:
                 type: string
+              messageAttestation:
+                properties:
+                  tofu:
+                    properties:
+                      anchorFile:
+                        type: string
+                    required:
+                    - anchorFile
+                    type: object
+                  trustAnchor:
+                    properties:
+                      configMap:
+                        properties:
+                          key:
+                            type: string
+                          name:
+                            minLength: 1
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      secret:
+                        properties:
+                          key:
+                            type: string
+                          name:
+                            minLength: 1
+                            type: string
+                        required:
+                        - name
+                        type: object
+                    type: object
+                type: object
               nodeSelector:
                 additionalProperties:
                   type: string
