@@ -42,6 +42,11 @@ func OpAMPBridgeConfigMapVolume() string {
 	return "opamp-bridge-internal"
 }
 
+// OpAMPBridgeTrustAnchorVolume returns the name of the volume with the message attestation trust anchor in the OpAMPBridge pod.
+func OpAMPBridgeTrustAnchorVolume() string {
+	return "opamp-bridge-trust-anchor"
+}
+
 // Container returns the name to use for the container in the pod.
 func Container() string {
 	return "otc-container"
