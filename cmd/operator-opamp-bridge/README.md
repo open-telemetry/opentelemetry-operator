@@ -160,6 +160,73 @@ spec:
       - otlphttp
 ```
 
+### Message attestation
+
+The bridge can accept only signed messages from the OpAMP server. It is off by default.
+When it is on, the bridge sets the `RequiresPayloadTrustVerification` capability and
+rejects every message it cannot verify. Do not set `RequiresPayloadTrustVerification`
+or `AcceptsPayloadTrustAnchorTOFU` in `capabilities`: the bridge rejects them.
+
+With a fixed trust anchor, the CA certificates come from a Secret or a ConfigMap.
+The key defaults to `ca.crt`:
+
+```yaml
+spec:
+  messageAttestation:
+    trustAnchor:
+      secret:
+        name: opamp-signing-ca
+```
+
+The bridge reads the certificates at startup. Restart the bridge after you replace them.
+
+With Trust On First Use (TOFU), the bridge stores the trust anchor that the server
+offers on the first connection and uses it from then on. The file must be on a volume
+that keeps data across pod restarts; the webhook rejects an `emptyDir` volume:
+
+```yaml
+spec:
+  volumes:
+    - name: tofu
+      persistentVolumeClaim:
+        claimName: opamp-bridge-tofu
+  volumeMounts:
+    - name: tofu
+      mountPath: /var/lib/opamp-bridge
+  messageAttestation:
+    tofu:
+      anchorFile: /var/lib/opamp-bridge/anchor.pem
+```
+
+The bridge never replaces a stored anchor. To enroll again, delete the file.
+Enroll only over a connection with TLS certificate verification: otherwise anyone on
+the network path can supply the anchor.
+
+A `ReadWriteOnce` volume attaches to one node at a time. During a rolling update the
+new pod can wait for the volume while the old pod holds it on another node. Keep the
+bridge on one node with `nodeSelector` or `affinity`, or use a `ReadWriteMany` volume.
+
+In standalone mode, set the same fields in the bridge config file:
+
+```yaml
+messageAttestation:
+  trustAnchorFile: /etc/opamp-bridge/trust-anchor/ca.crt
+  # or
+  # tofu:
+  #   anchorFile: /var/lib/opamp-bridge/anchor.pem
+```
+
+If the trust anchor does not match the server's signing certificates, the bridge keeps
+running but logs `Payload trust verification failed; terminating connection` and
+reconnects again and again.
+
+Message attestation needs a bridge image at least as new as the operator. An older
+bridge ignores `messageAttestation` without an error and accepts unsigned messages.
+If you set `spec.image`, for example through a pinned image tag or digest in a Helm
+chart, upgrade it together with the operator.
+
+The bridge does not sign the messages it forwards to the collectors it manages.
+
 ### OpenTelemetryCollector CRD
 
 The [OpenTelemetryCollector](../../docs/api/opentelemetrycollectors.md) CRD
