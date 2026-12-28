@@ -5,9 +5,11 @@ package agent
 
 import (
 	"context"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"testing"
@@ -19,6 +21,7 @@ import (
 	"github.com/open-telemetry/opamp-go/client"
 	"github.com/open-telemetry/opamp-go/client/types"
 	"github.com/open-telemetry/opamp-go/protobufs"
+	"github.com/open-telemetry/opamp-go/signing"
 	"github.com/spf13/pflag"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -1676,6 +1679,43 @@ func TestAgent_Start_ProxyConfig(t *testing.T) {
 				assert.Equal(t, tt.wantHeaders, mockClient.settings.ProxyHeaders.Values("Proxy-Authorization"))
 			}
 			agent.Shutdown()
+		})
+	}
+}
+
+func TestAgent_Start_PayloadTrustProvider(t *testing.T) {
+	ca, _, err := signing.GenerateCA(signing.AlgorithmECDSAP256SHA256, signing.CertOptions{CommonName: "test-ca"})
+	require.NoError(t, err)
+	anchorFile := filepath.Join(t.TempDir(), "ca.crt")
+	require.NoError(t, os.WriteFile(anchorFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: ca.Raw}), 0o600))
+
+	tests := []struct {
+		name         string
+		attestation  *config.MessageAttestationConfig
+		wantProvider bool
+		wantErr      bool
+	}{
+		{name: "not set"},
+		{name: "trust anchor file", attestation: &config.MessageAttestationConfig{TrustAnchorFile: anchorFile}, wantProvider: true},
+		{name: "tofu", attestation: &config.MessageAttestationConfig{TOFU: &config.TOFUConfig{AnchorFile: filepath.Join(t.TempDir(), "anchor.pem")}}, wantProvider: true},
+		{name: "unreadable trust anchor stops the start", attestation: &config.MessageAttestationConfig{TrustAnchorFile: filepath.Join(t.TempDir(), "missing.crt")}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockClient := &mockOpampClient{}
+			conf := config.NewConfig(logr.Discard())
+			conf.MessageAttestation = tt.attestation
+			agent := NewAgent(logr.Discard(), &recordingConfigApplier{}, conf, mockClient, newMockProxy(nil, nil, nil))
+
+			err := agent.Start()
+			if tt.wantErr {
+				require.Error(t, err)
+				assert.Nil(t, mockClient.settings.PayloadTrustProvider, "client must not start without a verifier")
+				return
+			}
+			require.NoError(t, err)
+			defer agent.Shutdown()
+			assert.Equal(t, tt.wantProvider, mockClient.settings.PayloadTrustProvider != nil)
 		})
 	}
 }
