@@ -4,6 +4,7 @@
 package config
 
 import (
+	"encoding/pem"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 	"github.com/go-logr/logr"
 	"github.com/google/uuid"
 	"github.com/open-telemetry/opamp-go/protobufs"
+	"github.com/open-telemetry/opamp-go/signing"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -790,4 +792,134 @@ func TestNewStandaloneAgentConfigGeneratesInstanceIDFromAgentIdentity(t *testing
 
 	assert.Equal(t, uuid.NewSHA1(uuid.NameSpaceURL, []byte("first-cluster/default/Deployment/collector-workload/otel-collector")), firstCluster.GetInstanceId())
 	assert.NotEqual(t, firstCluster.GetInstanceId(), secondCluster.GetInstanceId())
+}
+
+func TestValidateMessageAttestation(t *testing.T) {
+	tests := []struct {
+		name        string
+		attestation *MessageAttestationConfig
+		wantErr     string
+	}{
+		{name: "not set"},
+		{name: "trust anchor file", attestation: &MessageAttestationConfig{TrustAnchorFile: "/etc/anchor/ca.crt"}},
+		{name: "tofu", attestation: &MessageAttestationConfig{TOFU: &TOFUConfig{AnchorFile: "/var/lib/bridge/anchor.pem"}}},
+		{
+			name:        "neither",
+			attestation: &MessageAttestationConfig{},
+			wantErr:     "messageAttestation requires exactly one of trustAnchorFile or tofu",
+		},
+		{
+			name: "both",
+			attestation: &MessageAttestationConfig{
+				TrustAnchorFile: "/etc/anchor/ca.crt",
+				TOFU:            &TOFUConfig{AnchorFile: "/var/lib/bridge/anchor.pem"},
+			},
+			wantErr: "messageAttestation requires exactly one of trustAnchorFile or tofu",
+		},
+		{
+			name:        "tofu without anchor file",
+			attestation: &MessageAttestationConfig{TOFU: &TOFUConfig{}},
+			wantErr:     "messageAttestation.tofu.anchorFile is required",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := NewConfig(logr.Discard())
+			cfg.MessageAttestation = tt.attestation
+			err := cfg.Validate()
+			if tt.wantErr == "" {
+				assert.NoError(t, err)
+				return
+			}
+			assert.EqualError(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestValidateRejectsManagedCapabilities(t *testing.T) {
+	for _, capability := range []Capability{RequiresPayloadTrustVerification, AcceptsPayloadTrustAnchorTOFU} {
+		t.Run(string(capability), func(t *testing.T) {
+			cfg := NewConfig(logr.Discard())
+			cfg.Capabilities = map[Capability]bool{ReportsHealth: true, capability: false}
+			err := cfg.Validate()
+			assert.EqualError(t, err, fmt.Sprintf("capability %q cannot be set in capabilities; use messageAttestation instead", capability))
+		})
+	}
+}
+
+func TestGetCapabilitiesMessageAttestation(t *testing.T) {
+	requiresBit := protobufs.AgentCapabilities_AgentCapabilities_RequiresPayloadTrustVerification
+	tofuBit := protobufs.AgentCapabilities_AgentCapabilities_AcceptsPayloadTrustAnchorTOFU
+
+	cfg := NewConfig(logr.Discard())
+	cfg.Capabilities = map[Capability]bool{ReportsHealth: true}
+	assert.Zero(t, cfg.GetCapabilities()&requiresBit, "flag must be off without messageAttestation")
+
+	cfg.MessageAttestation = &MessageAttestationConfig{TOFU: &TOFUConfig{AnchorFile: "/var/lib/bridge/anchor.pem"}}
+	capabilities := cfg.GetCapabilities()
+	assert.NotZero(t, capabilities&requiresBit)
+	assert.Zero(t, capabilities&tofuBit, "opamp-go sets AcceptsPayloadTrustAnchorTOFU itself")
+
+	cfg.Capabilities[AcceptsPayloadTrustAnchorTOFU] = true
+	assert.Zero(t, cfg.GetCapabilities()&tofuBit, "managed capabilities are never taken from the list")
+}
+
+func TestGetPayloadTrustProvider(t *testing.T) {
+	ca, _, err := signing.GenerateCA(signing.AlgorithmECDSAP256SHA256, signing.CertOptions{CommonName: "test-ca"})
+	require.NoError(t, err)
+	anchorFile := filepath.Join(t.TempDir(), "ca.crt")
+	require.NoError(t, os.WriteFile(anchorFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: ca.Raw}), 0o600))
+
+	t.Run("not set", func(t *testing.T) {
+		provider, err := NewConfig(logr.Discard()).GetPayloadTrustProvider()
+		require.NoError(t, err)
+		assert.Nil(t, provider)
+	})
+	t.Run("trust anchor file", func(t *testing.T) {
+		cfg := NewConfig(logr.Discard())
+		cfg.MessageAttestation = &MessageAttestationConfig{TrustAnchorFile: anchorFile}
+		provider, err := cfg.GetPayloadTrustProvider()
+		require.NoError(t, err)
+		require.NotNil(t, provider)
+		_, isEnroller := provider.(signing.TOFUEnroller)
+		assert.False(t, isEnroller)
+	})
+	t.Run("missing trust anchor file fails", func(t *testing.T) {
+		cfg := NewConfig(logr.Discard())
+		cfg.MessageAttestation = &MessageAttestationConfig{TrustAnchorFile: filepath.Join(t.TempDir(), "missing.crt")}
+		_, err := cfg.GetPayloadTrustProvider()
+		assert.ErrorIs(t, err, signing.ErrLoadCAFile)
+	})
+	t.Run("tofu", func(t *testing.T) {
+		cfg := NewConfig(logr.Discard())
+		cfg.MessageAttestation = &MessageAttestationConfig{TOFU: &TOFUConfig{AnchorFile: filepath.Join(t.TempDir(), "anchor.pem")}}
+		provider, err := cfg.GetPayloadTrustProvider()
+		require.NoError(t, err)
+		_, isEnroller := provider.(signing.TOFUEnroller)
+		assert.True(t, isEnroller)
+	})
+}
+
+func TestNewStandaloneAgentConfigCopiesMessageAttestation(t *testing.T) {
+	base := NewConfig(logr.Discard())
+	base.MessageAttestation = &MessageAttestationConfig{TOFU: &TOFUConfig{AnchorFile: "/var/lib/bridge/anchor.pem"}}
+	agent := StandaloneAgentConfig{
+		Namespace:   "default",
+		Type:        "collector",
+		WorkloadRef: StandaloneWorkloadRef{APIVersion: "apps/v1", Kind: "Deployment", Name: "first"},
+	}
+
+	cfg := NewStandaloneAgentConfig(base, agent, "cluster-id")
+
+	require.NotNil(t, cfg.MessageAttestation)
+	assert.Equal(t, base.MessageAttestation, cfg.MessageAttestation)
+	cfg.MessageAttestation.TOFU.AnchorFile = "/changed"
+	assert.Equal(t, "/var/lib/bridge/anchor.pem", base.MessageAttestation.TOFU.AnchorFile, "standalone config must not share the base pointer")
+}
+
+func TestLoadFromFileMessageAttestation(t *testing.T) {
+	cfg := NewConfig(logr.Discard())
+	require.NoError(t, LoadFromFile(cfg, "./testdata/agentwithmessageattestation.yaml"))
+	require.NoError(t, cfg.Validate())
+	assert.Equal(t, &MessageAttestationConfig{TrustAnchorFile: "/etc/opamp-bridge/trust-anchor/ca.crt"}, cfg.MessageAttestation)
 }

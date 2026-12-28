@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/google/uuid"
 	opampclient "github.com/open-telemetry/opamp-go/client"
 	"github.com/open-telemetry/opamp-go/protobufs"
+	"github.com/open-telemetry/opamp-go/signing"
 	"github.com/spf13/pflag"
 	"gopkg.in/yaml.v3"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -63,21 +65,26 @@ func GetLogger() logr.Logger {
 type Capability string
 
 const (
-	Unspecified                    Capability = "Unspecified"
-	ReportsStatus                  Capability = "ReportsStatus"
-	AcceptsRemoteConfig            Capability = "AcceptsRemoteConfig"
-	ReportsEffectiveConfig         Capability = "ReportsEffectiveConfig"
-	AcceptsPackages                Capability = "AcceptsPackages"
-	ReportsPackageStatuses         Capability = "ReportsPackageStatuses"
-	ReportsOwnTraces               Capability = "ReportsOwnTraces"
-	ReportsOwnMetrics              Capability = "ReportsOwnMetrics"
-	ReportsOwnLogs                 Capability = "ReportsOwnLogs"
-	AcceptsOpAMPConnectionSettings Capability = "AcceptsOpAMPConnectionSettings"
-	AcceptsOtherConnectionSettings Capability = "AcceptsOtherConnectionSettings"
-	AcceptsRestartCommand          Capability = "AcceptsRestartCommand"
-	ReportsHealth                  Capability = "ReportsHealth"
-	ReportsRemoteConfig            Capability = "ReportsRemoteConfig"
+	Unspecified                      Capability = "Unspecified"
+	ReportsStatus                    Capability = "ReportsStatus"
+	AcceptsRemoteConfig              Capability = "AcceptsRemoteConfig"
+	ReportsEffectiveConfig           Capability = "ReportsEffectiveConfig"
+	AcceptsPackages                  Capability = "AcceptsPackages"
+	ReportsPackageStatuses           Capability = "ReportsPackageStatuses"
+	ReportsOwnTraces                 Capability = "ReportsOwnTraces"
+	ReportsOwnMetrics                Capability = "ReportsOwnMetrics"
+	ReportsOwnLogs                   Capability = "ReportsOwnLogs"
+	AcceptsOpAMPConnectionSettings   Capability = "AcceptsOpAMPConnectionSettings"
+	AcceptsOtherConnectionSettings   Capability = "AcceptsOtherConnectionSettings"
+	AcceptsRestartCommand            Capability = "AcceptsRestartCommand"
+	ReportsHealth                    Capability = "ReportsHealth"
+	ReportsRemoteConfig              Capability = "ReportsRemoteConfig"
+	RequiresPayloadTrustVerification Capability = "RequiresPayloadTrustVerification"
+	AcceptsPayloadTrustAnchorTOFU    Capability = "AcceptsPayloadTrustAnchorTOFU"
 )
+
+// managedCapabilities are set from messageAttestation or by opamp-go, never from the capabilities list.
+var managedCapabilities = []Capability{RequiresPayloadTrustVerification, AcceptsPayloadTrustAnchorTOFU}
 
 type Config struct {
 	// KubeConfigFilePath is empty if InClusterConfig() should be used, otherwise it's a path to where a valid
@@ -90,16 +97,17 @@ type Config struct {
 	instanceId         uuid.UUID    `yaml:"-"`
 
 	// ComponentsAllowed is a list of allowed OpenTelemetry components for each pipeline type (receiver, processor, etc.)
-	ComponentsAllowed map[string][]string            `yaml:"componentsAllowed,omitempty"`
-	Endpoint          string                         `yaml:"endpoint"`
-	TLS               *v1alpha1.OpAMPBridgeTLSConfig `yaml:"tls,omitempty"`
-	Headers           Headers                        `yaml:"headers,omitempty"`
-	Proxy             *ProxyConfig                   `yaml:"proxy,omitempty"`
-	Capabilities      map[Capability]bool            `yaml:"capabilities"`
-	HeartbeatInterval time.Duration                  `yaml:"heartbeatInterval,omitempty"`
-	Name              string                         `yaml:"name,omitempty"`
-	AgentDescription  AgentDescription               `yaml:"description,omitempty"`
-	Standalone        StandaloneConfig               `yaml:"standalone,omitempty"`
+	ComponentsAllowed  map[string][]string            `yaml:"componentsAllowed,omitempty"`
+	Endpoint           string                         `yaml:"endpoint"`
+	TLS                *v1alpha1.OpAMPBridgeTLSConfig `yaml:"tls,omitempty"`
+	Headers            Headers                        `yaml:"headers,omitempty"`
+	Proxy              *ProxyConfig                   `yaml:"proxy,omitempty"`
+	MessageAttestation *MessageAttestationConfig      `yaml:"messageAttestation,omitempty"`
+	Capabilities       map[Capability]bool            `yaml:"capabilities"`
+	HeartbeatInterval  time.Duration                  `yaml:"heartbeatInterval,omitempty"`
+	Name               string                         `yaml:"name,omitempty"`
+	AgentDescription   AgentDescription               `yaml:"description,omitempty"`
+	Standalone         StandaloneConfig               `yaml:"standalone,omitempty"`
 
 	// Mode selects the operating mode: "operator" (default) uses OpenTelemetryCollector CRDs,
 	// "standalone" manages static Kubernetes config sources from this config.
@@ -117,6 +125,21 @@ type AgentDescription struct {
 type ProxyConfig struct {
 	URL     string  `yaml:"url,omitempty"`
 	Headers Headers `yaml:"headers,omitempty"`
+}
+
+// MessageAttestationConfig enables verification of signed messages from the OpAMP server.
+// Exactly one of TrustAnchorFile and TOFU must be set.
+type MessageAttestationConfig struct {
+	// TrustAnchorFile is the path of a PEM file with the CA certificates that sign server messages.
+	TrustAnchorFile string `yaml:"trustAnchorFile,omitempty"`
+	// TOFU stores the trust anchor that the server offers on the first connection.
+	TOFU *TOFUConfig `yaml:"tofu,omitempty"`
+}
+
+// TOFUConfig configures Trust On First Use enrollment of the trust anchor.
+type TOFUConfig struct {
+	// AnchorFile is the path where the enrolled trust anchor is stored.
+	AnchorFile string `yaml:"anchorFile"`
 }
 
 type StandaloneConfig struct {
@@ -195,13 +218,36 @@ func (c *Config) GetCapabilities() protobufs.AgentCapabilities {
 		if !enabled {
 			continue
 		}
+		if slices.Contains(managedCapabilities, capability) {
+			continue
+		}
 		// This is a helper so that we don't force consumers to prefix every agent capability
 		formatted := fmt.Sprintf("AgentCapabilities_%s", capability)
 		if v, ok := protobufs.AgentCapabilities_value[formatted]; ok {
 			capabilities = v | capabilities
 		}
 	}
+	if c.MessageAttestation != nil {
+		capabilities |= int32(protobufs.AgentCapabilities_AgentCapabilities_RequiresPayloadTrustVerification)
+	}
 	return protobufs.AgentCapabilities(capabilities)
+}
+
+// GetPayloadTrustProvider returns the provider that verifies signed server messages,
+// or nil when messageAttestation is not set.
+func (c *Config) GetPayloadTrustProvider() (signing.PayloadTrustProvider, error) {
+	attestation := c.MessageAttestation
+	if attestation == nil {
+		return nil, nil
+	}
+	if attestation.TOFU != nil {
+		return signing.TOFUAnchor(signing.NewFileTOFUStore(attestation.TOFU.AnchorFile)), nil
+	}
+	verifier, err := signing.VerifierFromFile(attestation.TrustAnchorFile)
+	if err != nil {
+		return nil, err
+	}
+	return signing.FixedAnchor(verifier), nil
 }
 
 func (c *Config) GetAgentScheme() string {
@@ -271,6 +317,7 @@ func NewStandaloneAgentConfig(base *Config, agent StandaloneAgentConfig, cluster
 		Endpoint:           base.Endpoint,
 		TLS:                base.TLS.DeepCopy(),
 		Proxy:              cloneProxyConfig(base.Proxy),
+		MessageAttestation: cloneMessageAttestationConfig(base.MessageAttestation),
 		Headers:            headers,
 		Capabilities:       capabilities,
 		HeartbeatInterval:  base.HeartbeatInterval,
@@ -296,6 +343,17 @@ func cloneProxyConfig(in *ProxyConfig) *ProxyConfig {
 	return out
 }
 
+func cloneMessageAttestationConfig(in *MessageAttestationConfig) *MessageAttestationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &MessageAttestationConfig{TrustAnchorFile: in.TrustAnchorFile}
+	if in.TOFU != nil {
+		out.TOFU = &TOFUConfig{AnchorFile: in.TOFU.AnchorFile}
+	}
+	return out
+}
+
 func cloneStringSliceMap(in map[string][]string) map[string][]string {
 	if in == nil {
 		return nil
@@ -315,6 +373,12 @@ func (c *Config) Validate() error {
 		c.Mode = defaultMode
 	}
 	if err := c.validateProxyConfig(); err != nil {
+		return err
+	}
+	if err := c.validateCapabilities(); err != nil {
+		return err
+	}
+	if err := c.validateMessageAttestation(); err != nil {
 		return err
 	}
 	switch c.Mode {
@@ -373,6 +437,31 @@ func (c *Config) Validate() error {
 				return fmt.Errorf("standalone agent %q config %q key is required", agent.WorkloadRef.Name, remoteName)
 			}
 		}
+	}
+	return nil
+}
+
+func (c *Config) validateCapabilities() error {
+	for _, capability := range managedCapabilities {
+		if _, ok := c.Capabilities[capability]; ok {
+			return fmt.Errorf("capability %q cannot be set in capabilities; use messageAttestation instead", capability)
+		}
+	}
+	return nil
+}
+
+func (c *Config) validateMessageAttestation() error {
+	attestation := c.MessageAttestation
+	if attestation == nil {
+		return nil
+	}
+	hasTrustAnchorFile := strings.TrimSpace(attestation.TrustAnchorFile) != ""
+	hasTOFU := attestation.TOFU != nil
+	if hasTrustAnchorFile == hasTOFU {
+		return errors.New("messageAttestation requires exactly one of trustAnchorFile or tofu")
+	}
+	if hasTOFU && strings.TrimSpace(attestation.TOFU.AnchorFile) == "" {
+		return errors.New("messageAttestation.tofu.anchorFile is required")
 	}
 	return nil
 }
