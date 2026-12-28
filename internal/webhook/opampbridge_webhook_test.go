@@ -16,6 +16,7 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
+	"github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 )
 
@@ -291,6 +292,101 @@ func TestOpAMPBridgeValidatingWebhook(t *testing.T) {
 				},
 			},
 			expectedErr: "the OpAMPBridge Spec Ports configuration is incorrect",
+		},
+		{
+			name: "message attestation with trust anchor secret",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TrustAnchor: &v1beta1.CAReference{
+					Secret: &v1beta1.SecretKeySelector{Name: "opamp-ca"},
+				}},
+			}},
+		},
+		{
+			name: "message attestation with both trust anchor and tofu",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{
+					TrustAnchor: &v1beta1.CAReference{Secret: &v1beta1.SecretKeySelector{Name: "opamp-ca"}},
+					TOFU:        &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/data/anchor.pem"},
+				},
+			}},
+			expectedErr: "messageAttestation must set exactly one of trustAnchor or tofu",
+		},
+		{
+			name: "message attestation with neither trust anchor nor tofu",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:           "wss://opamp-server:4320/v1/opamp",
+				Capabilities:       map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{},
+			}},
+			expectedErr: "messageAttestation must set exactly one of trustAnchor or tofu",
+		},
+		{
+			name: "trust anchor with both secret and config map",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TrustAnchor: &v1beta1.CAReference{
+					Secret:    &v1beta1.SecretKeySelector{Name: "opamp-ca"},
+					ConfigMap: &v1beta1.ConfigMapKeySelector{Name: "opamp-ca"},
+				}},
+			}},
+			expectedErr: "messageAttestation.trustAnchor must set exactly one of secret or configMap",
+		},
+		{
+			name: "tofu anchor file on a persistent volume",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes: []v1.Volume{{Name: "tofu", VolumeSource: v1.VolumeSource{
+					PersistentVolumeClaim: &v1.PersistentVolumeClaimVolumeSource{ClaimName: "bridge-tofu"},
+				}}},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge"}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+		},
+		{
+			name: "tofu anchor file on an emptyDir volume",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:           "wss://opamp-server:4320/v1/opamp",
+				Capabilities:       map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes:            []v1.Volume{{Name: "tofu", VolumeSource: v1.VolumeSource{EmptyDir: &v1.EmptyDirVolumeSource{}}}},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge"}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: `messageAttestation.tofu.anchorFile is on emptyDir volume "tofu", which loses the anchor when the pod restarts`,
+		},
+		{
+			name: "tofu anchor file outside any volume mount",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:           "wss://opamp-server:4320/v1/opamp",
+				Capabilities:       map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: "messageAttestation.tofu.anchorFile must be on a volume mounted with spec.volumeMounts",
+		},
+		{
+			name: "tofu anchor file is a relative path",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:           "wss://opamp-server:4320/v1/opamp",
+				Capabilities:       map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "anchor.pem"}},
+			}},
+			expectedErr: "messageAttestation.tofu.anchorFile must be an absolute path",
+		},
+		{
+			name: "capability managed by message attestation",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint: "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{
+					v1alpha1.OpAMPBridgeCapabilityReportsHealth: true,
+					"RequiresPayloadTrustVerification":          true,
+				},
+			}},
+			expectedErr: `capability "RequiresPayloadTrustVerification" cannot be set in capabilities; use messageAttestation instead`,
 		},
 	}
 

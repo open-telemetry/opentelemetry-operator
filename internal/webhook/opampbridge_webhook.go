@@ -7,9 +7,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"strings"
 
 	"github.com/go-logr/logr"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/validation"
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -92,6 +94,16 @@ func (*OpAMPBridgeWebhook) validate(r *v1alpha1.OpAMPBridge) (admission.Warnings
 		return warnings, errors.New("the capabilities supported by OpAMP Bridge are not specified")
 	}
 
+	for _, capability := range managedOpAMPBridgeCapabilities {
+		if _, ok := r.Spec.Capabilities[capability]; ok {
+			return warnings, fmt.Errorf("capability %q cannot be set in capabilities; use messageAttestation instead", capability)
+		}
+	}
+
+	if err := validateOpAMPBridgeMessageAttestation(r.Spec); err != nil {
+		return warnings, err
+	}
+
 	// validate port config
 	for _, p := range r.Spec.Ports {
 		nameErrs := validation.IsValidPortName(p.Name)
@@ -119,4 +131,61 @@ func SetupOpAMPBridgeWebhook(mgr ctrl.Manager, cfg config.Config) error {
 		WithValidator(webhook).
 		WithDefaulter(webhook).
 		Complete()
+}
+
+// managedOpAMPBridgeCapabilities are set from messageAttestation or by opamp-go, never from spec.capabilities.
+var managedOpAMPBridgeCapabilities = []v1alpha1.OpAMPBridgeCapability{
+	"RequiresPayloadTrustVerification",
+	"AcceptsPayloadTrustAnchorTOFU",
+}
+
+func validateOpAMPBridgeMessageAttestation(spec v1alpha1.OpAMPBridgeSpec) error {
+	attestation := spec.MessageAttestation
+	if attestation == nil {
+		return nil
+	}
+	if (attestation.TrustAnchor != nil) == (attestation.TOFU != nil) {
+		return errors.New("messageAttestation must set exactly one of trustAnchor or tofu")
+	}
+	if attestation.TrustAnchor != nil {
+		if (attestation.TrustAnchor.Secret != nil) == (attestation.TrustAnchor.ConfigMap != nil) {
+			return errors.New("messageAttestation.trustAnchor must set exactly one of secret or configMap")
+		}
+		return nil
+	}
+	return validateTOFUAnchorFile(attestation.TOFU.AnchorFile, spec.Volumes, spec.VolumeMounts)
+}
+
+// validateTOFUAnchorFile checks that the anchor file is on a mounted volume that keeps data across pod restarts.
+func validateTOFUAnchorFile(anchorFile string, volumes []corev1.Volume, mounts []corev1.VolumeMount) error {
+	if !path.IsAbs(anchorFile) {
+		return errors.New("messageAttestation.tofu.anchorFile must be an absolute path")
+	}
+	anchorFile = path.Clean(anchorFile)
+	var anchorMount *corev1.VolumeMount
+	longestMountPath := ""
+	for i := range mounts {
+		mountPath := path.Clean(mounts[i].MountPath)
+		prefix := mountPath
+		if prefix != "/" {
+			prefix += "/"
+		}
+		if strings.HasPrefix(anchorFile, prefix) && len(mountPath) > len(longestMountPath) {
+			anchorMount = &mounts[i]
+			longestMountPath = mountPath
+		}
+	}
+	if anchorMount == nil {
+		return errors.New("messageAttestation.tofu.anchorFile must be on a volume mounted with spec.volumeMounts")
+	}
+	for _, volume := range volumes {
+		if volume.Name != anchorMount.Name {
+			continue
+		}
+		if volume.EmptyDir != nil {
+			return fmt.Errorf("messageAttestation.tofu.anchorFile is on emptyDir volume %q, which loses the anchor when the pod restarts", volume.Name)
+		}
+		return nil
+	}
+	return fmt.Errorf("messageAttestation.tofu.anchorFile is on volume mount %q, which has no matching volume in spec.volumes", anchorMount.Name)
 }
