@@ -103,6 +103,19 @@ func ownerRef() []metav1.OwnerReference {
 	}
 }
 
+// dnsEgress returns the DNS egress rule every built NetworkPolicy includes.
+func dnsEgress() networkingv1.NetworkPolicyEgressRule {
+	tcp := corev1.ProtocolTCP
+	udp := corev1.ProtocolUDP
+	dnsPort := intstr.FromInt32(53)
+	return networkingv1.NetworkPolicyEgressRule{
+		Ports: []networkingv1.NetworkPolicyPort{
+			{Protocol: &tcp, Port: &dnsPort},
+			{Protocol: &udp, Port: &dnsPort},
+		},
+	}
+}
+
 // syncedReader wraps a client.Reader to satisfy apiserverendpoints.CacheReader.
 type syncedReader struct {
 	client.Reader
@@ -183,6 +196,7 @@ func TestBuild_IPBlockPeersOnly(t *testing.T) {
 			},
 			Ingress: []networkingv1.NetworkPolicyIngressRule{{}},
 			Egress: []networkingv1.NetworkPolicyEgressRule{
+				dnsEgress(),
 				{
 					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
 					To: []networkingv1.NetworkPolicyPeer{
@@ -234,6 +248,7 @@ func TestBuild_CombinedIPBlockAndSelectors(t *testing.T) {
 			},
 			Ingress: []networkingv1.NetworkPolicyIngressRule{{}},
 			Egress: []networkingv1.NetworkPolicyEgressRule{
+				dnsEgress(),
 				{
 					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
 					To:    []networkingv1.NetworkPolicyPeer{{IPBlock: &networkingv1.IPBlock{CIDR: "10.0.0.1/32"}}},
@@ -287,6 +302,7 @@ func TestBuild_WithIngressPorts(t *testing.T) {
 				},
 			},
 			Egress: []networkingv1.NetworkPolicyEgressRule{
+				dnsEgress(),
 				{
 					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
 					To:    []networkingv1.NetworkPolicyPeer{{IPBlock: &networkingv1.IPBlock{CIDR: "10.0.0.1/32"}}},
@@ -347,6 +363,7 @@ func TestBuild_FullOpenShiftConfig(t *testing.T) {
 				},
 			},
 			Egress: []networkingv1.NetworkPolicyEgressRule{
+				dnsEgress(),
 				{
 					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &apiServerPort}},
 					To: []networkingv1.NetworkPolicyPeer{
@@ -405,6 +422,7 @@ func TestBuild_MixedPortsWithSelectors(t *testing.T) {
 			},
 			Ingress: []networkingv1.NetworkPolicyIngressRule{{}},
 			Egress: []networkingv1.NetworkPolicyEgressRule{
+				dnsEgress(),
 				{
 					Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &clusterIPPort}},
 					To:    []networkingv1.NetworkPolicyPeer{{IPBlock: &networkingv1.IPBlock{CIDR: "10.96.0.1/32"}}},
@@ -544,8 +562,8 @@ func TestCreateOrUpdate_CreatesWhenNotExist(t *testing.T) {
 	np, err := clientset.NetworkingV1().NetworkPolicies(namespace).Get(ctx, networkPolicyName, metav1.GetOptions{})
 	require.NoError(t, err)
 	assert.Equal(t, networkPolicyName, np.Name)
-	assert.Len(t, np.Spec.Egress[0].To, 1)
-	assert.Equal(t, "10.0.0.1/32", np.Spec.Egress[0].To[0].IPBlock.CIDR)
+	assert.Len(t, np.Spec.Egress[1].To, 1)
+	assert.Equal(t, "10.0.0.1/32", np.Spec.Egress[1].To[0].IPBlock.CIDR)
 }
 
 func TestCreateOrUpdate_UpdatesExistingPolicy(t *testing.T) {
@@ -596,10 +614,10 @@ func TestCreateOrUpdate_UpdatesExistingPolicy(t *testing.T) {
 	np, err := clientset.NetworkingV1().NetworkPolicies(namespace).Get(ctx, networkPolicyName, metav1.GetOptions{})
 	require.NoError(t, err)
 
-	require.Len(t, np.Spec.Egress, 1)
-	require.Len(t, np.Spec.Egress[0].To, 2)
-	assert.Equal(t, "10.0.0.1/32", np.Spec.Egress[0].To[0].IPBlock.CIDR)
-	assert.Equal(t, "10.0.0.2/32", np.Spec.Egress[0].To[1].IPBlock.CIDR)
+	require.Len(t, np.Spec.Egress, 2)
+	require.Len(t, np.Spec.Egress[1].To, 2)
+	assert.Equal(t, "10.0.0.1/32", np.Spec.Egress[1].To[0].IPBlock.CIDR)
+	assert.Equal(t, "10.0.0.2/32", np.Spec.Egress[1].To[1].IPBlock.CIDR)
 }
 
 func TestHandleEndpointSliceEvent_UpdatesOnIPChange(t *testing.T) {
@@ -636,10 +654,10 @@ func TestHandleEndpointSliceEvent_UpdatesOnIPChange(t *testing.T) {
 
 	np, err := clientset.NetworkingV1().NetworkPolicies(namespace).Get(ctx, networkPolicyName, metav1.GetOptions{})
 	require.NoError(t, err)
-	require.Len(t, np.Spec.Egress, 1)
-	require.Len(t, np.Spec.Egress[0].To, 2)
-	assert.Equal(t, "10.0.0.5/32", np.Spec.Egress[0].To[0].IPBlock.CIDR)
-	assert.Equal(t, "10.0.0.6/32", np.Spec.Egress[0].To[1].IPBlock.CIDR)
+	require.Len(t, np.Spec.Egress, 2)
+	require.Len(t, np.Spec.Egress[1].To, 2)
+	assert.Equal(t, "10.0.0.5/32", np.Spec.Egress[1].To[0].IPBlock.CIDR)
+	assert.Equal(t, "10.0.0.6/32", np.Spec.Egress[1].To[1].IPBlock.CIDR)
 }
 
 func TestHandleEndpointSliceEvent_UpdatesPortFromTracker(t *testing.T) {
@@ -682,11 +700,11 @@ func TestHandleEndpointSliceEvent_UpdatesPortFromTracker(t *testing.T) {
 
 	np, err := clientset.NetworkingV1().NetworkPolicies(namespace).Get(ctx, networkPolicyName, metav1.GetOptions{})
 	require.NoError(t, err)
-	require.Len(t, np.Spec.Egress, 2, "should have IP-block rule and pod-selector rule")
+	require.Len(t, np.Spec.Egress, 3, "should have DNS rule, IP-block rule and pod-selector rule")
 
 	tcp := corev1.ProtocolTCP
 	expectedPort := intstr.FromInt32(6443)
-	assert.Equal(t, []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &expectedPort}}, np.Spec.Egress[1].Ports,
+	assert.Equal(t, []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &expectedPort}}, np.Spec.Egress[2].Ports,
 		"pod-selector egress rule should use the port from the tracker")
 }
 

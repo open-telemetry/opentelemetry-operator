@@ -258,7 +258,7 @@ func (n *networkPolicy) buildNetworkPolicy(ownerRef []metav1.OwnerReference, end
 		Spec: networkingv1.NetworkPolicySpec{
 			PodSelector: n.podSelector,
 			Ingress:     []networkingv1.NetworkPolicyIngressRule{{}},
-			Egress:      apiServerEgressRules(endpoints),
+			Egress:      append([]networkingv1.NetworkPolicyEgressRule{dnsEgressRule()}, apiServerEgressRules(endpoints)...),
 			PolicyTypes: []networkingv1.PolicyType{networkingv1.PolicyTypeIngress, networkingv1.PolicyTypeEgress},
 		},
 	}
@@ -295,10 +295,25 @@ func (n *networkPolicy) buildNetworkPolicy(ownerRef []metav1.OwnerReference, end
 	return np
 }
 
+// dnsEgressRule returns an egress rule allowing DNS resolution over TCP and UDP.
+// The operator needs DNS to reach the API server and any configured endpoints.
+func dnsEgressRule() networkingv1.NetworkPolicyEgressRule {
+	tcp := corev1.ProtocolTCP
+	udp := corev1.ProtocolUDP
+	dnsPort := intstr.FromInt32(53)
+	return networkingv1.NetworkPolicyEgressRule{
+		Ports: []networkingv1.NetworkPolicyPort{
+			{Protocol: &tcp, Port: &dnsPort},
+			{Protocol: &udp, Port: &dnsPort},
+		},
+	}
+}
+
 // apiServerEgressRules returns egress rules allowing traffic to the API server, one per distinct port.
 // The endpoints are expected to be sorted by port, as returned by the apiserverendpoints Tracker.
 func apiServerEgressRules(endpoints []apiserverendpoints.Endpoint) []networkingv1.NetworkPolicyEgressRule {
 	tcp := corev1.ProtocolTCP
+
 	var rules []networkingv1.NetworkPolicyEgressRule
 	for i, endpoint := range endpoints {
 		if i == 0 || endpoint.Port != endpoints[i-1].Port { //nolint:gosec // G602: i-1 is only evaluated when i > 0 due to short-circuit.
