@@ -378,6 +378,83 @@ func TestOpAMPBridgeValidatingWebhook(t *testing.T) {
 			expectedErr: "messageAttestation.tofu.anchorFile must be an absolute path",
 		},
 		{
+			name: "tofu anchor file on a read-only volume mount",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes: []v1.Volume{{Name: "tofu", VolumeSource: v1.VolumeSource{
+					PersistentVolumeClaim: &v1.PersistentVolumeClaimVolumeSource{ClaimName: "bridge-tofu"},
+				}}},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge", ReadOnly: true}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: `messageAttestation.tofu.anchorFile is on read-only volume mount "tofu"`,
+		},
+		{
+			name: "tofu anchor file on a config map volume",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes: []v1.Volume{{Name: "tofu", VolumeSource: v1.VolumeSource{
+					ConfigMap: &v1.ConfigMapVolumeSource{LocalObjectReference: v1.LocalObjectReference{Name: "bridge-tofu"}},
+				}}},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge"}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: `messageAttestation.tofu.anchorFile is on configMap volume "tofu", which is read-only`,
+		},
+		{
+			name: "tofu anchor file on an ephemeral volume",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:           "wss://opamp-server:4320/v1/opamp",
+				Capabilities:       map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes:            []v1.Volume{{Name: "tofu", VolumeSource: v1.VolumeSource{Ephemeral: &v1.EphemeralVolumeSource{}}}},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge"}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: `messageAttestation.tofu.anchorFile is on ephemeral volume "tofu", which loses the anchor when the pod restarts`,
+		},
+		{
+			name: "tofu anchor file uses the longest matching volume mount",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes: []v1.Volume{
+					{Name: "tofu", VolumeSource: v1.VolumeSource{PersistentVolumeClaim: &v1.PersistentVolumeClaimVolumeSource{ClaimName: "bridge-tofu"}}},
+					{Name: "scratch", VolumeSource: v1.VolumeSource{EmptyDir: &v1.EmptyDirVolumeSource{}}},
+				},
+				VolumeMounts: []v1.VolumeMount{
+					{Name: "tofu", MountPath: "/var/lib"},
+					{Name: "scratch", MountPath: "/var/lib/opamp-bridge"},
+				},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: `messageAttestation.tofu.anchorFile is on emptyDir volume "scratch", which loses the anchor when the pod restarts`,
+		},
+		{
+			name: "tofu anchor file next to a volume mount with the same path prefix",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:     "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				Volumes: []v1.Volume{{Name: "tofu", VolumeSource: v1.VolumeSource{
+					PersistentVolumeClaim: &v1.PersistentVolumeClaimVolumeSource{ClaimName: "bridge-tofu"},
+				}}},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge"}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge2/anchor.pem"}},
+			}},
+			expectedErr: "messageAttestation.tofu.anchorFile must be on a volume mounted with spec.volumeMounts",
+		},
+		{
+			name: "tofu anchor file on a volume mount without a volume",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint:           "wss://opamp-server:4320/v1/opamp",
+				Capabilities:       map[v1alpha1.OpAMPBridgeCapability]bool{v1alpha1.OpAMPBridgeCapabilityReportsHealth: true},
+				VolumeMounts:       []v1.VolumeMount{{Name: "tofu", MountPath: "/var/lib/opamp-bridge"}},
+				MessageAttestation: &v1alpha1.OpAMPBridgeMessageAttestation{TOFU: &v1alpha1.OpAMPBridgeTOFU{AnchorFile: "/var/lib/opamp-bridge/anchor.pem"}},
+			}},
+			expectedErr: `messageAttestation.tofu.anchorFile is on volume mount "tofu", which has no matching volume in spec.volumes`,
+		},
+		{
 			name: "capability managed by message attestation",
 			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
 				Endpoint: "wss://opamp-server:4320/v1/opamp",

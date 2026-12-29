@@ -156,7 +156,7 @@ func validateOpAMPBridgeMessageAttestation(spec v1alpha1.OpAMPBridgeSpec) error 
 	return validateTOFUAnchorFile(attestation.TOFU.AnchorFile, spec.Volumes, spec.VolumeMounts)
 }
 
-// validateTOFUAnchorFile checks that the anchor file is on a mounted volume that keeps data across pod restarts.
+// validateTOFUAnchorFile checks that the anchor file is on a mounted, writable volume that keeps data across pod restarts.
 func validateTOFUAnchorFile(anchorFile string, volumes []corev1.Volume, mounts []corev1.VolumeMount) error {
 	if !path.IsAbs(anchorFile) {
 		return errors.New("messageAttestation.tofu.anchorFile must be an absolute path")
@@ -178,14 +178,46 @@ func validateTOFUAnchorFile(anchorFile string, volumes []corev1.Volume, mounts [
 	if anchorMount == nil {
 		return errors.New("messageAttestation.tofu.anchorFile must be on a volume mounted with spec.volumeMounts")
 	}
+	if anchorMount.ReadOnly {
+		return fmt.Errorf("messageAttestation.tofu.anchorFile is on read-only volume mount %q", anchorMount.Name)
+	}
 	for _, volume := range volumes {
 		if volume.Name != anchorMount.Name {
 			continue
 		}
-		if volume.EmptyDir != nil {
-			return fmt.Errorf("messageAttestation.tofu.anchorFile is on emptyDir volume %q, which loses the anchor when the pod restarts", volume.Name)
+		if sourceType := podLifetimeVolumeSourceType(volume.VolumeSource); sourceType != "" {
+			return fmt.Errorf("messageAttestation.tofu.anchorFile is on %s volume %q, which loses the anchor when the pod restarts", sourceType, volume.Name)
+		}
+		if sourceType := readOnlyVolumeSourceType(volume.VolumeSource); sourceType != "" {
+			return fmt.Errorf("messageAttestation.tofu.anchorFile is on %s volume %q, which is read-only", sourceType, volume.Name)
 		}
 		return nil
 	}
 	return fmt.Errorf("messageAttestation.tofu.anchorFile is on volume mount %q, which has no matching volume in spec.volumes", anchorMount.Name)
+}
+
+// podLifetimeVolumeSourceType returns the type of a volume source whose data is deleted with the pod, or "".
+func podLifetimeVolumeSourceType(source corev1.VolumeSource) string {
+	switch {
+	case source.EmptyDir != nil:
+		return "emptyDir"
+	case source.Ephemeral != nil:
+		return "ephemeral"
+	}
+	return ""
+}
+
+// readOnlyVolumeSourceType returns the type of a volume source that the kubelet always mounts read-only, or "".
+func readOnlyVolumeSourceType(source corev1.VolumeSource) string {
+	switch {
+	case source.ConfigMap != nil:
+		return "configMap"
+	case source.Secret != nil:
+		return "secret"
+	case source.Projected != nil:
+		return "projected"
+	case source.DownwardAPI != nil:
+		return "downwardAPI"
+	}
+	return ""
 }

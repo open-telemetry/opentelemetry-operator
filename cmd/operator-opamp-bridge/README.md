@@ -164,7 +164,7 @@ spec:
 
 The bridge can accept only signed messages from the OpAMP server. It is off by default.
 When it is on, the bridge sets the `RequiresPayloadTrustVerification` capability and
-rejects every message it cannot verify. Do not set `RequiresPayloadTrustVerification`
+rejects every message it cannot verify. Do not enable `RequiresPayloadTrustVerification`
 or `AcceptsPayloadTrustAnchorTOFU` in `capabilities`: the bridge rejects them.
 
 With a fixed trust anchor, the CA certificates come from a Secret or a ConfigMap.
@@ -181,11 +181,17 @@ spec:
 The bridge reads the certificates at startup. Restart the bridge after you replace them.
 
 With Trust On First Use (TOFU), the bridge stores the trust anchor that the server
-offers on the first connection and uses it from then on. The file must be on a volume
-that keeps data across pod restarts; the webhook rejects an `emptyDir` volume:
+offers on the first connection and uses it from then on. The file must be on a writable
+volume that keeps data across pod restarts; the webhook rejects `emptyDir`, `ephemeral`,
+read-only mounts and volumes that are always read-only, such as `configMap` and `secret`.
+The bridge must be able to create files in the directory of the anchor file. The default
+bridge image runs as user and group 65532; set `podSecurityContext.fsGroup` so that the
+volume is writable by that group:
 
 ```yaml
 spec:
+  podSecurityContext:
+    fsGroup: 65532
   volumes:
     - name: tofu
       persistentVolumeClaim:
