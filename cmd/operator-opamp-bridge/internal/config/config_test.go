@@ -840,11 +840,19 @@ func TestValidateRejectsManagedCapabilities(t *testing.T) {
 	for _, capability := range []Capability{RequiresPayloadTrustVerification, AcceptsPayloadTrustAnchorTOFU} {
 		t.Run(string(capability), func(t *testing.T) {
 			cfg := NewConfig(logr.Discard())
-			cfg.Capabilities = map[Capability]bool{ReportsHealth: true, capability: false}
+			cfg.Capabilities = map[Capability]bool{ReportsHealth: true, capability: true}
 			err := cfg.Validate()
-			assert.EqualError(t, err, fmt.Sprintf("capability %q cannot be set in capabilities; use messageAttestation instead", capability))
+			assert.EqualError(t, err, fmt.Sprintf("capability %q cannot be enabled in capabilities; use messageAttestation instead", capability))
 		})
 	}
+}
+
+func TestValidateAcceptsDisabledManagedCapabilities(t *testing.T) {
+	cfg := NewConfig(logr.Discard())
+	cfg.Endpoint = "ws://127.0.0.1:4320/v1/opamp"
+	cfg.Capabilities = map[Capability]bool{ReportsHealth: true, RequiresPayloadTrustVerification: false, AcceptsPayloadTrustAnchorTOFU: false}
+	require.NoError(t, cfg.Validate())
+	assert.Equal(t, protobufs.AgentCapabilities_AgentCapabilities_ReportsHealth, cfg.GetCapabilities())
 }
 
 func TestGetCapabilitiesMessageAttestation(t *testing.T) {

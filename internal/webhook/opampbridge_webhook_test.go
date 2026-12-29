@@ -386,7 +386,17 @@ func TestOpAMPBridgeValidatingWebhook(t *testing.T) {
 					"RequiresPayloadTrustVerification":          true,
 				},
 			}},
-			expectedErr: `capability "RequiresPayloadTrustVerification" cannot be set in capabilities; use messageAttestation instead`,
+			expectedErr: `capability "RequiresPayloadTrustVerification" cannot be enabled in capabilities; use messageAttestation instead`,
+		},
+		{
+			name: "disabled capability managed by message attestation",
+			opampBridge: v1alpha1.OpAMPBridge{Spec: v1alpha1.OpAMPBridgeSpec{
+				Endpoint: "wss://opamp-server:4320/v1/opamp",
+				Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{
+					v1alpha1.OpAMPBridgeCapabilityReportsHealth: true,
+					"RequiresPayloadTrustVerification":          false,
+				},
+			}},
 		},
 	}
 

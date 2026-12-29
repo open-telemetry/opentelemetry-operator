@@ -443,8 +443,8 @@ func (c *Config) Validate() error {
 
 func (c *Config) validateCapabilities() error {
 	for _, capability := range managedCapabilities {
-		if _, ok := c.Capabilities[capability]; ok {
-			return fmt.Errorf("capability %q cannot be set in capabilities; use messageAttestation instead", capability)
+		if c.Capabilities[capability] {
+			return fmt.Errorf("capability %q cannot be enabled in capabilities; use messageAttestation instead", capability)
 		}
 	}
 	return nil

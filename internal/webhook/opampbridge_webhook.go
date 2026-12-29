@@ -95,8 +95,8 @@ func (*OpAMPBridgeWebhook) validate(r *v1alpha1.OpAMPBridge) (admission.Warnings
 	}
 
 	for _, capability := range managedOpAMPBridgeCapabilities {
-		if _, ok := r.Spec.Capabilities[capability]; ok {
-			return warnings, fmt.Errorf("capability %q cannot be set in capabilities; use messageAttestation instead", capability)
+		if r.Spec.Capabilities[capability] {
+			return warnings, fmt.Errorf("capability %q cannot be enabled in capabilities; use messageAttestation instead", capability)
 		}
 	}
 
