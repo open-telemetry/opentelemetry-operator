@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/go-logr/logr"
+	v1 "k8s.io/api/authorization/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -20,12 +21,15 @@ import (
 
 	"github.com/open-telemetry/opentelemetry-operator/apis/v1alpha1"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
+	"github.com/open-telemetry/opentelemetry-operator/internal/rbac"
 	"github.com/open-telemetry/opentelemetry-operator/internal/webhook/podmutation"
 )
 
 var (
-	errMultipleInstancesPossible = errors.New("multiple OpenTelemetry Instrumentation instances available, cannot determine which one to select")
-	errNoInstancesAvailable      = errors.New("no OpenTelemetry Instrumentation instances available")
+	errMultipleInstancesPossible   = errors.New("multiple OpenTelemetry Instrumentation instances available, cannot determine which one to select")
+	errNoInstancesAvailable        = errors.New("no OpenTelemetry Instrumentation instances available")
+	errCrossNamespaceNotAuthorized = errors.New("cross-namespace instrumentation injection not authorized")
+	errCrossNamespaceDisabled      = errors.New("cross-namespace instrumentation injection is disabled")
 )
 
 type instPodMutator struct {
@@ -34,6 +38,7 @@ type instPodMutator struct {
 	Logger      logr.Logger
 	Recorder    events.EventRecorder
 	config      config.Config
+	reviewer    rbac.SAReviewer
 }
 
 type instrumentationWithContainers struct {
@@ -207,7 +212,7 @@ func (langInsts *languageInstrumentations) setLanguageSpecificContainers(ns, pod
 
 var _ podmutation.PodMutator = (*instPodMutator)(nil)
 
-func NewMutator(logger logr.Logger, client client.Client, recorder events.EventRecorder, cfg config.Config) podmutation.PodMutator {
+func NewMutator(logger logr.Logger, client client.Client, recorder events.EventRecorder, cfg config.Config, reviewer rbac.SAReviewer) podmutation.PodMutator {
 	return &instPodMutator{
 		Logger: logger,
 		Client: client,
@@ -217,6 +222,7 @@ func NewMutator(logger logr.Logger, client client.Client, recorder events.EventR
 		},
 		Recorder: recorder,
 		config:   cfg,
+		reviewer: reviewer,
 	}
 }
 
@@ -420,7 +426,9 @@ func (pm *instPodMutator) getInstrumentationInstance(ctx context.Context, ns cor
 	}
 
 	var instNamespacedName types.NamespacedName
-	if instNamespace, instName, namespaced := strings.Cut(instValue, "/"); namespaced {
+	var instNamespace, instName string
+	var namespaced bool
+	if instNamespace, instName, namespaced = strings.Cut(instValue, "/"); namespaced {
 		instNamespacedName = types.NamespacedName{Name: instName, Namespace: instNamespace}
 	} else {
 		instNamespacedName = types.NamespacedName{Name: instValue, Namespace: ns.Name}
@@ -432,7 +440,56 @@ func (pm *instPodMutator) getInstrumentationInstance(ctx context.Context, ns cor
 		return nil, err
 	}
 
+	if namespaced && instNamespace != ns.Name {
+		if pm.config.CrossNamespaceAccess == "Disabled" {
+			return nil, errCrossNamespaceDisabled
+		}
+		if pm.reviewer != nil && pm.requiresCrossNamespaceAuth(otelInst.Spec.CrossNamespaceAccess) {
+			if err := pm.checkCrossNamespaceAccess(ctx, ns.Name, pod.Spec.ServiceAccountName, instNamespace, instName); err != nil {
+				return nil, err
+			}
+		}
+	}
+
 	return otelInst, nil
+}
+
+func (pm *instPodMutator) requiresCrossNamespaceAuth(crValue v1alpha1.CrossNamespaceAccess) bool {
+	if pm.config.CrossNamespaceAccess == string(v1alpha1.CrossNamespaceAccessAuthorized) {
+		return true
+	}
+	return crValue == v1alpha1.CrossNamespaceAccessAuthorized
+}
+
+func (pm *instPodMutator) checkCrossNamespaceAccess(ctx context.Context, podNamespace, podServiceAccount, targetNamespace, resourceName string) error {
+	if podServiceAccount == "" {
+		podServiceAccount = "default"
+	}
+	sar, err := pm.reviewer.CanAccess(ctx, podServiceAccount, podNamespace, &v1.ResourceAttributes{
+		Namespace: targetNamespace,
+		Verb:      "get",
+		Group:     "opentelemetry.io",
+		Resource:  "instrumentations",
+		Name:      resourceName,
+	}, nil)
+	if err != nil {
+		pm.Logger.Info("cross-namespace instrumentation SAR check failed",
+			"podNamespace", podNamespace,
+			"serviceAccount", podServiceAccount,
+			"targetNamespace", targetNamespace,
+			"name", resourceName,
+			"error", err)
+		return fmt.Errorf("%w: SAR check error for ServiceAccount %s/%s: %w", errCrossNamespaceNotAuthorized, podNamespace, podServiceAccount, err)
+	}
+	if !sar.Status.Allowed {
+		pm.Logger.Info("cross-namespace instrumentation denied by SAR",
+			"podNamespace", podNamespace,
+			"serviceAccount", podServiceAccount,
+			"targetNamespace", targetNamespace,
+			"name", resourceName)
+		return fmt.Errorf("%w: ServiceAccount %s/%s cannot get instrumentations/%s in namespace %s", errCrossNamespaceNotAuthorized, podNamespace, podServiceAccount, resourceName, targetNamespace)
+	}
+	return nil
 }
 
 // recordNoInstrumentationAvailable records an Event on the pod that asked for auto-instrumentation when there is no

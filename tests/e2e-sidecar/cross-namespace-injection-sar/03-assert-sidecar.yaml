@@ -1,0 +1,13 @@
+# The pod must have the sidecar container injected (as a native sidecar init container).
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app: app-with-rbac
+spec:
+  containers:
+  - name: myapp
+  initContainers:
+  - name: otc-container
+status:
+  phase: Running

@@ -91,6 +91,21 @@ InstrumentationSpec defines the desired state of OpenTelemetry SDK and instrumen
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>crossNamespaceAccess</b></td>
+        <td>enum</td>
+        <td>
+          CrossNamespaceAccess controls whether cross-namespace auto-instrumentation
+injection from this resource requires authorization. When set to
+"Authorized", the pod ServiceAccount must have get access on this resource.
+When set to "Open" or left empty, no authorization check is performed.
+This field only takes effect when the operator flag --cross-namespace-access
+is set to "Open". When the flag is "Authorized" or "Disabled", the flag
+value takes precedence and this field is ignored.<br/>
+          <br/>
+            <i>Enum</i>: Open, Authorized<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#instrumentationspecdefaults">defaults</a></b></td>
         <td>object</td>
         <td>

@@ -6386,7 +6386,7 @@ func TestMutatePod(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			mutator := NewMutator(logr.Discard(), k8sClient, events.NewFakeRecorder(100), test.config)
+			mutator := NewMutator(logr.Discard(), k8sClient, events.NewFakeRecorder(100), test.config, nil)
 			require.NotNil(t, mutator)
 			if test.setFeatureGates != nil {
 				test.setFeatureGates(t)
@@ -6758,7 +6758,7 @@ func TestInitContainerInstrumentation(t *testing.T) {
 		},
 	}
 
-	mutator := NewMutator(logr.Discard(), k8sClient, nil, config.New())
+	mutator := NewMutator(logr.Discard(), k8sClient, nil, config.New(), nil)
 
 	result, err := mutator.Mutate(t.Context(), ns, pod)
 	require.NoError(t, err)
@@ -6839,7 +6839,7 @@ func TestInitContainerInstrumentationCopiesSecurityContext(t *testing.T) {
 		},
 	}
 
-	result, err := NewMutator(logr.Discard(), k8sClient, nil, config.New()).Mutate(t.Context(), ns, pod)
+	result, err := NewMutator(logr.Discard(), k8sClient, nil, config.New(), nil).Mutate(t.Context(), ns, pod)
 	require.NoError(t, err)
 
 	injected := findContainerByName(pythonInitContainerName, &result)
@@ -6880,7 +6880,7 @@ func TestRegularContainerInstrumentationCopiesSecurityContext(t *testing.T) {
 		},
 	}
 
-	result, err := NewMutator(logr.Discard(), k8sClient, nil, config.New()).Mutate(t.Context(), ns, pod)
+	result, err := NewMutator(logr.Discard(), k8sClient, nil, config.New(), nil).Mutate(t.Context(), ns, pod)
 	require.NoError(t, err)
 
 	injected := findContainerByName(pythonInitContainerName, &result)
@@ -6918,7 +6918,7 @@ func TestInitContainerInstrumentationNilSecurityContext(t *testing.T) {
 		},
 	}
 
-	result, err := NewMutator(logr.Discard(), k8sClient, nil, config.New()).Mutate(t.Context(), ns, pod)
+	result, err := NewMutator(logr.Discard(), k8sClient, nil, config.New(), nil).Mutate(t.Context(), ns, pod)
 	require.NoError(t, err)
 
 	injected := findContainerByName(pythonInitContainerName, &result)
@@ -6942,7 +6942,7 @@ func TestMutatePodRecordsEventWhenNoInstrumentationIsAvailable(t *testing.T) {
 
 	t.Run("an event is recorded", func(t *testing.T) {
 		recorder := events.NewFakeRecorder(10)
-		mutator := NewMutator(logr.Discard(), k8sClient, recorder, config.New())
+		mutator := NewMutator(logr.Discard(), k8sClient, recorder, config.New(), nil)
 
 		_, err := mutator.Mutate(t.Context(), ns, pod)
 		require.ErrorContains(t, err, "no OpenTelemetry Instrumentation instances available")
@@ -6952,7 +6952,7 @@ func TestMutatePodRecordsEventWhenNoInstrumentationIsAvailable(t *testing.T) {
 
 	t.Run("no event is recorded for a dry-run request", func(t *testing.T) {
 		recorder := events.NewFakeRecorder(10)
-		mutator := NewMutator(logr.Discard(), k8sClient, recorder, config.New())
+		mutator := NewMutator(logr.Discard(), k8sClient, recorder, config.New(), nil)
 		ctx := admission.NewContextWithRequest(t.Context(), admission.Request{
 			AdmissionRequest: admissionv1.AdmissionRequest{DryRun: new(true)},
 		})

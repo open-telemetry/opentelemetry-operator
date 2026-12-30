@@ -9,6 +9,21 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
+// CrossNamespaceAccess controls whether cross-namespace injection requires
+// authorization via a SubjectAccessReview on the referenced resource.
+//
+// +kubebuilder:validation:Enum=Open;Authorized
+type CrossNamespaceAccess string
+
+const (
+	// CrossNamespaceAccessOpen allows any namespace to reference this resource
+	// for sidecar or auto-instrumentation injection without authorization checks.
+	CrossNamespaceAccessOpen CrossNamespaceAccess = "Open"
+	// CrossNamespaceAccessAuthorized requires the pod ServiceAccount to have
+	// get access on this resource for cross-namespace injection.
+	CrossNamespaceAccessAuthorized CrossNamespaceAccess = "Authorized"
+)
+
 // InstrumentationSpec defines the desired state of OpenTelemetry SDK and instrumentation.
 type InstrumentationSpec struct {
 	// Exporter defines exporter configuration.
@@ -92,6 +107,16 @@ type InstrumentationSpec struct {
 	// configured via `spec.go.securityContext`.
 	// +optional
 	InitContainerSecurityContext *corev1.SecurityContext `json:"initContainerSecurityContext,omitempty"`
+	// CrossNamespaceAccess controls whether cross-namespace auto-instrumentation
+	// injection from this resource requires authorization. When set to
+	// "Authorized", the pod ServiceAccount must have get access on this resource.
+	// When set to "Open" or left empty, no authorization check is performed.
+	// This field only takes effect when the operator flag --cross-namespace-access
+	// is set to "Open". When the flag is "Authorized" or "Disabled", the flag
+	// value takes precedence and this field is ignored.
+	// +optional
+	// +kubebuilder:validation:Enum=Open;Authorized
+	CrossNamespaceAccess CrossNamespaceAccess `json:"crossNamespaceAccess,omitempty"`
 }
 
 // Resource defines the configuration for the resource attributes, as defined by the OpenTelemetry specification.

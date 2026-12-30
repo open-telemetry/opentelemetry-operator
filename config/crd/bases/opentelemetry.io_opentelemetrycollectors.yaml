@@ -1406,6 +1406,11 @@ spec:
                   - name
                   type: object
                 type: array
+              crossNamespaceAccess:
+                enum:
+                - Open
+                - Authorized
+                type: string
               deploymentUpdateStrategy:
                 properties:
                   rollingUpdate:
@@ -6296,6 +6301,11 @@ spec:
                   - name
                   type: object
                 type: array
+              crossNamespaceAccess:
+                enum:
+                - Open
+                - Authorized
+                type: string
               daemonSetUpdateStrategy:
                 properties:
                   rollingUpdate:
