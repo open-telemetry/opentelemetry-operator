@@ -1,0 +1,4 @@
+change_type: bug_fix
+component: collector
+note: Avoid redundant updates to Services when Kubernetes assigns IP families and other default values.
+issues: [6109]
