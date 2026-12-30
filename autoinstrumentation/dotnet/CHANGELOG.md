@@ -8,6 +8,10 @@ recorded here, one entry per published `<sdk-version>-<revision>` image tag. See
 Entries are added automatically by the autoinstrumentation-revision tooling when
 the image's SDK version or contents change; see [../README.md](../README.md).
 
+## 1.20.0-2
+
+- Add the opentelemetry-injector 0.12.1 shared object (`libotelinject.so`) and the `glibc`/`musl` installation layout it expects, used when the operator runs with the `operator.autoinstrumentation.injector` feature gate.
+
 ## 1.20.0-1
 
 - Update .NET auto-instrumentation from 1.19.1 to 1.20.0. See [release notes](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/v1.20.0). (#5962)
