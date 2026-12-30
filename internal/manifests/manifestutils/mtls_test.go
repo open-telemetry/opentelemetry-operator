@@ -146,7 +146,7 @@ func TestTACertificateVolumesCertManager(t *testing.T) {
 	assert.Equal(t, constants.TACollectorTLSDirPath, serverMounts[0].MountPath)
 	assert.Empty(t, serverMounts[0].SubPath)
 
-	clientVolumes, clientMounts := TAClientCertificateVolumes(ta, "test")
+	clientVolumes, clientMounts := TAClientCertificateVolumes(ta)
 	require.Len(t, clientVolumes, 1)
 	assert.Equal(t, naming.TAClientCertificateSecretName("test"), clientVolumes[0].Secret.SecretName)
 	require.Len(t, clientMounts, 1)
@@ -181,7 +181,7 @@ func TestTACertificateVolumesUserProvidedDefaultKeys(t *testing.T) {
 		{kind: sourceSecret, name: "my-server-secret", subPath: constants.TACollectorTLSKeyFileName, path: tlsPath(constants.TACollectorTLSKeyFileName)},
 	})
 
-	clientVolumes, clientMounts := TAClientCertificateVolumes(ta, "test")
+	clientVolumes, clientMounts := TAClientCertificateVolumes(ta)
 	require.Len(t, clientVolumes, 2)
 	assert.ElementsMatch(t, toMountSpecs(clientVolumes, clientMounts), []mountSpec{
 		{kind: sourceSecret, name: "ca-secret", subPath: constants.TACollectorCAFileName, path: tlsPath(constants.TACollectorCAFileName)},

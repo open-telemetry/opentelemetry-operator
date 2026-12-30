@@ -5,6 +5,7 @@ package allocation
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/prometheus/prometheus/model/labels"
@@ -320,6 +321,45 @@ func TestSetTargetsUpdatesMetaLabelsForUnchangedHash(t *testing.T) {
 		assert.Equal(t, "pod-2", targetItems[hash].Labels.Get("__meta_kubernetes_pod_name"))
 		assert.Equal(t, originalCollector, targetItems[hash].CollectorName)
 	})
+}
+
+type failingReassignmentStrategy struct {
+	Strategy
+	reject bool
+}
+
+func (s *failingReassignmentStrategy) GetCollectorForTarget(collectors map[string]*Collector, item *target.Item) (*Collector, error) {
+	if s.reject {
+		return nil, errors.New("no eligible collector")
+	}
+	return s.Strategy.GetCollectorForTarget(collectors, item)
+}
+
+func TestFailedReassignmentClearsCollectorAssignment(t *testing.T) {
+	strategy := &failingReassignmentStrategy{Strategy: newPerNodeStrategy(nil)}
+	alloc, err := newAllocator(loggerPerNode, strategy)
+	require.NoError(t, err)
+
+	const collectorName = "collector-0"
+	targets := MakeNNewTargetsWithEmptyCollectors(1, 0)
+	item := targets[0]
+	alloc.SetCollectors(MakeNCollectors(1, 0))
+	alloc.SetTargets(targets)
+	require.Len(t, alloc.GetTargetsForCollectorAndJob(collectorName, item.JobName), 1)
+
+	strategy.reject = true
+	alloc.SetCollectors(MakeNCollectors(2, 0))
+
+	tracked := alloc.TargetItems()[item.Hash()]
+	require.NotNil(t, tracked, "an unassigned target should still be tracked")
+	require.Empty(t, tracked.CollectorName)
+	assert.Len(t, alloc.GetTargetsForCollectorAndJob(collectorName, item.JobName), 0,
+		"an unassigned target should not appear in its previous collector's list")
+
+	previous := alloc.Collectors()[collectorName]
+	require.NotNil(t, previous)
+	assert.Zero(t, previous.NumTargets)
+	assert.NotContains(t, previous.TargetsPerJob, item.JobName)
 }
 
 func TestNewAllocatorInvalidStrategy(t *testing.T) {

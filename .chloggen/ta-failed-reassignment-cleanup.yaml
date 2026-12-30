@@ -1,0 +1,4 @@
+change_type: bug_fix
+component: target allocator
+note: Clear stale Collector assignments when target reassignment fails.
+issues: [6027]

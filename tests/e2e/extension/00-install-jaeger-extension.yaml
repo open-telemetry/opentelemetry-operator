@@ -4,6 +4,9 @@ metadata:
   name: jaeger-inmemory
 spec:
   image: mirror.gcr.io/jaegertracing/jaeger:latest
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
   config:
     service:
       extensions: [jaeger_storage, jaeger_query]

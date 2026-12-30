@@ -39,7 +39,7 @@ func Volumes(cfg config.Config, otelcol v1beta1.OpenTelemetryCollector, ta *v1al
 	}}
 
 	if ta != nil && manifestutils.IsTAMTLSEnabled(ta.Spec.Mtls) {
-		clientVolumes, _ := manifestutils.TAClientCertificateVolumes(ta, otelcol.Name)
+		clientVolumes, _ := manifestutils.TAClientCertificateVolumes(ta)
 		volumes = append(volumes, clientVolumes...)
 	}
 
