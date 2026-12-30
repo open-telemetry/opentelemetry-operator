@@ -176,11 +176,13 @@ func writePodYAMLToLogDir(collectionDir string, pod *corev1.Pod, scheme *runtime
 
 // writeLogToFile streams pod container logs to the omc-compatible path under collectionDir.
 // The format is: namespaces/<namespace>/pods/<podName>/<container>/<container>/logs/current.log.
+// Logs that cannot be read, such as those of a container that has not started yet, are skipped so that the
+// gather goes on with the other containers and resources.
 func writeLogToFile(collectionDir, namespace, podName, container string, p cgocorev1.PodInterface) {
 	req := p.GetLogs(podName, &corev1.PodLogOptions{Container: container})
 	podLogs, err := req.Stream(context.Background())
 	if err != nil {
-		log.Fatalf("Error getting pod logs: %v\n", err)
+		log.Printf("Skipping the logs of container %s in pod %s/%s: %v\n", container, namespace, podName, err)
 		return
 	}
 	defer podLogs.Close()
@@ -199,6 +201,6 @@ func writeLogToFile(collectionDir, namespace, podName, container string, p cgoco
 	defer outputFile.Close()
 
 	if _, err = io.Copy(outputFile, podLogs); err != nil {
-		log.Fatalf("Error copying logs to file: %v\n", err)
+		log.Printf("The logs of container %s in pod %s/%s are incomplete: %v\n", container, namespace, podName, err)
 	}
 }

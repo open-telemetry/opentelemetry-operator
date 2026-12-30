@@ -12,7 +12,11 @@ import (
 	"github.com/stretchr/testify/require"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/client-go/kubernetes/fake"
+	cgtesting "k8s.io/client-go/testing"
 )
 
 func TestPluralFor(t *testing.T) {
@@ -132,4 +136,36 @@ func TestWritePodYAMLToLogDir(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(content), "apiVersion: v1")
 	assert.Contains(t, string(content), "kind: Pod")
+}
+
+func TestWriteLogToFile(t *testing.T) {
+	collectionDir := t.TempDir()
+	clientset := fake.NewClientset()
+
+	writeLogToFile(collectionDir, "test-ns", "my-pod", "manager", clientset.CoreV1().Pods("test-ns"))
+
+	content, err := os.ReadFile(logOutputPath(collectionDir, "test-ns", "my-pod", "manager"))
+	require.NoError(t, err)
+	assert.Equal(t, "fake logs", string(content))
+}
+
+// The logs of a container that has not started yet cannot be read. The gather must go on with the other
+// containers and resources instead of exiting.
+func TestWriteLogToFileSkipsUnavailableLogs(t *testing.T) {
+	collectionDir := t.TempDir()
+	clientset := fake.NewClientset()
+	clientset.PrependReactor("get", "pods/log", func(action cgtesting.Action) (bool, runtime.Object, error) {
+		if action.GetNamespace() != "starting-ns" {
+			return false, nil, nil
+		}
+		return true, nil, apierrors.NewBadRequest(`container "otc-container" in pod "starting-collector" is waiting to start: ContainerCreating`)
+	})
+
+	writeLogToFile(collectionDir, "starting-ns", "starting-collector", "otc-container", clientset.CoreV1().Pods("starting-ns"))
+	writeLogToFile(collectionDir, "test-ns", "my-pod", "otc-container", clientset.CoreV1().Pods("test-ns"))
+
+	assert.NoFileExists(t, logOutputPath(collectionDir, "starting-ns", "starting-collector", "otc-container"))
+	content, err := os.ReadFile(logOutputPath(collectionDir, "test-ns", "my-pod", "otc-container"))
+	require.NoError(t, err)
+	assert.Equal(t, "fake logs", string(content))
 }
