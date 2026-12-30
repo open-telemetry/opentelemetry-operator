@@ -344,15 +344,6 @@ func getInferredContainerEnvVars(cfg config.Config, otelcol v1beta1.OpenTelemetr
 					},
 				},
 			},
-			corev1.EnvVar{
-				Name: "GOMAXPROCS",
-				ValueFrom: &corev1.EnvVarSource{
-					ResourceFieldRef: &corev1.ResourceFieldSelector{
-						Resource:      "limits.cpu",
-						ContainerName: naming.Container(),
-					},
-				},
-			},
 		)
 	}
 

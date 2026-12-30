@@ -78,17 +78,7 @@ func Container(cfg config.Config, _ logr.Logger, ta v1alpha1.TargetAllocator) co
 					ContainerName: naming.TAContainer(),
 				},
 			},
-		},
-			corev1.EnvVar{
-				Name: "GOMAXPROCS",
-				ValueFrom: &corev1.EnvVarSource{
-					ResourceFieldRef: &corev1.ResourceFieldSelector{
-						Resource:      "limits.cpu",
-						ContainerName: naming.TAContainer(),
-					},
-				},
-			},
-		)
+		})
 	}
 
 	var args []string

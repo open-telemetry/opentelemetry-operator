@@ -50,12 +50,6 @@ spec:
               containerName: otc-container
               divisor: "0"
               resource: limits.memory
-        - name: GOMAXPROCS
-          valueFrom:
-            resourceFieldRef:
-              containerName: otc-container
-              divisor: "0"
-              resource: limits.cpu
         image: test
         name: otc-container
         ports:

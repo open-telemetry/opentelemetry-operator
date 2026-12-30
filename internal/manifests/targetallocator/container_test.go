@@ -176,19 +176,6 @@ func TestContainerHasEnvVars(t *testing.T) {
 					SecretKeyRef:    nil,
 				},
 			},
-			{
-				Name:  "GOMAXPROCS",
-				Value: "",
-				ValueFrom: &corev1.EnvVarSource{
-					FieldRef: nil,
-					ResourceFieldRef: &corev1.ResourceFieldSelector{
-						ContainerName: "ta-container",
-						Resource:      "limits.cpu",
-					},
-					ConfigMapKeyRef: nil,
-					SecretKeyRef:    nil,
-				},
-			},
 		},
 		VolumeMounts: []corev1.VolumeMount{
 			{
@@ -258,9 +245,9 @@ func TestContainerHasProxyEnvVars(t *testing.T) {
 	c := Container(cfg, logger, targetAllocator)
 
 	// verify
-	require.Len(t, c.Env, 6)
-	assert.Equal(t, corev1.EnvVar{Name: "NO_PROXY", Value: "localhost"}, c.Env[4])
-	assert.Equal(t, corev1.EnvVar{Name: "no_proxy", Value: "localhost"}, c.Env[5])
+	require.Len(t, c.Env, 5)
+	assert.Equal(t, corev1.EnvVar{Name: "NO_PROXY", Value: "localhost"}, c.Env[3])
+	assert.Equal(t, corev1.EnvVar{Name: "no_proxy", Value: "localhost"}, c.Env[4])
 }
 
 func TestContainerDoesNotOverrideEnvVars(t *testing.T) {
@@ -297,19 +284,6 @@ func TestContainerDoesNotOverrideEnvVars(t *testing.T) {
 					ResourceFieldRef: &corev1.ResourceFieldSelector{
 						ContainerName: "ta-container",
 						Resource:      "limits.memory",
-					},
-					ConfigMapKeyRef: nil,
-					SecretKeyRef:    nil,
-				},
-			},
-			{
-				Name:  "GOMAXPROCS",
-				Value: "",
-				ValueFrom: &corev1.EnvVarSource{
-					FieldRef: nil,
-					ResourceFieldRef: &corev1.ResourceFieldSelector{
-						ContainerName: "ta-container",
-						Resource:      "limits.cpu",
 					},
 					ConfigMapKeyRef: nil,
 					SecretKeyRef:    nil,
