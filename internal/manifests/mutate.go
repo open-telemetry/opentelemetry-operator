@@ -6,6 +6,7 @@ package manifests
 import (
 	"fmt"
 	"reflect"
+	"slices"
 
 	"dario.cat/mergo"
 	cmv1 "github.com/cert-manager/cert-manager/pkg/apis/certmanager/v1"
@@ -18,6 +19,8 @@ import (
 	policyV1 "k8s.io/api/policy/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
+	"k8s.io/apimachinery/pkg/util/intstr"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
@@ -301,12 +304,40 @@ func mutateTargetAllocator(existing, desired *v1alpha1.TargetAllocator) {
 }
 
 func mutateService(existing, desired *corev1.Service) {
-	// ClusterIP and ClusterIPs are immutable once assigned by the API server.
-	clusterIP := existing.Spec.ClusterIP
-	clusterIPs := existing.Spec.ClusterIPs
-	existing.Spec = desired.Spec
-	existing.Spec.ClusterIP = clusterIP
-	existing.Spec.ClusterIPs = clusterIPs
+	spec := desired.Spec
+	spec.ClusterIP = existing.Spec.ClusterIP
+	spec.ClusterIPs = existing.Spec.ClusterIPs
+	if len(spec.IPFamilies) == 0 {
+		spec.IPFamilies = existing.Spec.IPFamilies
+	}
+	if spec.IPFamilyPolicy == nil {
+		spec.IPFamilyPolicy = existing.Spec.IPFamilyPolicy
+	}
+	if existing.Spec.Type == corev1.ServiceTypeClusterIP && (spec.Type == "" || spec.Type == corev1.ServiceTypeClusterIP) {
+		defaultClusterIPService(&spec)
+	}
+	existing.Spec = spec
+}
+
+// defaultClusterIPService mirrors SetDefaults_Service in k8s.io/kubernetes/pkg/apis/core/v1.
+func defaultClusterIPService(spec *corev1.ServiceSpec) {
+	spec.Type = corev1.ServiceTypeClusterIP
+	if spec.SessionAffinity == "" {
+		spec.SessionAffinity = corev1.ServiceAffinityNone
+	}
+	if spec.InternalTrafficPolicy == nil {
+		spec.InternalTrafficPolicy = ptr.To(corev1.ServiceInternalTrafficPolicyCluster)
+	}
+	spec.Ports = slices.Clone(spec.Ports)
+	for i := range spec.Ports {
+		port := &spec.Ports[i]
+		if port.Protocol == "" {
+			port.Protocol = corev1.ProtocolTCP
+		}
+		if port.TargetPort == intstr.FromInt32(0) || port.TargetPort == intstr.FromString("") {
+			port.TargetPort = intstr.FromInt32(port.Port)
+		}
+	}
 }
 
 func mutateDaemonset(existing, desired *appsv1.DaemonSet) error {

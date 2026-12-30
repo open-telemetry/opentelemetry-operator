@@ -12,6 +12,8 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/intstr"
+	"k8s.io/utils/ptr"
 
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests/manifestutils"
 )
@@ -77,6 +79,61 @@ func TestMutateService(t *testing.T) {
 		assert.Equal(t, "10.96.0.42", existing.Spec.ClusterIP)
 		assert.Equal(t, []string{"10.96.0.42"}, existing.Spec.ClusterIPs)
 	})
+}
+
+func TestMutateServiceIPFamilies(t *testing.T) {
+	single := corev1.IPFamilyPolicySingleStack
+	dual := corev1.IPFamilyPolicyRequireDualStack
+	ipv6 := []corev1.IPFamily{corev1.IPv6Protocol}
+	both := []corev1.IPFamily{corev1.IPv6Protocol, corev1.IPv4Protocol}
+
+	for _, tt := range []struct {
+		name         string
+		families     []corev1.IPFamily
+		policy       *corev1.IPFamilyPolicy
+		wantFamilies []corev1.IPFamily
+		wantPolicy   *corev1.IPFamilyPolicy
+	}{
+		{"omitted fields", nil, nil, both, &dual},
+		{"omitted families", nil, &dual, both, &dual},
+		{"change policy", nil, &single, both, &single},
+		{"remove secondary family", ipv6, &single, ipv6, &single},
+		{"validate explicit reduction", ipv6, nil, ipv6, &dual},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			existing := &corev1.Service{Spec: corev1.ServiceSpec{
+				ClusterIP:      "fd00::1",
+				ClusterIPs:     []string{"fd00::1", "10.0.0.1"},
+				IPFamilies:     both,
+				IPFamilyPolicy: &dual,
+			}}
+			desired := &corev1.Service{Spec: corev1.ServiceSpec{
+				IPFamilies:     tt.families,
+				IPFamilyPolicy: tt.policy,
+			}}
+			mutateService(existing, desired)
+			assert.Equal(t, tt.wantFamilies, existing.Spec.IPFamilies)
+			assert.Equal(t, tt.wantPolicy, existing.Spec.IPFamilyPolicy)
+			assert.Equal(t, []string{"fd00::1", "10.0.0.1"}, existing.Spec.ClusterIPs)
+		})
+	}
+}
+
+func TestMutateServiceCorrectsDrift(t *testing.T) {
+	existing := &corev1.Service{Spec: corev1.ServiceSpec{
+		Type:                  corev1.ServiceTypeClusterIP,
+		InternalTrafficPolicy: ptr.To(corev1.ServiceInternalTrafficPolicyLocal),
+		SessionAffinity:       corev1.ServiceAffinityClientIP,
+		Ports:                 []corev1.ServicePort{{Port: 4317, Protocol: corev1.ProtocolUDP, TargetPort: intstr.FromInt32(8888)}},
+	}}
+	desired := &corev1.Service{Spec: corev1.ServiceSpec{Ports: []corev1.ServicePort{{Port: 4317}}}}
+	before := desired.DeepCopy()
+	mutateService(existing, desired)
+	assert.Equal(t, before, desired)
+	assert.Equal(t, corev1.ServiceAffinityNone, existing.Spec.SessionAffinity)
+	assert.Equal(t, ptr.To(corev1.ServiceInternalTrafficPolicyCluster), existing.Spec.InternalTrafficPolicy)
+	assert.Equal(t, corev1.ProtocolTCP, existing.Spec.Ports[0].Protocol)
+	assert.Equal(t, intstr.FromInt32(4317), existing.Spec.Ports[0].TargetPort)
 }
 
 func TestMutateDaemonsetAdditionalContainers(t *testing.T) {

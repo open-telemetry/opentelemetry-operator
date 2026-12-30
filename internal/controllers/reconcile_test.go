@@ -32,11 +32,13 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/events"
+	"k8s.io/utils/ptr"
 	controllerruntime "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	k8sconfig "sigs.k8s.io/controller-runtime/pkg/client/config"
 	runtimecluster "sigs.k8s.io/controller-runtime/pkg/cluster"
+	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	ctrlenvtest "sigs.k8s.io/controller-runtime/pkg/envtest"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	k8sreconcile "sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -52,6 +54,7 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/controllers"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
+	"github.com/open-telemetry/opentelemetry-operator/internal/manifests/collector"
 	"github.com/open-telemetry/opentelemetry-operator/internal/naming"
 	"github.com/open-telemetry/opentelemetry-operator/internal/version"
 	"github.com/open-telemetry/opentelemetry-operator/pkg/collector/upgrade"
@@ -77,6 +80,44 @@ var extraPorts = v1beta1.PortsSpec{
 }
 
 type check[T any] func(t *testing.T, params T)
+
+func TestCollectorServiceDefaults(t *testing.T) {
+	col := testCollectorWithMode(t, "service-defaults", v1beta1.ModeDeployment)
+	col.Spec.Config.Extensions = &v1beta1.AnyConfig{Object: map[string]any{
+		"health_check": map[string]any{"endpoint": "0.0.0.0:13133"},
+	}}
+	col.Spec.Config.Service.Extensions = []string{"health_check"}
+	params := manifests.Params{OtelCol: col, Config: config.New(), Log: logger}
+
+	for _, build := range []func(manifests.Params) (*v1.Service, error){
+		collector.Service, collector.HeadlessService, collector.MonitoringService, collector.ExtensionService,
+	} {
+		desired, err := build(params)
+		require.NoError(t, err)
+		require.NotNil(t, desired)
+		t.Run(desired.Name, func(t *testing.T) {
+			reconcile := func() controllerutil.OperationResult {
+				t.Helper()
+				existing := desired.DeepCopy()
+				mutate := manifests.MutateFuncFor(existing, desired)
+				result, err := controllerutil.CreateOrUpdate(t.Context(), k8sClient, existing, mutate)
+				require.NoError(t, err)
+				return result
+			}
+			require.Equal(t, controllerutil.OperationResultCreated, reconcile())
+			t.Cleanup(func() { assert.NoError(t, k8sClient.Delete(ctx, desired)) })
+			assert.Equal(t, controllerutil.OperationResultNone, reconcile())
+
+			desired.Spec.Ports[0].Port++
+			assert.Equal(t, controllerutil.OperationResultUpdated, reconcile())
+			assert.Equal(t, controllerutil.OperationResultNone, reconcile())
+
+			desired.Spec.IPFamilyPolicy = ptr.To(v1.IPFamilyPolicyPreferDualStack)
+			assert.Equal(t, controllerutil.OperationResultUpdated, reconcile())
+			assert.Equal(t, controllerutil.OperationResultNone, reconcile())
+		})
+	}
+}
 
 func TestOpenTelemetryCollectorReconciler_Reconcile(t *testing.T) {
 	addedMetadataDeployment := testCollectorWithMode(t, "test-deployment", v1beta1.ModeDeployment)
