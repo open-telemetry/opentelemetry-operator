@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/go-logr/logr"
 	appsv1 "k8s.io/api/apps/v1"
@@ -26,19 +27,24 @@ var (
 	errInstanceNotSidecar        = errors.New("the OpenTelemetry Collector's mode is not set to sidecar")
 )
 
+// ownerLookupTimeout bounds the uncached owner lookup made when the cached lookup fails.
+const ownerLookupTimeout = time.Second
+
 type sidecarPodMutator struct {
-	client client.Client
-	logger logr.Logger
-	config config.Config
+	client    client.Client
+	apiReader client.Reader
+	logger    logr.Logger
+	config    config.Config
 }
 
 var _ podmutation.PodMutator = (*sidecarPodMutator)(nil)
 
-func NewMutator(logger logr.Logger, config config.Config, client client.Client) *sidecarPodMutator {
+func NewMutator(logger logr.Logger, config config.Config, client client.Client, apiReader client.Reader) *sidecarPodMutator {
 	return &sidecarPodMutator{
-		config: config,
-		logger: logger,
-		client: client,
+		config:    config,
+		logger:    logger,
+		client:    client,
+		apiReader: apiReader,
 	}
 }
 
@@ -158,10 +164,11 @@ func (p *sidecarPodMutator) getReplicaSetReference(ctx context.Context, ownerRef
 	replicaSetName := findOwnerReferenceKind(ownerReferences, "ReplicaSet")
 	if replicaSetName != "" {
 		replicaSet := &appsv1.ReplicaSet{}
-		err := p.client.Get(ctx, types.NamespacedName{Name: replicaSetName, Namespace: ns.Name}, replicaSet)
+		err := p.getOwner(ctx, types.NamespacedName{Name: replicaSetName, Namespace: ns.Name}, replicaSet)
 		if err == nil {
 			return replicaSet
 		}
+		p.logger.Error(err, "failed to get ReplicaSet for sidecar resource attributes", "replicaset", replicaSetName, "namespace", ns.Name)
 	}
 	return nil
 }
@@ -170,11 +177,32 @@ func (p *sidecarPodMutator) getDeploymentReference(ctx context.Context, replicaS
 	deploymentName := findOwnerReferenceKind(replicaSet.OwnerReferences, "Deployment")
 	if deploymentName != "" {
 		deployment := &appsv1.Deployment{}
-		err := p.client.Get(ctx, types.NamespacedName{Name: deploymentName, Namespace: replicaSet.Namespace}, deployment)
+		err := p.getOwner(ctx, types.NamespacedName{Name: deploymentName, Namespace: replicaSet.Namespace}, deployment)
 		if err == nil {
 			return deployment
 		}
+		p.logger.Error(err, "failed to get Deployment for sidecar resource attributes", "deployment", deploymentName, "namespace", replicaSet.Namespace)
 	}
+	return nil
+}
+
+// getOwner reads from the cache first, then makes one bounded uncached read.
+// See open-telemetry/opentelemetry-operator#5554.
+func (p *sidecarPodMutator) getOwner(ctx context.Context, key types.NamespacedName, obj client.Object) error {
+	cachedErr := p.client.Get(ctx, key, obj)
+	if cachedErr == nil {
+		return nil
+	}
+	if p.apiReader == nil {
+		return cachedErr
+	}
+
+	uncachedCtx, cancel := context.WithTimeout(ctx, ownerLookupTimeout)
+	defer cancel()
+	if err := p.apiReader.Get(uncachedCtx, key, obj); err != nil {
+		return errors.Join(cachedErr, err)
+	}
+	p.logger.V(1).Info("cached owner lookup failed, used uncached lookup", "name", key.Name, "namespace", key.Namespace, "error", cachedErr)
 	return nil
 }
 
