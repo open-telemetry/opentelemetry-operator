@@ -1,0 +1,7 @@
+change_type: bug_fix
+component: sidecar
+note: Fall back to a bounded uncached Kubernetes API read when the sidecar injector cannot read a Pod's ReplicaSet or Deployment from its cache.
+issues: [5554]
+subtext: |
+  The injector previously omitted the ReplicaSet and Deployment resource attributes when the
+  cached lookup failed while the cache was warming. Each uncached lookup is limited to one second.
