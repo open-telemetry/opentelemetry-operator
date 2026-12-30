@@ -217,7 +217,7 @@ require (
 	github.com/openshift/library-go v0.0.0-20261125215858-1f32fc614278
 	go.opentelemetry.io/collector/pdata v1.72.0
 	go.opentelemetry.io/contrib/bridges/prometheus v0.72.0
-	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.47.0
+	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.48.0
 	go.yaml.in/yaml/v3 v3.0.6
 	sigs.k8s.io/e2e-framework v0.7.0
 )
