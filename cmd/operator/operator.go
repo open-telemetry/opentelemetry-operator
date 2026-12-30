@@ -36,11 +36,13 @@ import (
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/openshift"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/prometheus"
 	"github.com/open-telemetry/opentelemetry-operator/internal/autodetect/targetallocator"
+	autoVAP "github.com/open-telemetry/opentelemetry-operator/internal/autodetect/vap"
 	"github.com/open-telemetry/opentelemetry-operator/internal/config"
 	"github.com/open-telemetry/opentelemetry-operator/internal/controllers"
 	instrumentationupgrade "github.com/open-telemetry/opentelemetry-operator/internal/instrumentation/upgrade"
 	collectorManifests "github.com/open-telemetry/opentelemetry-operator/internal/manifests/collector"
 	openshiftDashboards "github.com/open-telemetry/opentelemetry-operator/internal/openshift/dashboards"
+	"github.com/open-telemetry/opentelemetry-operator/internal/openshift/vap"
 	operatorsetup "github.com/open-telemetry/opentelemetry-operator/internal/operator"
 	operatormetrics "github.com/open-telemetry/opentelemetry-operator/internal/operator-metrics"
 	"github.com/open-telemetry/opentelemetry-operator/internal/operatornetworkpolicy"
@@ -130,6 +132,19 @@ func runOperator(cfg config.Config, configFile string, opts zap.Options, feature
 			setupLog.Error(errNetworkPolicy, "failed to create the Operator network policies")
 			os.Exit(1)
 		}
+	}
+
+	if result.Config.EnableAdmissionPolicy {
+		if result.Config.VAPAvailability == autoVAP.Available {
+			setupLog.Info("ValidatingAdmissionPolicy API is available, enabling cross-namespace injection policy")
+			if vapErr := mgr.Add(vap.NewVAPManagement(clientset, ctrl.Log.WithName("vap"))); vapErr != nil {
+				setupLog.Error(vapErr, "failed to add ValidatingAdmissionPolicy management")
+			}
+		} else {
+			setupLog.Info("ValidatingAdmissionPolicy API is not available, skipping cross-namespace injection policy")
+		}
+	} else {
+		setupLog.Info("Admission policy is disabled, skipping cross-namespace injection policy")
 	}
 
 	if result.Config.PrometheusCRAvailability == prometheus.Available {
