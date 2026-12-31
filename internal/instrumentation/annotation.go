@@ -25,6 +25,7 @@ const (
 	annotationInjectPython                    = "instrumentation.opentelemetry.io/inject-python"
 	annotationInjectPythonContainersName      = "instrumentation.opentelemetry.io/python-container-names"
 	annotationPythonPlatform                  = "instrumentation.opentelemetry.io/otel-python-platform"
+	annotationPythonABI                       = "instrumentation.opentelemetry.io/otel-python-abi"
 	annotationInjectRuby                      = "instrumentation.opentelemetry.io/inject-ruby"
 	annotationInjectRubyContainersName        = "instrumentation.opentelemetry.io/ruby-container-names"
 	annotationInjectDotNet                    = "instrumentation.opentelemetry.io/inject-dotnet"

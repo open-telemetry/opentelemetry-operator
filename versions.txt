@@ -25,7 +25,7 @@ autoinstrumentation-php=1.5.0
 
 # Represents the current release of Python instrumentation.
 # Should match value in autoinstrumentation/python/requirements.txt
-autoinstrumentation-python=0.66b3
+autoinstrumentation-python=0.67b1
 
 # Represents the current release of Ruby instrumentation.
 autoinstrumentation-ruby=1.13.1

@@ -20,6 +20,7 @@ func TestInjectPythonSDK(t *testing.T) {
 		v1alpha1.Python
 		pod              corev1.Pod
 		platform         string
+		abi              string
 		expected         corev1.Pod
 		err              error
 		inst             v1alpha1.Instrumentation
@@ -777,6 +778,18 @@ func TestInjectPythonSDK(t *testing.T) {
 			err: errors.New("provided instrumentation.opentelemetry.io/otel-python-platform annotation value 'not-supported' is not supported"),
 		},
 		{
+			name:   "ABI not supported",
+			Python: v1alpha1.Python{Image: "foo/bar:1"},
+			pod: corev1.Pod{
+				Spec: corev1.PodSpec{Containers: []corev1.Container{{}}},
+			},
+			abi: "not-supported",
+			expected: corev1.Pod{
+				Spec: corev1.PodSpec{Containers: []corev1.Container{{}}},
+			},
+			err: errors.New("provided instrumentation.opentelemetry.io/otel-python-abi annotation value 'not-supported' is not supported"),
+		},
+		{
 			name:   "inject into init container",
 			Python: v1alpha1.Python{Image: "foo/bar:1"},
 			pod: corev1.Pod{
@@ -857,7 +870,7 @@ func TestInjectPythonSDK(t *testing.T) {
 			// Collect all containers (regular first, then init)
 			containers := allContainers(&pod)
 
-			err := injectPythonSDK(test.Python, &pod, containers, test.platform, v1alpha1.InstrumentationSpec{})
+			err := injectPythonSDK(test.Python, &pod, containers, test.platform, test.abi, v1alpha1.InstrumentationSpec{})
 			if err != nil {
 				assert.Equal(t, test.expected, pod)
 				assert.Equal(t, test.err, err)

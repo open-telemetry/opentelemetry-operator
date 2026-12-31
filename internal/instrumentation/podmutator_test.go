@@ -6427,6 +6427,75 @@ func TestMutatePod(t *testing.T) {
 	}
 }
 
+func TestMutatePodPythonABI(t *testing.T) {
+	cfg := config.New()
+	cfg.EnableInstrumentationCRDs = false
+	cfg.Instrumentation.Spec.Python.Image = "otel/python:1"
+	mutator := NewMutator(logr.Discard(), k8sClient, nil, cfg)
+
+	for _, test := range []struct {
+		name         string
+		platform     string
+		namespaceABI string
+		podABI       string
+		source       string
+	}{
+		{
+			name:   "abi3t on the default platform",
+			podABI: "abi3t",
+			source: "/autoinstrumentation-abi3t/.",
+		},
+		{
+			name:     "explicit abi3 on glibc",
+			platform: "glibc",
+			podABI:   "abi3",
+			source:   "/autoinstrumentation/.",
+		},
+		{
+			name:         "musl with abi3t from the namespace",
+			platform:     "musl",
+			namespaceABI: "abi3t",
+			source:       "/autoinstrumentation-musl-abi3t/.",
+		},
+		{
+			name:         "pod selects abi3 over namespace abi3t",
+			platform:     "musl",
+			namespaceABI: "abi3t",
+			podABI:       "abi3",
+			source:       "/autoinstrumentation-musl/.",
+		},
+		{
+			name:   "unsupported ABI skips Python injection",
+			podABI: "free-threading",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ns := corev1.Namespace{ObjectMeta: metav1.ObjectMeta{
+				Name:        "default",
+				Annotations: map[string]string{annotationPythonABI: test.namespaceABI},
+			}}
+			pod := corev1.Pod{
+				ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{
+						annotationInjectPython:   "true",
+						annotationPythonPlatform: test.platform,
+						annotationPythonABI:      test.podABI,
+					},
+				},
+				Spec: corev1.PodSpec{Containers: []corev1.Container{{Name: "app"}}},
+			}
+			result, err := mutator.Mutate(t.Context(), ns, *pod.DeepCopy())
+			require.NoError(t, err)
+			if test.source == "" {
+				assert.Equal(t, pod, result)
+				return
+			}
+			require.Len(t, result.Spec.InitContainers, 1)
+			assert.Equal(t, []string{"cp", "-r", test.source, pythonInstrMountPath}, result.Spec.InitContainers[0].Command)
+		})
+	}
+}
+
 func TestContainerNamesConfiguredForMultipleInstrumentations(t *testing.T) {
 	tests := []struct {
 		name             string
