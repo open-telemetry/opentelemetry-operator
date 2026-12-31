@@ -66,9 +66,11 @@ unit and/or e2e tests.
 - Unit tests use testify. Suites that need a real API server use envtest via
 `internal/testenv` (binaries download automatically on first run).
 - For e2e coverage, **chainsaw is the default** for asserting on the shape of
-generated resources. Write Go e2e tests (`internal/testing/e2e`,
-`//go:build e2e`) only for semantic checks — e.g. metric values and series —
-that are awkward to express in chainsaw.
+generated resources. Write Go e2e suites under `tests/e2e-*/` (guarded by
+`//go:build e2e`) using helpers in `internal/testing/e2e/` only for semantic
+checks (for example, metric values and series) that are awkward to express in
+chainsaw. Keep `internal/testing/e2e/` untagged so its helper unit tests run
+under `make test`.
 - Chainsaw test names must be unique across the whole repository
 (`make check-chainsaw-test-names`); copy-pasting a test directory without
 renaming is a common CI failure.
@@ -91,11 +93,14 @@ allocator conformance goldens with `make ta-conformance-regen`.
 - User-facing changes need a `.chloggen/` entry (`make chlog-new`, then
 `make chlog-validate`). The deciding question: would a user reading the
 changelog find this useful? Required for changes to operator or operand
-behavior, CRD schemas, defaults, flags, and feature gates; omitted for
-test-only, CI, docs,
-and internal refactoring changes (skip with `[chore]` in the PR title or the
-`Skip Changelog` label). When uncertain, add the entry — see
+behavior, released CRD schemas, defaults, flags, and feature gates; omitted for
+test-only, CI, docs, internal refactoring, and unreleased CRD API versions
+(skip with `[chore]` in the PR title or the `Skip Changelog` label). See
 [When to add a changelog entry](CONTRIBUTING.md#adding-a-changelog-entry).
+Changes under `autoinstrumentation/` separately require updating the
+per-language revision and changelog via `make bump-autoinstrumentation-revision`
+(checked in CI by `make check-autoinstrumentation-revision`; see
+[autoinstrumentation/README.md](autoinstrumentation/README.md)).
 - Lint is much stricter than gofmt: gofumpt with extra rules, gci import
 grouping (stdlib / default / operator module), godot, mandatory import
 aliases (`apierrors`, `metav1`), and bans on `github.com/pkg/errors`,

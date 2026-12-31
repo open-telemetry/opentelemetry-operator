@@ -93,9 +93,9 @@ make ensure-update-is-noop
 
 ### Adding new components - webhook, API
 
-The repository structure MUST be compliant with `operator-sdk` scaffolding, which uses `kubebuilder` behind the scenes. This is to ensure a valid bundle generation and it makes it easy to maintain the project and add new components.
+The repository mostly follows `operator-sdk` / `kubebuilder` conventions to support OLM bundle generation, with intentional departures: `apis/` is a separate Go module that contains CRD types and kubebuilder markers only, while webhooks and CRD version conversions live in `internal/webhook/` (including `internal/webhook/*_conversion.go`) rather than under `apis/`.
 
-Refer to the [Operator SDK documentation](https://sdk.operatorframework.io/docs/building-operators/golang/) how to generate new APIs, Webhook and other parts of the project.
+Refer to the [Operator SDK documentation](https://sdk.operatorframework.io/docs/building-operators/golang/) for general background, and match the existing layout in `apis/`, `internal/controllers/`, and `internal/webhook/` when adding new components.
 
 ### Local run
 
@@ -159,7 +159,7 @@ Once they are installed, the tests can be executed with `make prepare-e2e`, whic
 
 Most e2e tests are located under `tests/e2e-*` directories and are written to be used with `chainsaw`. Refer to their documentation to understand how tests are written.
 
-Some suites (e.g. `tests/e2e-ta-standalone`, `tests/e2e-collector-metrics`) are instead written in Go on top of [`sigs.k8s.io/e2e-framework`](https://github.com/kubernetes-sigs/e2e-framework) and the helpers in `internal/testing/e2e/`. These files are guarded by the `e2e` build tag and run via their own targets, e.g. `make e2e-ta-standalone` and `make e2e-collector-metrics`.
+Some suites (e.g. `tests/e2e-ta-standalone`, `tests/e2e-collector-metrics`) are instead written in Go on top of [`sigs.k8s.io/e2e-framework`](https://github.com/kubernetes-sigs/e2e-framework) and the shared helpers in `internal/testing/e2e/`. The test files under `tests/e2e-*/` are guarded by the `//go:build e2e` build tag and run via their own targets, e.g. `make e2e-ta-standalone` and `make e2e-collector-metrics`. Keep `internal/testing/e2e/` untagged so its helper unit tests run under `make test`.
 
 When adding e2e coverage, chainsaw is the default choice for asserting on the shape of the resources the operator generates. Write Go e2e tests when you need semantic checks — for example verifying that the right metric, with the right labels and value, made it end-to-end — which are awkward to express in chainsaw.
 
@@ -186,26 +186,28 @@ make undeploy
 
 ### Directory Organization
 
-* `apis/` - CRD definitions (`v1alpha1` experimental, `v1beta1` stable)
+* `apis/` - CRD definitions (check kubebuilder version markers on each `*_types.go` file for active, deprecated/unserved, and unreleased API versions)
 * `internal/controllers/` - Kubernetes reconciliation controllers
 * `internal/manifests/` - Resource generation logic (Deployments, Services, ConfigMaps)
 * `internal/instrumentation/` - Auto-instrumentation injection logic per language
 * `internal/webhook/podmutation/` - Pod mutation webhooks for sidecar and auto-instrumentation
-* `internal/config/` - Collector configuration parsing and manipulation
+* `internal/config/` - Operator runtime configuration (CLI flags, environment variables, config file, and autodetected capabilities)
+* `internal/otelconfig/` - Collector configuration inspection, defaulting, and YAML rendering
+* `internal/components/` - Collector component parsers (ports, environment variables, RBAC, probes, TLS)
 * `cmd/otel-allocator/` - Target Allocator source code
 * `cmd/operator-opamp-bridge/` - OpAMP Bridge source code
-* `autoinstrumentation/` - Dockerfiles for instrumentation images
+* `autoinstrumentation/` - Dockerfiles and revision changelogs for operator-published auto-instrumentation images (images owned by language SIGs are published upstream; see [autoinstrumentation/README.md](autoinstrumentation/README.md))
 * `config/` - Kubernetes deployment configurations and overlays
 * `tests/` - End-to-end test suites (chainsaw, plus some Go suites)
 * `bundle/` - OLM bundle manifests (community and openshift variants)
 * `docs/` - User-facing documentation, design RFCs, and the generated API reference ([index](docs/README.md))
 
-For a general overview of the API types, check out the [official GoDoc](https://godoc.org/github.com/open-telemetry/opentelemetry-operator) or the [locally-hosted GoDoc](http://localhost:6060/pkg/github.com/open-telemetry/opentelemetry-operator/)
+For a general overview of the API types, check out the [official GoDoc](https://pkg.go.dev/github.com/open-telemetry/opentelemetry-operator/apis) or the [locally-hosted GoDoc](http://localhost:6060/pkg/github.com/open-telemetry/opentelemetry-operator/)
 
 ### Core Custom Resources
 
 * **OpenTelemetryCollector (v1beta1)** - Manages collector deployments in multiple modes (Deployment, DaemonSet, StatefulSet, Sidecar)
-* **Instrumentation (v1alpha1)** - Configures auto-instrumentation for workloads (Java, NodeJS, PHP, Python, .NET, Go, Apache HTTPD, Nginx)
+* **Instrumentation (v1alpha1)** - Configures auto-instrumentation for workloads (Java, NodeJS, PHP, Python, Ruby, .NET, Go, Apache HTTPD, Nginx)
 * **OpAMPBridge (v1alpha1)** - Enables remote configuration management via OpAMP protocol
 * **TargetAllocator (v1alpha1)** - Standalone CR for Prometheus target allocation, or embedded in OpenTelemetryCollector spec
 
@@ -214,7 +216,7 @@ For a general overview of the API types, check out the [official GoDoc](https://
 ### Go Code Style
 
 * Follow standard Go conventions (gofmt, go vet)
-* Use golangci-lint configuration in `.golangci.yaml` - run `make golangci-lint` to check
+* Use golangci-lint configuration in `.golangci.yaml` - run `make lint` to check
 * Run `make fmt` before committing - it auto-fixes many issues
 * Never edit `zz_generated.*.go` files - they're auto-generated
 * Use functions in `internal/naming/` for consistent resource naming
@@ -239,7 +241,7 @@ type MySpec struct {
 
 ### Changing API types (CRDs)
 
-1. Edit structs in `apis/v1alpha1/` or `apis/v1beta1/`
+1. Edit structs in the active served API package under `apis/` (check the kubebuilder version markers in each `*_types.go` file; do not add fields to deprecated unserved API versions, and note that shared workload and Target Allocator types may live in another API version package).
 2. Add/update kubebuilder markers for validation
 3. Run `make update` - generates manifests, bundles, docs
 4. Run `make precommit` - ensures everything is valid
@@ -275,13 +277,13 @@ Note that these registry gates are a different mechanism from the per-language `
 
 ### Adding new auto-instrumentation language
 
-1. Add Dockerfile in `autoinstrumentation/{language}/`
+1. Coordinate with the owning language SIG to build and publish the auto-instrumentation container image in their own repository rather than adding new Dockerfiles under `autoinstrumentation/` (see [autoinstrumentation/README.md](autoinstrumentation/README.md)).
 2. Add injection logic in `internal/instrumentation/{language}.go`
 3. Add spec field to `apis/v1alpha1/instrumentation_types.go`
-4. Update webhook to handle new annotation
-5. Add an `enable-<language>-instrumentation` CLI flag in `internal/config/` (see `config.go` and `cli.go`) and document it in [docs/reference/feature-gates.md](docs/reference/feature-gates.md)
+4. Update webhook to handle the new annotation
+5. Add an `enable-<language>-instrumentation` option in `internal/config/config.go` (using struct tags parsed by `internal/config/fields.go`), defaulting to `false` for new experimental languages in `New()`. Enable it for e2e tests in `Makefile` (`add-instrumentation-params`), and document it in [docs/reference/feature-gates.md](docs/reference/feature-gates.md)
 6. Add e2e test in `tests/e2e-instrumentation/`
-7. Update `versions.txt`
+7. Add the upstream image version in `versions.txt` and register its resolver in `hack/update-example-images/main.go` so `make update` can pin example manifests without an `autoinstrumentation/{language}/` directory. If the served `Instrumentation` API also provides an operator-managed default image, wire that version through `Makefile` (`OPERATOR_LDFLAGS`), `internal/version/main.go`, `internal/config/config.go`, and `internal/webhook/instrumentation_webhook.go`.
 8. Run `make update`
 
 ## Contributing
@@ -311,7 +313,7 @@ The guiding question for whether a change needs a changelog entry: **if a user r
 An entry is required for:
 
 * Changes to the behavior of the operator or of the workloads it manages (collector, target allocator, OpAMP bridge, auto-instrumentation)
-* Changes to CRD schemas or their defaults
+* Changes to released CRD schemas or their defaults
 * Changes to operator configuration: CLI flags, feature gates, environment variables
 * New features and components
 
@@ -321,8 +323,11 @@ It is reasonable to omit an entry for:
 * Changes to CI/CD or build tooling
 * Internal refactoring with no user-visible effect
 * Documentation changes
+* Changes to unreleased CRD API versions (for example, types marked `+kubebuilder:skipversion`)
 
-If there is uncertainty about whether an entry is needed, add one.
+If there is uncertainty about whether a change is user-facing, add an entry or ask in the PR.
+
+Changes to auto-instrumentation images under `autoinstrumentation/` use a separate per-language revision and changelog process enforced by CI (`make bump-autoinstrumentation-revision` and `make check-autoinstrumentation-revision`; see [autoinstrumentation/README.md](autoinstrumentation/README.md)). Those updates are still required even when the PR skips the main `.chloggen/` entry.
 
 The [CHANGELOG.md](./CHANGELOG.md) file in this repo is autogenerated from `.yaml` files in the `./.chloggen` directory.
 
