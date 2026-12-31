@@ -1,0 +1,20 @@
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. collector, target allocator, auto-instrumentation, opamp, github action)
+component: collector
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Stop reconciling an OpenTelemetryCollector when only the status of its HorizontalPodAutoscaler changes.
+
+# One or more tracking issues related to the change
+issues: [6110]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+# These lines will be padded with 2 spaces and then inserted directly into the document.
+# Use pipe (|) for multiline entries.
+subtext: |
+  The HorizontalPodAutoscaler controller updates the status of each autoscaler on every sync when metric values change.
+  Each of these updates queued a full reconcile of the owning collector, so with many autoscaled collectors the queue
+  stayed full and new collectors waited for their first reconcile. Changes to the autoscaler spec, labels, annotations,
+  and owner references still trigger a reconcile.
