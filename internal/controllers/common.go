@@ -11,7 +11,9 @@ import (
 	"strings"
 
 	"github.com/go-logr/logr"
+	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	rbacv1 "k8s.io/api/rbac/v1"
+	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -23,6 +25,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	"sigs.k8s.io/controller-runtime/pkg/cluster"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
+	"sigs.k8s.io/controller-runtime/pkg/event"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests"
 	"github.com/open-telemetry/opentelemetry-operator/internal/manifests/collector"
@@ -176,8 +180,38 @@ func findOwnedObjects(ctx context.Context, cl client.Client, ownerKind string, o
 // ownAll makes the controller being built watch all the given resource types as owned resources.
 func ownAll(ctrlBuilder *builder.Builder, ownedTypes []client.Object) {
 	for _, resource := range ownedTypes {
+		if _, ok := resource.(*autoscalingv2.HorizontalPodAutoscaler); ok {
+			ctrlBuilder.Owns(resource, builder.WithPredicates(ignoreHPAStatusUpdates))
+			continue
+		}
 		ctrlBuilder.Owns(resource)
 	}
+}
+
+// ignoreHPAStatusUpdates drops status-only updates. The HorizontalPodAutoscaler controller writes the status
+// when the metric values change, and reconciliation does not read it.
+var ignoreHPAStatusUpdates = predicate.Funcs{
+	UpdateFunc: func(e event.UpdateEvent) bool {
+		return !isHPAStatusUpdate(e.ObjectOld, e.ObjectNew)
+	},
+}
+
+// isHPAStatusUpdate does not use metadata.generation. Before Kubernetes 1.37, a HorizontalPodAutoscaler
+// does not increment it when its spec changes.
+func isHPAStatusUpdate(oldObj, newObj client.Object) bool {
+	oldHPA, okOld := oldObj.(*autoscalingv2.HorizontalPodAutoscaler)
+	newHPA, okNew := newObj.(*autoscalingv2.HorizontalPodAutoscaler)
+	if !okOld || !okNew {
+		return false
+	}
+	// Shallow copies are sufficient because the loop only replaces fields.
+	oldCopy, newCopy := *oldHPA, *newHPA
+	for _, hpa := range []*autoscalingv2.HorizontalPodAutoscaler{&oldCopy, &newCopy} {
+		hpa.Status = autoscalingv2.HorizontalPodAutoscalerStatus{}
+		hpa.ResourceVersion = ""
+		hpa.ManagedFields = nil
+	}
+	return apiequality.Semantic.DeepEqual(oldCopy, newCopy)
 }
 
 // reconcileDesiredObjects runs the reconcile process using the mutateFn over the given list of objects.
