@@ -8,10 +8,13 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/event"
 )
 
 func TestOwnerIndexKey(t *testing.T) {
@@ -120,4 +123,66 @@ func TestFindOwnedObjects(t *testing.T) {
 		_, err := findOwnedObjects(t.Context(), unindexedClient, "KindA", ownedTypes, ns, "owner")
 		assert.Error(t, err)
 	})
+}
+
+func TestIgnoreHPAStatusUpdates(t *testing.T) {
+	existing := &autoscalingv2.HorizontalPodAutoscaler{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:            "test-collector",
+			Namespace:       "default",
+			ResourceVersion: "1",
+			Labels:          map[string]string{"app.kubernetes.io/name": "test-collector"},
+		},
+		Spec: autoscalingv2.HorizontalPodAutoscalerSpec{
+			MinReplicas: ptr.To[int32](1),
+			MaxReplicas: 3,
+		},
+	}
+
+	tests := []struct {
+		name   string
+		update func(hpa *autoscalingv2.HorizontalPodAutoscaler)
+		want   bool
+	}{
+		{
+			name: "status only",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Status.CurrentReplicas = 2
+				hpa.ManagedFields = []metav1.ManagedFieldsEntry{{Manager: "kube-controller-manager", Subresource: "status"}}
+			},
+			want: false,
+		},
+		{
+			name: "spec",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Spec.MaxReplicas = 5
+			},
+			want: true,
+		},
+		{
+			name: "labels",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Labels["app.kubernetes.io/name"] = "other"
+			},
+			want: true,
+		},
+		{
+			name: "owner references",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.OwnerReferences = []metav1.OwnerReference{{Kind: "OpenTelemetryCollector", Name: "test"}}
+			},
+			want: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			updated := existing.DeepCopy()
+			updated.ResourceVersion = "2"
+			tt.update(updated)
+			assert.Equal(t, tt.want, ignoreHPAStatusUpdates.Update(event.UpdateEvent{ObjectOld: existing, ObjectNew: updated}))
+		})
+	}
+
+	assert.True(t, ignoreHPAStatusUpdates.Create(event.CreateEvent{Object: existing}))
+	assert.True(t, ignoreHPAStatusUpdates.Delete(event.DeleteEvent{Object: existing}))
 }
