@@ -22,12 +22,12 @@ var (
 		featuregate.WithRegisterDescription("rechecks cert-manager availability, updating standalone webhooks and restarting controllers on changes"),
 		featuregate.WithRegisterFromVersion("v0.163.0"),
 	)
-	// SetGolangFlags is the feature gate that enables automatically setting GOMEMLIMIT and GOMAXPROCS for the
+	// SetGolangFlags is the feature gate that enables automatically setting GOMEMLIMIT for the
 	// collector, bridge, and target allocator.
 	SetGolangFlags = featuregate.GlobalRegistry().MustRegister(
 		"operator.golang.flags",
 		featuregate.StageStable,
-		featuregate.WithRegisterDescription("enables feature to set GOMEMLIMIT and GOMAXPROCS automatically"),
+		featuregate.WithRegisterDescription("enables feature to set GOMEMLIMIT automatically"),
 		featuregate.WithRegisterFromVersion("v0.100.0"),
 		featuregate.WithRegisterToVersion("v0.160.0"),
 	)

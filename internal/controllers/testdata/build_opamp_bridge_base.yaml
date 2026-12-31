@@ -43,12 +43,6 @@ spec:
               containerName: opamp-bridge-container
               divisor: "0"
               resource: limits.memory
-        - name: GOMAXPROCS
-          valueFrom:
-            resourceFieldRef:
-              containerName: opamp-bridge-container
-              divisor: "0"
-              resource: limits.cpu
         image: test
         livenessProbe:
           httpGet:

@@ -63,17 +63,7 @@ func Container(cfg config.Config, _ logr.Logger, opampBridge v1alpha1.OpAMPBridg
 					ContainerName: naming.OpAMPBridgeContainer(),
 				},
 			},
-		},
-			corev1.EnvVar{
-				Name: "GOMAXPROCS",
-				ValueFrom: &corev1.EnvVarSource{
-					ResourceFieldRef: &corev1.ResourceFieldSelector{
-						Resource:      "limits.cpu",
-						ContainerName: naming.OpAMPBridgeContainer(),
-					},
-				},
-			},
-		)
+		})
 	}
 
 	envVars = append(envVars, cfg.ProxyEnvVars...)

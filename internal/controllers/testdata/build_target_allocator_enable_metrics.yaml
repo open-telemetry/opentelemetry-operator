@@ -88,12 +88,6 @@ spec:
               containerName: ta-container
               divisor: "0"
               resource: limits.memory
-        - name: GOMAXPROCS
-          valueFrom:
-            resourceFieldRef:
-              containerName: ta-container
-              divisor: "0"
-              resource: limits.cpu
         image: default-ta-allocator
         livenessProbe:
           httpGet:
