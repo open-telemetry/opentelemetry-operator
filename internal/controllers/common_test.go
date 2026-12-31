@@ -153,9 +153,55 @@ func TestIgnoreHPAStatusUpdates(t *testing.T) {
 			want: false,
 		},
 		{
+			name: "current metrics only",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Status.CurrentMetrics = []autoscalingv2.MetricStatus{{
+					Type: autoscalingv2.ResourceMetricSourceType,
+					Resource: &autoscalingv2.ResourceMetricStatus{
+						Name:    corev1.ResourceCPU,
+						Current: autoscalingv2.MetricValueStatus{AverageUtilization: ptr.To[int32](42)},
+					},
+				}}
+			},
+			want: false,
+		},
+		{
+			name: "conditions only",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Status.Conditions = []autoscalingv2.HorizontalPodAutoscalerCondition{{
+					Type:   autoscalingv2.ScalingActive,
+					Status: corev1.ConditionTrue,
+				}}
+			},
+			want: false,
+		},
+		{
 			name: "spec",
 			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
 				hpa.Spec.MaxReplicas = 5
+			},
+			want: true,
+		},
+		{
+			name: "spec and status",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Spec.MaxReplicas = 5
+				hpa.Status.CurrentReplicas = 2
+			},
+			want: true,
+		},
+		{
+			name: "annotations",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				hpa.Annotations = map[string]string{"example.com/key": "value"}
+			},
+			want: true,
+		},
+		{
+			name: "deletion timestamp",
+			update: func(hpa *autoscalingv2.HorizontalPodAutoscaler) {
+				now := metav1.Now()
+				hpa.DeletionTimestamp = &now
 			},
 			want: true,
 		},
@@ -179,7 +225,10 @@ func TestIgnoreHPAStatusUpdates(t *testing.T) {
 			updated := existing.DeepCopy()
 			updated.ResourceVersion = "2"
 			tt.update(updated)
+			oldBefore, newBefore := existing.DeepCopy(), updated.DeepCopy()
 			assert.Equal(t, tt.want, ignoreHPAStatusUpdates.Update(event.UpdateEvent{ObjectOld: existing, ObjectNew: updated}))
+			assert.Equal(t, oldBefore, existing, "the predicate must not change the old object")
+			assert.Equal(t, newBefore, updated, "the predicate must not change the new object")
 		})
 	}
 

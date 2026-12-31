@@ -14,7 +14,7 @@ issues: [6110]
 # These lines will be padded with 2 spaces and then inserted directly into the document.
 # Use pipe (|) for multiline entries.
 subtext: |
-  The HorizontalPodAutoscaler controller updates the status of each autoscaler on every sync when metric values change.
-  Each of these updates queued a full reconcile of the owning collector, so with many autoscaled collectors the queue
-  stayed full and new collectors waited for their first reconcile. Changes to the autoscaler spec, labels, annotations,
-  and owner references still trigger a reconcile.
+  The HorizontalPodAutoscaler controller updates the autoscaler status when the metric values change.
+  Each update put the owning collector in the work queue again. With many autoscaled collectors, the queue stayed full.
+  New collectors then waited a long time for their first reconcile.
+  Changes to the autoscaler spec, labels, annotations, and owner references still cause a reconcile.

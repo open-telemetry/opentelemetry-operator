@@ -188,30 +188,30 @@ func ownAll(ctrlBuilder *builder.Builder, ownedTypes []client.Object) {
 	}
 }
 
-// ignoreHPAStatusUpdates drops update events that change only the status of a HorizontalPodAutoscaler.
-// The HorizontalPodAutoscaler controller writes the status on every sync, and reconciliation does not read it.
+// ignoreHPAStatusUpdates drops status-only updates. The HorizontalPodAutoscaler controller writes the status
+// when the metric values change, and reconciliation does not read it.
 var ignoreHPAStatusUpdates = predicate.Funcs{
 	UpdateFunc: func(e event.UpdateEvent) bool {
 		return !isHPAStatusUpdate(e.ObjectOld, e.ObjectNew)
 	},
 }
 
-// isHPAStatusUpdate reports whether oldObj and newObj are HorizontalPodAutoscalers that differ only in
-// their status, resource version, or managed fields. A HorizontalPodAutoscaler does not increment
-// metadata.generation when its spec changes, so the generation cannot be used for this check.
+// isHPAStatusUpdate does not use metadata.generation. Before Kubernetes 1.37, a HorizontalPodAutoscaler
+// does not increment it when its spec changes.
 func isHPAStatusUpdate(oldObj, newObj client.Object) bool {
 	oldHPA, okOld := oldObj.(*autoscalingv2.HorizontalPodAutoscaler)
 	newHPA, okNew := newObj.(*autoscalingv2.HorizontalPodAutoscaler)
 	if !okOld || !okNew {
 		return false
 	}
-	oldHPA, newHPA = oldHPA.DeepCopy(), newHPA.DeepCopy()
-	for _, hpa := range []*autoscalingv2.HorizontalPodAutoscaler{oldHPA, newHPA} {
+	// Shallow copies are sufficient because the loop only replaces fields.
+	oldCopy, newCopy := *oldHPA, *newHPA
+	for _, hpa := range []*autoscalingv2.HorizontalPodAutoscaler{&oldCopy, &newCopy} {
 		hpa.Status = autoscalingv2.HorizontalPodAutoscalerStatus{}
 		hpa.ResourceVersion = ""
 		hpa.ManagedFields = nil
 	}
-	return apiequality.Semantic.DeepEqual(oldHPA, newHPA)
+	return apiequality.Semantic.DeepEqual(oldCopy, newCopy)
 }
 
 // reconcileDesiredObjects runs the reconcile process using the mutateFn over the given list of objects.
