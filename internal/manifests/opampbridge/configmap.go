@@ -43,6 +43,10 @@ func ConfigMap(params manifests.Params) (*corev1.ConfigMap, error) {
 		config["proxy"] = params.OpAMPBridge.Spec.Proxy
 	}
 
+	if attestation := messageAttestationConfig(params.OpAMPBridge.Spec.MessageAttestation); attestation != nil {
+		config["messageAttestation"] = attestation
+	}
+
 	if params.OpAMPBridge.Spec.Capabilities != nil {
 		config["capabilities"] = params.OpAMPBridge.Spec.Capabilities
 	}

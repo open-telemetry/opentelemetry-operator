@@ -28,6 +28,10 @@ func Volumes(cfg config.Config, opampBridge v1alpha1.OpAMPBridge) []corev1.Volum
 		},
 	}}
 
+	if volume := trustAnchorVolume(opampBridge); volume != nil {
+		volumes = append(volumes, *volume)
+	}
+
 	volumes = append(volumes, opampBridge.Spec.Volumes...)
 
 	return volumes

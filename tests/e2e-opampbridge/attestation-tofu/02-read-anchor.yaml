@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: read-tofu-anchor
+spec:
+  restartPolicy: Never
+  containers:
+    - name: read
+      image: mirror.gcr.io/library/busybox:1.37
+      command: [cat, /data/anchor.pem]
+      volumeMounts:
+        - name: tofu
+          mountPath: /data
+          readOnly: true
+  volumes:
+    - name: tofu
+      persistentVolumeClaim:
+        claimName: bridge-tofu

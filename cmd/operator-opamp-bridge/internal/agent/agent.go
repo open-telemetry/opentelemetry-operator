@@ -251,6 +251,15 @@ func (agent *Agent) Start() error {
 		}
 	}
 
+	payloadTrustProvider, err := agent.config.GetPayloadTrustProvider()
+	if err != nil {
+		return fmt.Errorf("failed to load the message attestation trust anchor: %w", err)
+	}
+	settings.PayloadTrustProvider = payloadTrustProvider
+	if agent.config.MessageAttestation != nil && agent.config.MessageAttestation.TOFU != nil && !agent.verifiesServerCertificate() {
+		agent.logger.Info("Warning: TOFU enrollment runs over a connection without TLS certificate verification, so anyone on the network path can supply the trust anchor")
+	}
+
 	err = agent.opampClient.SetAgentDescription(agent.agentDescription)
 	if err != nil {
 		return err
@@ -280,6 +289,15 @@ func (agent *Agent) Start() error {
 	agent.logger.V(3).Info("OpAMP Client started.")
 
 	return nil
+}
+
+// verifiesServerCertificate reports whether the OpAMP connection uses TLS with certificate verification.
+func (agent *Agent) verifiesServerCertificate() bool {
+	scheme := agent.config.GetAgentScheme()
+	if scheme != "wss" && scheme != "https" {
+		return false
+	}
+	return agent.config.TLS == nil || (!agent.config.TLS.Insecure && !agent.config.TLS.InsecureSkipVerify)
 }
 
 func (agent *Agent) checkForProxyUpdates() {

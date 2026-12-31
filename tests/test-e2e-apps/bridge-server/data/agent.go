@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"log"
 	"sync"
 	"time"
 
@@ -456,8 +457,15 @@ func (*Agent) calcConnectionSettings(response *protobufs.ServerToAgent) {
 	}
 }
 
+// SendToAgent sends msg to the Agent. Signed messages must carry the Agent's InstanceUid.
 func (agent *Agent) SendToAgent(msg *protobufs.ServerToAgent) {
-	_ = agent.conn.Send(context.Background(), msg)
+	if len(msg.InstanceUid) == 0 {
+		instanceUid := uuid.UUID(agent.InstanceId)
+		msg.InstanceUid = instanceUid[:]
+	}
+	if err := agent.conn.Send(context.Background(), msg); err != nil {
+		log.Printf("Failed to send a message to agent %s: %v", agent.InstanceIdStr, err)
+	}
 }
 
 func (agent *Agent) OfferConnectionSettings(offers *protobufs.ConnectionSettingsOffers) {

@@ -1,0 +1,7 @@
+endpoint: wss://127.0.0.1:4320/v1/opamp
+capabilities:
+  AcceptsRemoteConfig: true
+  ReportsEffectiveConfig: true
+  ReportsHealth: true
+messageAttestation:
+  trustAnchorFile: /etc/opamp-bridge/trust-anchor/ca.crt

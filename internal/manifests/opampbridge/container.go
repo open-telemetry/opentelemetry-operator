@@ -28,6 +28,14 @@ func Container(cfg config.Config, _ logr.Logger, opampBridge v1alpha1.OpAMPBridg
 		MountPath: "/conf",
 	}}
 
+	if trustAnchorVolume(opampBridge) != nil {
+		volumeMounts = append(volumeMounts, corev1.VolumeMount{
+			Name:      naming.OpAMPBridgeTrustAnchorVolume(),
+			MountPath: TrustAnchorMountPath,
+			ReadOnly:  true,
+		})
+	}
+
 	if len(opampBridge.Spec.VolumeMounts) > 0 {
 		volumeMounts = append(volumeMounts, opampBridge.Spec.VolumeMounts...)
 	}
