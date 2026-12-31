@@ -99,7 +99,7 @@ Thanks to all the people who already contributed!
 
 [github-workflow]: https://github.com/open-telemetry/opentelemetry-operator/actions
 [github-workflow-img]: https://github.com/open-telemetry/opentelemetry-operator/workflows/Continuous%20Integration/badge.svg
-[godoc-img]: https://godoc.org/github.com/open-telemetry/opentelemetry-operator?status.svg
-[godoc]: https://godoc.org/github.com/open-telemetry/opentelemetry-operator/pkg/apis/opentelemetry/v1alpha1#OpenTelemetryCollector
+[godoc-img]: https://pkg.go.dev/badge/github.com/open-telemetry/opentelemetry-operator/apis/v1beta1.svg
+[godoc]: https://pkg.go.dev/github.com/open-telemetry/opentelemetry-operator/apis/v1beta1#OpenTelemetryCollector
 [contributors]: https://github.com/open-telemetry/opentelemetry-operator/graphs/contributors
 [contributors-img]: https://contributors-img.web.app/image?repo=open-telemetry/opentelemetry-operator

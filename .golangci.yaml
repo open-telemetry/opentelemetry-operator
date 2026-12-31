@@ -3,8 +3,9 @@ run:
   concurrency: 3
   issues-exit-code: 1
   tests: true
-  # Include the e2e test suites and their helpers (internal/testing/e2e,
-  # tests/e2e-*); without the tag they would be silently skipped.
+  # Include the e2e test suites under tests/e2e-*; without the tag they would
+  # be silently skipped. Shared helpers in internal/testing/e2e stay untagged
+  # so their unit tests run under `make test`.
   build-tags:
     - e2e
 

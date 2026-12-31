@@ -6,9 +6,9 @@ images the operator SIG publishes. Each subdirectory maps to one image published
 (and, for some languages, mirrored to `otel/autoinstrumentation-<language>` on
 Docker Hub).
 
-Go and Ruby auto-instrumentation are **not** built here — the operator references
-the upstream `opentelemetry-go-instrumentation` and
-`opentelemetry-ruby-instrumentation` images directly. Nginx
+Go, PHP, and Ruby auto-instrumentation are **not** built here: the operator
+references the upstream `opentelemetry-go-instrumentation`, `opentelemetry-php`,
+and `opentelemetry-ruby-instrumentation` images directly. Nginx
 auto-instrumentation shares the `apache-httpd` image.
 
 ## Image tagging
@@ -65,10 +65,10 @@ The upstream SDK version for each language is read from:
 ## Changelogs
 
 Most language directories contain a `CHANGELOG.md` documenting their published
-image, with one entry per `<sdk-version>-<revision>` tag. Go and PHP have no
-changelog (their images are maintained upstream / by the PHP SIG), and Nginx
-shares the apache-httpd image so its changes are recorded in
-`apache-httpd/CHANGELOG.md`.
+image, with one entry per `<sdk-version>-<revision>` tag. Go, PHP, and Ruby
+have no changelog here (their images are maintained by their respective
+language SIGs), and Nginx shares the apache-httpd image so its changes are
+recorded in `apache-httpd/CHANGELOG.md`.
 
 Entries are written by the same
 [`hack/autoinstrumentation-revision`](../hack/autoinstrumentation-revision) tool
