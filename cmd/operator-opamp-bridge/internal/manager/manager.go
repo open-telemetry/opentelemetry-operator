@@ -36,6 +36,7 @@ type Manager struct {
 	healthServer            *healthcheck.Server
 	opampProxy              *proxy.OpAMPProxy
 	kubernetesClient        KubernetesClient
+	startCacheFirst         bool
 	permissionReviewClient  PermissionReviewClient
 	listRequiredPermissions func() ([]config.Permission, error)
 	cancelKubernetesClient  context.CancelFunc
@@ -69,6 +70,15 @@ func WithOpAMPProxy(opampProxy *proxy.OpAMPProxy) Option {
 func WithKubernetesClient(kubernetesClient KubernetesClient) Option {
 	return func(m *Manager) {
 		m.kubernetesClient = kubernetesClient
+		m.startCacheFirst = false
+	}
+}
+
+// WithHealthCache starts the cache before the runtimes report their initial health.
+func WithHealthCache(healthCache KubernetesClient) Option {
+	return func(m *Manager) {
+		m.kubernetesClient = healthCache
+		m.startCacheFirst = true
 	}
 }
 
@@ -117,18 +127,19 @@ func (m *Manager) Start(ctx context.Context) error {
 			return err
 		}
 	}
+	if m.startCacheFirst {
+		if err := m.startKubernetesClient(ctx); err != nil {
+			return err
+		}
+	}
 	for _, runtime := range m.runtimes {
 		if err := runtime.OpAMPAgent.Start(); err != nil {
 			m.Shutdown(ctx)
 			return err
 		}
 	}
-	if m.kubernetesClient != nil {
-		kubernetesClientCtx, cancelKubernetesClient := context.WithCancel(ctx)
-		m.cancelKubernetesClient = cancelKubernetesClient
-		if err := m.kubernetesClient.Start(kubernetesClientCtx); err != nil {
-			cancelKubernetesClient()
-			m.cancelKubernetesClient = nil
+	if !m.startCacheFirst {
+		if err := m.startKubernetesClient(ctx); err != nil {
 			m.Shutdown(ctx)
 			return err
 		}
@@ -145,6 +156,19 @@ func (m *Manager) Start(ctx context.Context) error {
 			return err
 		}
 	}
+	return nil
+}
+
+func (m *Manager) startKubernetesClient(ctx context.Context) error {
+	if m.kubernetesClient == nil {
+		return nil
+	}
+	clientCtx, cancel := context.WithCancel(ctx)
+	if err := m.kubernetesClient.Start(clientCtx); err != nil {
+		cancel()
+		return err
+	}
+	m.cancelKubernetesClient = cancel
 	return nil
 }
 

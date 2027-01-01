@@ -52,7 +52,12 @@ func main() {
 	if cfg.IsStandaloneMode() {
 		options = append(options, standaloneManagerOptions(l, cfg, kubeClient, clusterID)...)
 	} else {
-		options = append(options, operatorManagerOptions(l, cfg, kubeClient)...)
+		operatorOptions, err := operatorManagerOptions(signalCtx, l, cfg, kubeClient)
+		if err != nil {
+			l.Error(err, "Cannot configure Operator-mode OpAMP bridge")
+			os.Exit(1)
+		}
+		options = append(options, operatorOptions...)
 	}
 	manager, err := bridgemanager.New(options...)
 	if err != nil {
@@ -118,12 +123,22 @@ func standaloneManagerOptions(log logr.Logger, cfg *config.Config, c client.Clie
 	}
 }
 
-func operatorManagerOptions(log logr.Logger, cfg *config.Config, c client.Client) []bridgemanager.Option {
+func operatorManagerOptions(ctx context.Context, log logr.Logger, cfg *config.Config, c client.Client) ([]bridgemanager.Option, error) {
+	healthCache, err := newOperatorHealthCache(ctx, log, cfg, c)
+	if err != nil {
+		return nil, err
+	}
+	var clientOptions []operator.ClientOption
+	var managerOptions []bridgemanager.Option
+	if healthCache != nil {
+		clientOptions = append(clientOptions, operator.WithHealthReader(healthCache.Reader()))
+		managerOptions = append(managerOptions, bridgemanager.WithHealthCache(healthCache))
+	}
 	opampClient := cfg.CreateClient()
-	applier := operator.NewClient(cfg.Name, log.WithName("operator-client"), c, cfg.GetComponentsAllowed())
+	applier := operator.NewClient(cfg.Name, log.WithName("operator-client"), c, cfg.GetComponentsAllowed(), clientOptions...)
 	opampProxy := proxy.NewOpAMPProxy(log.WithName("server"), cfg.ListenAddr)
 	opampAgent := opampagent.NewAgent(log.WithName("agent"), applier, cfg, opampClient, opampProxy)
-	return []bridgemanager.Option{
+	return append(managerOptions,
 		bridgemanager.WithOpAMPProxy(opampProxy),
 		bridgemanager.WithRequiredPermissions(cfg.OperatorPermissions),
 		bridgemanager.WithRuntimes([]bridgemanager.Runtime{
@@ -133,5 +148,13 @@ func operatorManagerOptions(log logr.Logger, cfg *config.Config, c client.Client
 				OpAMPAgent: opampAgent,
 			},
 		}),
+	), nil
+}
+
+func newOperatorHealthCache(ctx context.Context, log logr.Logger, cfg *config.Config, c client.Client) (*operator.HealthCache, error) {
+	if err := bridgemanager.CheckPermissions(ctx, c, config.OperatorHealthCachePermissions()); err != nil {
+		log.Info("Using live Kubernetes reads for OpAMP health because watch permissions could not be verified", "reason", err.Error())
+		return nil, nil
 	}
+	return operator.NewHealthCache(log.WithName("health-cache"), cfg.GetRestConfig(), c)
 }
