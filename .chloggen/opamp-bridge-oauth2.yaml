@@ -1,0 +1,18 @@
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. collector, target allocator, auto-instrumentation, opamp, github action)
+component: opamp
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Support OAuth2 client credentials authentication for the OpAMP Bridge connection to the OpAMP Server.
+
+# One or more tracking issues related to the change
+issues: [5901]
+
+# (Optional) One or more lines of additional information to render under the main note that will be added to the release notes.
+# Use pipe (|) for multiline entries.
+subtext: |
+  Set `spec.oauth2` with `clientId` or `clientIdFile`, `clientSecretFile` and `tokenUrl`. The client secret is read from a file,
+  typically a Secret mounted with `spec.volumes` and `spec.volumeMounts`.
+  `scopes`, `endpointParams`, `timeout` and `expiryBuffer` are optional.

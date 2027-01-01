@@ -5,6 +5,7 @@ package opampbridge
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -170,6 +171,55 @@ endpoint: ws://opamp-server:4320/v1/opamp
 name: my-instance
 proxy:
   url: socks5://user:pass@proxy.example.com:1080
+`,
+	}, actual.Data)
+}
+
+func TestDesiredConfigMapWithOAuth2(t *testing.T) {
+	opampBridge := v1alpha1.OpAMPBridge{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "my-instance",
+			Namespace: "my-namespace",
+		},
+		Spec: v1alpha1.OpAMPBridgeSpec{
+			Endpoint: "wss://opamp-server:4320/v1/opamp",
+			OAuth2: &v1alpha1.OpAMPBridgeOAuth2Config{
+				ClientID:         "bridge",
+				ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+				TokenURL:         "https://auth.example.com/oauth2/token",
+				Scopes:           []string{"opamp"},
+				EndpointParams:   map[string]string{"audience": "opamp-server"},
+				Timeout:          &metav1.Duration{Duration: 5 * time.Second},
+				ExpiryBuffer:     &metav1.Duration{Duration: time.Minute},
+			},
+			Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{
+				v1alpha1.OpAMPBridgeCapabilityReportsHealth: true,
+			},
+		},
+	}
+
+	actual, err := ConfigMap(manifests.Params{
+		Config:      config.New(),
+		OpAMPBridge: opampBridge,
+		Log:         logger,
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, map[string]string{
+		"remoteconfiguration.yaml": `capabilities:
+  ReportsHealth: true
+endpoint: wss://opamp-server:4320/v1/opamp
+name: my-instance
+oauth2:
+  clientId: bridge
+  clientSecretFile: /etc/opamp-oauth2/client-secret
+  endpointParams:
+    audience: opamp-server
+  expiryBuffer: 1m0s
+  scopes:
+  - opamp
+  timeout: 5s
+  tokenUrl: https://auth.example.com/oauth2/token
 `,
 	}, actual.Data)
 }

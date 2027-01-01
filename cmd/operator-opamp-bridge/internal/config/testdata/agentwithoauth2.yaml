@@ -1,0 +1,15 @@
+endpoint: wss://127.0.0.1:4320/v1/opamp
+oauth2:
+  clientId: opamp-bridge
+  clientSecretFile: /etc/opamp-oauth2/client-secret
+  tokenUrl: https://auth.example.com/oauth2/token
+  scopes:
+    - opamp
+  endpointParams:
+    audience: opamp-server
+  timeout: 5s
+  expiryBuffer: 1m
+capabilities:
+  AcceptsRemoteConfig: true
+  ReportsEffectiveConfig: true
+  ReportsHealth: true

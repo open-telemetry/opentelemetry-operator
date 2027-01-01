@@ -181,6 +181,60 @@ func TestOpAMPBridgeValidatingWebhook(t *testing.T) {
 			expectedErr: "tls.insecure and tls.insecure_skip_verify cannot both be true",
 		},
 		{
+			name: "oauth2 with Authorization header",
+			opampBridge: v1alpha1.OpAMPBridge{
+				Spec: v1alpha1.OpAMPBridgeSpec{
+					Endpoint: "ws://opamp-server:4320/v1/opamp",
+					Headers: map[string]string{
+						"authorization": "Bearer static-token",
+					},
+					OAuth2: &v1alpha1.OpAMPBridgeOAuth2Config{
+						ClientID:         "bridge",
+						ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+						TokenURL:         "https://auth.example.com/oauth2/token",
+					},
+					Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{
+						v1alpha1.OpAMPBridgeCapabilityReportsStatus: true,
+					},
+				},
+			},
+			expectedErr: "headers.Authorization cannot be used with oauth2",
+		},
+		{
+			name: "oauth2 without client ID",
+			opampBridge: v1alpha1.OpAMPBridge{
+				Spec: v1alpha1.OpAMPBridgeSpec{
+					Endpoint: "ws://opamp-server:4320/v1/opamp",
+					OAuth2: &v1alpha1.OpAMPBridgeOAuth2Config{
+						ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+						TokenURL:         "https://auth.example.com/oauth2/token",
+					},
+					Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{
+						v1alpha1.OpAMPBridgeCapabilityReportsStatus: true,
+					},
+				},
+			},
+			expectedErr: "exactly one of oauth2.clientId and oauth2.clientIdFile is required",
+		},
+		{
+			name: "oauth2 with both client ID and client ID file",
+			opampBridge: v1alpha1.OpAMPBridge{
+				Spec: v1alpha1.OpAMPBridgeSpec{
+					Endpoint: "ws://opamp-server:4320/v1/opamp",
+					OAuth2: &v1alpha1.OpAMPBridgeOAuth2Config{
+						ClientID:         "bridge",
+						ClientIDFile:     "/etc/opamp-oauth2/client-id",
+						ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+						TokenURL:         "https://auth.example.com/oauth2/token",
+					},
+					Capabilities: map[v1alpha1.OpAMPBridgeCapability]bool{
+						v1alpha1.OpAMPBridgeCapabilityReportsStatus: true,
+					},
+				},
+			},
+			expectedErr: "exactly one of oauth2.clientId and oauth2.clientIdFile is required",
+		},
+		{
 			name: "replica count greater than 1 should return error",
 			opampBridge: v1alpha1.OpAMPBridge{
 				ObjectMeta: metav1.ObjectMeta{

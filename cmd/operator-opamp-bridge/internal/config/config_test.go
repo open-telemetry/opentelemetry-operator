@@ -381,6 +381,39 @@ func TestLoadFromFile(t *testing.T) {
 			wantErr: assert.NoError,
 		},
 		{
+			name: "base case with oauth2",
+			args: args{
+				file: "./testdata/agentwithoauth2.yaml",
+			},
+			want: &Config{
+				instanceId:         instanceId,
+				RootLogger:         logr.Discard(),
+				Endpoint:           "wss://127.0.0.1:4320/v1/opamp",
+				ListenAddr:         defaultServerListenAddr,
+				HealthListenAddr:   defaultHealthListenAddr,
+				KubeConfigFilePath: defaultKubeConfigPath,
+				HeartbeatInterval:  defaultHeartbeatInterval,
+				Name:               opampBridgeName,
+				Mode:               defaultMode,
+				OAuth2: &OAuth2Config{
+					ClientID:         "opamp-bridge",
+					ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+					TokenURL:         "https://auth.example.com/oauth2/token",
+					Scopes:           []string{"opamp"},
+					EndpointParams:   map[string]string{"audience": "opamp-server"},
+					Timeout:          5 * time.Second,
+					ExpiryBuffer:     time.Minute,
+				},
+				Capabilities: map[Capability]bool{
+					AcceptsRemoteConfig:    true,
+					ReportsEffectiveConfig: true,
+					ReportsHealth:          true,
+				},
+			},
+			needErr: false,
+			wantErr: assert.NoError,
+		},
+		{
 			name: "base case with nonidentify attributes",
 			args: args{
 				file: "./testdata/agentwithdescription.yaml",
@@ -672,6 +705,81 @@ func TestValidateProxyConfig(t *testing.T) {
 	})
 }
 
+func TestValidateOAuth2Config(t *testing.T) {
+	tests := []struct {
+		name          string
+		modify        func(cfg *Config)
+		wantErrSubstr string
+	}{
+		{
+			name:   "accepts complete oauth2 config",
+			modify: func(*Config) {},
+		},
+		{
+			name: "accepts client ID file",
+			modify: func(cfg *Config) {
+				cfg.OAuth2.ClientID = ""
+				cfg.OAuth2.ClientIDFile = "/etc/opamp-oauth2/client-id"
+			},
+		},
+		{
+			name:          "rejects missing client ID",
+			modify:        func(cfg *Config) { cfg.OAuth2.ClientID = "" },
+			wantErrSubstr: "exactly one of oauth2.clientId and oauth2.clientIdFile is required",
+		},
+		{
+			name:          "rejects both client ID and client ID file",
+			modify:        func(cfg *Config) { cfg.OAuth2.ClientIDFile = "/etc/opamp-oauth2/client-id" },
+			wantErrSubstr: "exactly one of oauth2.clientId and oauth2.clientIdFile is required",
+		},
+		{
+			name:          "rejects missing client secret file",
+			modify:        func(cfg *Config) { cfg.OAuth2.ClientSecretFile = "" },
+			wantErrSubstr: "oauth2.clientSecretFile is required",
+		},
+		{
+			name:          "rejects relative token URL",
+			modify:        func(cfg *Config) { cfg.OAuth2.TokenURL = "/oauth2/token" },
+			wantErrSubstr: "invalid oauth2.tokenUrl",
+		},
+		{
+			name:          "rejects negative timeout",
+			modify:        func(cfg *Config) { cfg.OAuth2.Timeout = -time.Second },
+			wantErrSubstr: "oauth2.timeout must not be negative",
+		},
+		{
+			name:          "rejects negative expiry buffer",
+			modify:        func(cfg *Config) { cfg.OAuth2.ExpiryBuffer = -time.Second },
+			wantErrSubstr: "oauth2.expiryBuffer must not be negative",
+		},
+		{
+			name:          "rejects Authorization header",
+			modify:        func(cfg *Config) { cfg.Headers = Headers{"authorization": "Bearer static-token"} },
+			wantErrSubstr: "headers.Authorization cannot be used with oauth2",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := NewConfig(logr.Discard())
+			cfg.OAuth2 = &OAuth2Config{
+				ClientID:         "opamp-bridge",
+				ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+				TokenURL:         "https://auth.example.com/oauth2/token",
+			}
+			tt.modify(cfg)
+
+			err := cfg.Validate()
+			if tt.wantErrSubstr == "" {
+				assert.NoError(t, err)
+				return
+			}
+			require.Error(t, err)
+			assert.ErrorContains(t, err, tt.wantErrSubstr)
+		})
+	}
+}
+
 func TestNewStandaloneAgentConfigUsesWorkloadRefNameAsHostName(t *testing.T) {
 	cfg := NewConfig(logr.Discard())
 	cfg.Mode = standaloneMode
@@ -679,6 +787,13 @@ func TestNewStandaloneAgentConfigUsesWorkloadRefNameAsHostName(t *testing.T) {
 	cfg.Proxy = &ProxyConfig{
 		URL:     "http://proxy.example.com:8080",
 		Headers: Headers{"Proxy-Authorization": "proxy-token"},
+	}
+	cfg.OAuth2 = &OAuth2Config{
+		ClientID:         "opamp-bridge",
+		ClientSecretFile: "/etc/opamp-oauth2/client-secret",
+		TokenURL:         "https://auth.example.com/oauth2/token",
+		Scopes:           []string{"opamp"},
+		EndpointParams:   map[string]string{"audience": "opamp-server"},
 	}
 	cfg.Capabilities = map[Capability]bool{AcceptsRemoteConfig: true}
 	cfg.ComponentsAllowed = map[string][]string{"receivers": {"otlp"}}
@@ -708,6 +823,9 @@ func TestNewStandaloneAgentConfigUsesWorkloadRefNameAsHostName(t *testing.T) {
 	agentCfg.Headers["x-test-header"] = "changed"
 	agentCfg.Proxy.URL = "http://changed.example.com:8080"
 	agentCfg.Proxy.Headers["Proxy-Authorization"] = "changed"
+	agentCfg.OAuth2.ClientID = "changed"
+	agentCfg.OAuth2.Scopes[0] = "changed"
+	agentCfg.OAuth2.EndpointParams["audience"] = "changed"
 	agentCfg.Capabilities[AcceptsRemoteConfig] = false
 	agentCfg.ComponentsAllowed["receivers"][0] = "prometheus"
 	agentCfg.AgentDescription.NonIdentifyingAttributes["environment"] = "changed"
@@ -715,6 +833,9 @@ func TestNewStandaloneAgentConfigUsesWorkloadRefNameAsHostName(t *testing.T) {
 	assert.Equal(t, "header-value", cfg.Headers["x-test-header"])
 	assert.Equal(t, "http://proxy.example.com:8080", cfg.Proxy.URL)
 	assert.Equal(t, "proxy-token", cfg.Proxy.Headers["Proxy-Authorization"])
+	assert.Equal(t, "opamp-bridge", cfg.OAuth2.ClientID)
+	assert.Equal(t, []string{"opamp"}, cfg.OAuth2.Scopes)
+	assert.Equal(t, "opamp-server", cfg.OAuth2.EndpointParams["audience"])
 	assert.True(t, cfg.Capabilities[AcceptsRemoteConfig])
 	assert.Equal(t, []string{"otlp"}, cfg.ComponentsAllowed["receivers"])
 	assert.Equal(t, "test", cfg.AgentDescription.NonIdentifyingAttributes["environment"])

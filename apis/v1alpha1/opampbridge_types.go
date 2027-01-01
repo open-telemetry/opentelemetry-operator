@@ -20,6 +20,9 @@ type OpAMPBridgeSpec struct {
 	// typically used to set access tokens or other authorization headers.
 	// +optional
 	Headers map[string]string `json:"headers,omitempty"`
+	// OAuth2 configures the OAuth2 client credentials flow used to authenticate with the OpAMP Server.
+	// +optional
+	OAuth2 *OpAMPBridgeOAuth2Config `json:"oauth2,omitempty"`
 	// Proxy is the optional proxy configuration used only for the OpAMP backend connection.
 	// +optional
 	Proxy *OpAMPBridgeProxyConfig `json:"proxy,omitempty"`
@@ -134,6 +137,36 @@ type OpAMPBridgeTLSConfig struct {
 	// InsecureSkipVerify indicates to keep TLS but skip certificate validation.
 	// +optional
 	InsecureSkipVerify bool `json:"insecure_skip_verify,omitempty" yaml:"insecure_skip_verify,omitempty"`
+}
+
+type OpAMPBridgeOAuth2Config struct {
+	// ClientID is the OAuth2 client identifier. Exactly one of clientId and clientIdFile must be set.
+	// +optional
+	ClientID string `json:"clientId,omitempty"`
+	// ClientIDFile is the path to the OAuth2 client identifier in the bridge container, typically a mounted Secret.
+	// The file is read again for each new access token.
+	// +optional
+	ClientIDFile string `json:"clientIdFile,omitempty"`
+	// ClientSecretFile is the path to the OAuth2 client secret in the bridge container, typically a mounted Secret.
+	// The file is read again for each new access token.
+	// +required
+	ClientSecretFile string `json:"clientSecretFile"`
+	// TokenURL is the URL of the OAuth2 token endpoint.
+	// +required
+	TokenURL string `json:"tokenUrl"`
+	// Scopes are the optional scopes requested with the access token.
+	// +optional
+	// +listType=atomic
+	Scopes []string `json:"scopes,omitempty"`
+	// EndpointParams are additional parameters sent to the token endpoint, such as audience.
+	// +optional
+	EndpointParams map[string]string `json:"endpointParams,omitempty"`
+	// Timeout is the timeout for requests to the token endpoint. Defaults to 30s.
+	// +optional
+	Timeout *metav1.Duration `json:"timeout,omitempty"`
+	// ExpiryBuffer is how long before expiry an access token is renewed. Defaults to 5m.
+	// +optional
+	ExpiryBuffer *metav1.Duration `json:"expiryBuffer,omitempty"`
 }
 
 type OpAMPBridgeProxyConfig struct {

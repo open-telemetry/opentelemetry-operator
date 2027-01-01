@@ -184,6 +184,13 @@ to express the family of an IP expressed by a type (e.g. service.spec.ipFamilies
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#opampbridgespecoauth2">oauth2</a></b></td>
+        <td>object</td>
+        <td>
+          OAuth2 configures the OAuth2 client credentials flow used to authenticate with the OpAMP Server.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>podAnnotations</b></td>
         <td>map[string]string</td>
         <td>
@@ -2416,6 +2423,84 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td>boolean</td>
         <td>
           Specify whether the Secret must be defined<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpAMPBridge.spec.oauth2
+<sup><sup>[↩ Parent](#opampbridgespec)</sup></sup>
+
+
+
+OAuth2 configures the OAuth2 client credentials flow used to authenticate with the OpAMP Server.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>clientSecretFile</b></td>
+        <td>string</td>
+        <td>
+          ClientSecretFile is the path to the OAuth2 client secret in the bridge container, typically a mounted Secret.
+The file is read again for each new access token.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>tokenUrl</b></td>
+        <td>string</td>
+        <td>
+          TokenURL is the URL of the OAuth2 token endpoint.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>clientId</b></td>
+        <td>string</td>
+        <td>
+          ClientID is the OAuth2 client identifier. Exactly one of clientId and clientIdFile must be set.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>clientIdFile</b></td>
+        <td>string</td>
+        <td>
+          ClientIDFile is the path to the OAuth2 client identifier in the bridge container, typically a mounted Secret.
+The file is read again for each new access token.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>endpointParams</b></td>
+        <td>map[string]string</td>
+        <td>
+          EndpointParams are additional parameters sent to the token endpoint, such as audience.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>expiryBuffer</b></td>
+        <td>string</td>
+        <td>
+          ExpiryBuffer is how long before expiry an access token is renewed. Defaults to 5m.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>scopes</b></td>
+        <td>[]string</td>
+        <td>
+          Scopes are the optional scopes requested with the access token.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>timeout</b></td>
+        <td>string</td>
+        <td>
+          Timeout is the timeout for requests to the token endpoint. Defaults to 30s.<br/>
         </td>
         <td>false</td>
       </tr></tbody>

@@ -220,6 +220,10 @@ func (agent *Agent) Start() error {
 		PackagesStateProvider: nil,
 	}
 
+	if agent.config.OAuth2 != nil {
+		settings.HeaderFunc = newOAuth2HeaderFunc(agent.logger, agent.config.OAuth2)
+	}
+
 	if agent.config.Proxy != nil && agent.config.Proxy.URL != "" {
 		settings.ProxyURL = agent.config.Proxy.URL
 		settings.ProxyHeaders = agent.config.Proxy.Headers.ToHTTPHeader()
