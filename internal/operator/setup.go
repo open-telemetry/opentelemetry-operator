@@ -17,6 +17,7 @@ import (
 	configv1 "github.com/openshift/api/config/v1"
 	openshifttls "github.com/openshift/controller-runtime-common/pkg/tls"
 	"go.uber.org/zap/zapcore"
+	corev1 "k8s.io/api/core/v1"
 	k8sruntime "k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -57,6 +58,16 @@ func cacheByObject() map[client.Object]cache.ByObject {
 	endpointSlice, endpointSliceCache := apiserverendpoints.CacheByObject()
 	return map[client.Object]cache.ByObject{
 		endpointSlice: endpointSliceCache,
+	}
+}
+
+// clientOptions returns the client settings for the manager. Secrets are read directly from the API server,
+// because reading them through the cache requires permission to list and watch all Secrets.
+func clientOptions() client.Options {
+	return client.Options{
+		Cache: &client.CacheOptions{
+			DisableFor: []client.Object{&corev1.Secret{}},
+		},
 	}
 }
 
@@ -114,6 +125,7 @@ func SetupManager(cfg *config.Config, configFile string, opts zap.Options, schem
 			DefaultNamespaces: namespaces,
 			ByObject:          cacheByObject(),
 		},
+		Client: clientOptions(),
 	}
 
 	if leaderElection {
