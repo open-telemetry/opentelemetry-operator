@@ -1,0 +1,7 @@
+change_type: bug_fix
+component: target allocator
+note: Report the current number of unassigned targets in `opentelemetry_allocator_targets_unassigned`, including zero.
+issues: [6086]
+subtext: |
+  Previously the metric kept its last non-zero value after all targets were assigned, and counted only the targets
+  from the latest update.

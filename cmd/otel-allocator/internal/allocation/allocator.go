@@ -251,8 +251,8 @@ func (a *allocator) handleTargets(diff diff.Changes[target.ItemHash, *target.Ite
 	if unassignedTargets > 0 {
 		err := errors.Join(assignmentErrors...)
 		a.log.Info("Could not assign targets for some jobs", "targets", unassignedTargets, "error", err)
-		a.targetsUnassigned.Record(context.Background(), int64(unassignedTargets))
 	}
+	a.recordUnassignedTargets()
 }
 
 func (a *allocator) addTargetToTargetItems(tg *target.Item) error {
@@ -366,8 +366,24 @@ func (a *allocator) handleCollectors(diff diff.Changes[string, *Collector]) {
 	if unassignedTargets > 0 {
 		err := errors.Join(assignmentErrors...)
 		a.log.Info("Could not assign targets for some jobs", "targets", unassignedTargets, "error", err)
-		a.targetsUnassigned.Record(context.Background(), int64(unassignedTargets))
 	}
+	a.recordUnassignedTargets()
+}
+
+// recordUnassignedTargets records how many of the tracked targets have no collector. It must be called after
+// every reallocation, because the gauge keeps its last value until the next one is recorded.
+// Without collectors, the value is 0, as there is nothing to assign the targets to.
+// The caller of this method has to acquire a lock.
+func (a *allocator) recordUnassignedTargets() {
+	unassigned := 0
+	if len(a.collectors) > 0 {
+		for _, item := range a.targetItems {
+			if item.CollectorName == "" {
+				unassigned++
+			}
+		}
+	}
+	a.targetsUnassigned.Record(context.Background(), int64(unassigned))
 }
 
 const minChunkSize = 100 // for small target counts, it's not worth it to spawn a lot of goroutines
