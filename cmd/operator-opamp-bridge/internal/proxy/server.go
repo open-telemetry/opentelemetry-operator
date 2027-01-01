@@ -105,8 +105,21 @@ func (s *OpAMPProxy) onDisconnect(conn types.Connection) {
 	defer s.mux.Unlock()
 
 	for instanceId := range s.connections[conn] {
-		if hostName := s.agentsById[instanceId].GetHostname(); hostName != "" {
-			delete(s.agentsByHostName, hostName)
+		agent, ok := s.agentsById[instanceId]
+		if !ok {
+			continue
+		}
+		// The agent may have reconnected before this connection closed. Keep it
+		// in that case, because the newer message already moved it to a live
+		// connection.
+		if agent.GetConnection() != conn {
+			continue
+		}
+		if hostName := agent.GetHostname(); hostName != "" {
+			// A restarted pod can reuse a hostname for a new agent instance.
+			if hostInstanceID, ok := s.agentsByHostName[hostName]; ok && hostInstanceID == instanceId {
+				delete(s.agentsByHostName, hostName)
+			}
 		}
 		delete(s.agentsById, instanceId)
 	}
@@ -133,13 +146,15 @@ func (s *OpAMPProxy) onMessage(_ context.Context, conn types.Connection, msg *pr
 	s.mux.Lock()
 	if _, ok := s.agentsById[instanceId]; !ok {
 		s.agentsById[instanceId] = NewAgent(s.logger.WithValues("instanceId", instanceId.String()), instanceId, conn)
-		// Ensure the Agent's instance id is associated with the connection.
-		if s.connections[conn] == nil {
-			s.connections[conn] = map[uuid.UUID]bool{}
-		}
-		s.connections[conn][instanceId] = true
 		agentUpdated = true
 	}
+	// Track every connection the agent reports on, and remember the newest one,
+	// so a late disconnect of an older connection does not drop a live agent.
+	s.agentsById[instanceId].SetConnection(conn)
+	if s.connections[conn] == nil {
+		s.connections[conn] = map[uuid.UUID]bool{}
+	}
+	s.connections[conn][instanceId] = true
 	agentUpdated = s.agentsById[instanceId].UpdateStatus(msg, response) || agentUpdated
 	if hostName := s.agentsById[instanceId].GetHostname(); hostName != "" {
 		s.agentsByHostName[hostName] = instanceId

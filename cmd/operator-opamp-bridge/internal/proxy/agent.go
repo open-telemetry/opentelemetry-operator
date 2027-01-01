@@ -157,6 +157,22 @@ func (a *Agent) GetConfiguration() *protobufs.EffectiveConfig {
 	return a.effectiveConfig
 }
 
+// SetConnection records the connection that most recently delivered a message
+// for this agent. It also lets the proxy tell a live connection from an old
+// one that closes late.
+func (a *Agent) SetConnection(conn types.Connection) {
+	a.mux.Lock()
+	defer a.mux.Unlock()
+	a.conn = conn
+}
+
+// GetConnection returns the connection most recently associated with this agent.
+func (a *Agent) GetConnection() types.Connection {
+	a.mux.RLock()
+	defer a.mux.RUnlock()
+	return a.conn
+}
+
 func (a *Agent) GetHostname() string {
 	a.mux.RLock()
 	defer a.mux.RUnlock()

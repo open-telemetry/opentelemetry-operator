@@ -59,6 +59,48 @@ func TestOpAMPProxy_OnDisconnect(t *testing.T) {
 	assert.Empty(t, proxyServer.agentsByHostName, "agentsByHostName should be empty")
 }
 
+func TestOpAMPProxy_OnDisconnectKeepsReconnectedAgent(t *testing.T) {
+	logger := logr.Discard()
+	proxyServer := NewOpAMPProxy(logger, "localhost:4321")
+
+	instanceId := uuid.New()
+	oldConn := &mockConnection{}
+	newConn := &mockConnection{}
+	msg := agentMessage(instanceId, "pod-0")
+
+	proxyServer.onMessage(context.Background(), oldConn, msg)
+	// The agent reconnects before the old connection closes.
+	proxyServer.onMessage(context.Background(), newConn, msg)
+
+	proxyServer.onDisconnect(oldConn)
+
+	assert.Contains(t, proxyServer.agentsById, instanceId, "reconnected agent should stay known")
+	assert.Equal(t, instanceId, proxyServer.agentsByHostName["pod-0"], "hostname should still map to the agent")
+	assert.Empty(t, proxyServer.connections[oldConn], "closed connection should be forgotten")
+	assert.Len(t, proxyServer.connections, 1, "only the live connection should remain")
+	assert.True(t, proxyServer.connections[newConn][instanceId], "live connection should keep the agent")
+}
+
+func TestOpAMPProxy_OnDisconnectKeepsReusedHostname(t *testing.T) {
+	logger := logr.Discard()
+	proxyServer := NewOpAMPProxy(logger, "localhost:4321")
+
+	oldInstanceId := uuid.New()
+	newInstanceId := uuid.New()
+	oldConn := &mockConnection{}
+	newConn := &mockConnection{}
+
+	proxyServer.onMessage(context.Background(), oldConn, agentMessage(oldInstanceId, "pod-0"))
+	// A restarted pod reuses its hostname for a new agent instance.
+	proxyServer.onMessage(context.Background(), newConn, agentMessage(newInstanceId, "pod-0"))
+
+	proxyServer.onDisconnect(oldConn)
+
+	assert.NotContains(t, proxyServer.agentsById, oldInstanceId, "old agent should be removed")
+	assert.Contains(t, proxyServer.agentsById, newInstanceId, "new agent should stay known")
+	assert.Equal(t, newInstanceId, proxyServer.agentsByHostName["pod-0"], "hostname should map to the live agent")
+}
+
 func TestOpAMPProxy_GetConfigurations(t *testing.T) {
 	logger := logr.Discard()
 	endpoint := "localhost:4321"
@@ -104,6 +146,24 @@ func TestOpAMPProxy_GetAgentsByHostname(t *testing.T) {
 	assert.Equal(t, instanceId, id)
 }
 
+func agentMessage(instanceId uuid.UUID, hostname string) *protobufs.AgentToServer {
+	msg := &protobufs.AgentToServer{
+		InstanceUid: instanceId[:],
+		SequenceNum: 1,
+	}
+	if hostname != "" {
+		msg.AgentDescription = &protobufs.AgentDescription{
+			NonIdentifyingAttributes: []*protobufs.KeyValue{
+				{
+					Key:   "host.name",
+					Value: &protobufs.AnyValue{Value: &protobufs.AnyValue_StringValue{StringValue: hostname}},
+				},
+			},
+		}
+	}
+	return msg
+}
+
 func TestGetInstanceId(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -140,7 +200,9 @@ func TestGetInstanceId(t *testing.T) {
 	}
 }
 
-type mockConnection struct{}
+// mockConnection has a field so that distinct connections have distinct
+// addresses. Zero-size allocations may share an address.
+type mockConnection struct{ _ byte }
 
 // Connection implements types.Connection.
 func (*mockConnection) Connection() net.Conn {
