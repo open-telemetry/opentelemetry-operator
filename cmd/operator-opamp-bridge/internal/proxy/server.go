@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/go-logr/logr"
 	"github.com/google/uuid"
@@ -19,6 +20,13 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/open-telemetry/opentelemetry-operator/cmd/operator-opamp-bridge/internal/logger"
+)
+
+// A plain HTTP agent has no long-lived connection, so it is forgotten once it stops polling.
+// The OpAMP default polling interval is 30s.
+const (
+	httpAgentTimeout       = 5 * time.Minute
+	httpAgentCheckInterval = 30 * time.Second
 )
 
 type Server interface {
@@ -49,6 +57,10 @@ type OpAMPProxy struct {
 	agentsByHostName map[string]uuid.UUID
 	// connections map is required because that's the only way we know to remove an agent.
 	connections map[types.Connection]map[uuid.UUID]bool
+	// httpLastSeen holds the last message time of agents that use plain HTTP.
+	httpLastSeen map[uuid.UUID]time.Time
+	done         chan struct{}
+	stopOnce     sync.Once
 }
 
 func NewOpAMPProxy(l logr.Logger, endpoint string) *OpAMPProxy {
@@ -60,6 +72,8 @@ func NewOpAMPProxy(l logr.Logger, endpoint string) *OpAMPProxy {
 		agentsByHostName: map[string]uuid.UUID{},
 		connections:      map[types.Connection]map[uuid.UUID]bool{},
 		updatesChan:      make(chan struct{}, 1),
+		httpLastSeen:     map[uuid.UUID]time.Time{},
+		done:             make(chan struct{}),
 	}
 }
 
@@ -68,15 +82,7 @@ func (s *OpAMPProxy) Start() error {
 		Settings: server.Settings{
 			CustomCapabilities: []string{},
 			Callbacks: types.Callbacks{
-				OnConnecting: func(*http.Request) types.ConnectionResponse {
-					return types.ConnectionResponse{
-						Accept: true,
-						ConnectionCallbacks: types.ConnectionCallbacks{
-							OnMessage:         s.onMessage,
-							OnConnectionClose: s.onDisconnect,
-						},
-					}
-				},
+				OnConnecting: s.onConnecting,
 			},
 		},
 		ListenEndpoint: s.endpoint,
@@ -93,11 +99,89 @@ func (s *OpAMPProxy) Start() error {
 	// }
 	// settings.TLSConfig = tlsConfig
 	s.logger.Info("starting opamp server", "address", s.endpoint)
-	return s.OpAMPServer.Start(settings)
+	if err := s.OpAMPServer.Start(settings); err != nil {
+		return err
+	}
+	go s.expireHTTPAgentsLoop()
+	return nil
 }
 
 func (s *OpAMPProxy) Stop(ctx context.Context) error {
+	s.stopOnce.Do(func() { close(s.done) })
 	return s.OpAMPServer.Stop(ctx)
+}
+
+func (s *OpAMPProxy) onConnecting(req *http.Request) types.ConnectionResponse {
+	callbacks := types.ConnectionCallbacks{
+		OnMessage:         s.onMessage,
+		OnConnectionClose: s.onDisconnect,
+	}
+	// opamp-go uses the content type to tell a plain HTTP request from a WebSocket upgrade.
+	if req.Header.Get("Content-Type") == "application/x-protobuf" {
+		callbacks.OnMessage = s.onHTTPMessage
+		callbacks.OnConnectionClose = s.onHTTPRequestDone
+	}
+	return types.ConnectionResponse{Accept: true, ConnectionCallbacks: callbacks}
+}
+
+func (s *OpAMPProxy) onHTTPMessage(ctx context.Context, conn types.Connection, msg *protobufs.AgentToServer) *protobufs.ServerToAgent {
+	response := s.onMessage(ctx, conn, msg)
+	instanceId, err := getInstanceId(msg)
+	if err != nil {
+		return response
+	}
+	s.mux.Lock()
+	defer s.mux.Unlock()
+	if msg.AgentDisconnect != nil {
+		s.removeAgent(instanceId)
+	} else {
+		s.httpLastSeen[instanceId] = time.Now()
+	}
+	return response
+}
+
+// onHTTPRequestDone runs after every plain HTTP request. The agent is still there.
+func (s *OpAMPProxy) onHTTPRequestDone(conn types.Connection) {
+	s.mux.Lock()
+	defer s.mux.Unlock()
+	delete(s.connections, conn)
+}
+
+func (s *OpAMPProxy) expireHTTPAgentsLoop() {
+	ticker := time.NewTicker(httpAgentCheckInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-s.done:
+			return
+		case now := <-ticker.C:
+			s.expireHTTPAgents(now)
+		}
+	}
+}
+
+func (s *OpAMPProxy) expireHTTPAgents(now time.Time) {
+	s.mux.Lock()
+	defer s.mux.Unlock()
+	for instanceId, seen := range s.httpLastSeen {
+		if now.Sub(seen) > httpAgentTimeout {
+			s.removeAgent(instanceId)
+		}
+	}
+}
+
+// removeAgent must be called with s.mux held.
+func (s *OpAMPProxy) removeAgent(instanceId uuid.UUID) {
+	delete(s.httpLastSeen, instanceId)
+	agent, ok := s.agentsById[instanceId]
+	if !ok {
+		return
+	}
+	if hostName := agent.GetHostname(); s.agentsByHostName[hostName] == instanceId {
+		delete(s.agentsByHostName, hostName)
+	}
+	delete(s.agentsById, instanceId)
+	s.signalUpdate()
 }
 
 func (s *OpAMPProxy) onDisconnect(conn types.Connection) {
@@ -105,7 +189,11 @@ func (s *OpAMPProxy) onDisconnect(conn types.Connection) {
 	defer s.mux.Unlock()
 
 	for instanceId := range s.connections[conn] {
-		if hostName := s.agentsById[instanceId].GetHostname(); hostName != "" {
+		agent, ok := s.agentsById[instanceId]
+		if !ok {
+			continue
+		}
+		if hostName := agent.GetHostname(); hostName != "" {
 			delete(s.agentsByHostName, hostName)
 		}
 		delete(s.agentsById, instanceId)
@@ -131,6 +219,7 @@ func (s *OpAMPProxy) onMessage(_ context.Context, conn types.Connection, msg *pr
 
 	agentUpdated := false
 	s.mux.Lock()
+	delete(s.httpLastSeen, instanceId)
 	if _, ok := s.agentsById[instanceId]; !ok {
 		s.agentsById[instanceId] = NewAgent(s.logger.WithValues("instanceId", instanceId.String()), instanceId, conn)
 		// Ensure the Agent's instance id is associated with the connection.
