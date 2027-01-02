@@ -174,6 +174,9 @@ func TestUpdateCollectorStatusDaemonsetMode(t *testing.T) {
 		},
 		Spec: v1beta1.OpenTelemetryCollectorSpec{
 			Mode: v1beta1.ModeDaemonSet,
+			OpenTelemetryCommonFields: v1beta1.OpenTelemetryCommonFields{
+				Image: "otel/opentelemetry-collector:0.120.0",
+			},
 		},
 	}
 
@@ -182,6 +185,9 @@ func TestUpdateCollectorStatusDaemonsetMode(t *testing.T) {
 
 	assert.Equal(t, int32(1), changed.Status.Scale.Replicas, "expected replicas to be 1")
 	assert.Equal(t, "1/1", changed.Status.Scale.StatusReplicas, "expected status replicas to be 1/1")
-	assert.Contains(t, changed.Status.Scale.Selector, "customLabel=customValue", "expected selector to contain customlabel=customValue")
+	assert.Contains(t, changed.Status.Scale.Selector, "app.kubernetes.io/component=opentelemetry-collector")
+	assert.Contains(t, changed.Status.Scale.Selector, "app.kubernetes.io/instance=default.test-daemonset")
+	assert.NotContains(t, changed.Status.Scale.Selector, "customLabel")
+	assert.NotContains(t, changed.Status.Scale.Selector, "app.kubernetes.io/version")
 	assert.Equal(t, "app:latest", changed.Status.Image, "expected image to be app:latest")
 }
