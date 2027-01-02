@@ -162,6 +162,8 @@ spec:
                         type: object
                       type: array
                       x-kubernetes-list-type: atomic
+                    hostCgroupNamespace:
+                      type: boolean
                     image:
                       type: string
                     imagePullPolicy:
@@ -588,6 +590,14 @@ spec:
                               type: array
                               x-kubernetes-list-type: atomic
                           type: object
+                        cgroupOptions:
+                          properties:
+                            mountMode:
+                              enum:
+                              - ReadOnly
+                              - ReadWrite
+                              type: string
+                          type: object
                         privileged:
                           type: boolean
                         procMount:
@@ -617,6 +627,27 @@ spec:
                           properties:
                             localhostProfile:
                               type: string
+                            oci:
+                              properties:
+                                baseProfile:
+                                  properties:
+                                    localhostProfile:
+                                      type: string
+                                    type:
+                                      enum:
+                                      - Localhost
+                                      - RuntimeDefault
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - type
+                                  type: object
+                                ref:
+                                  minLength: 1
+                                  type: string
+                              required:
+                              - ref
+                              type: object
                             type:
                               type: string
                           required:
@@ -1518,6 +1549,8 @@ spec:
                         type: object
                       type: array
                       x-kubernetes-list-type: atomic
+                    hostCgroupNamespace:
+                      type: boolean
                     image:
                       type: string
                     imagePullPolicy:
@@ -1944,6 +1977,14 @@ spec:
                               type: array
                               x-kubernetes-list-type: atomic
                           type: object
+                        cgroupOptions:
+                          properties:
+                            mountMode:
+                              enum:
+                              - ReadOnly
+                              - ReadWrite
+                              type: string
+                          type: object
                         privileged:
                           type: boolean
                         procMount:
@@ -1973,6 +2014,27 @@ spec:
                           properties:
                             localhostProfile:
                               type: string
+                            oci:
+                              properties:
+                                baseProfile:
+                                  properties:
+                                    localhostProfile:
+                                      type: string
+                                    type:
+                                      enum:
+                                      - Localhost
+                                      - RuntimeDefault
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - type
+                                  type: object
+                                ref:
+                                  minLength: 1
+                                  type: string
+                              required:
+                              - ref
+                              type: object
                             type:
                               type: string
                           required:
@@ -2553,6 +2615,27 @@ spec:
                     properties:
                       localhostProfile:
                         type: string
+                      oci:
+                        properties:
+                          baseProfile:
+                            properties:
+                              localhostProfile:
+                                type: string
+                              type:
+                                enum:
+                                - Localhost
+                                - RuntimeDefault
+                                minLength: 1
+                                type: string
+                            required:
+                            - type
+                            type: object
+                          ref:
+                            minLength: 1
+                            type: string
+                        required:
+                        - ref
+                        type: object
                       type:
                         type: string
                     required:
@@ -3044,6 +3127,14 @@ spec:
                         type: array
                         x-kubernetes-list-type: atomic
                     type: object
+                  cgroupOptions:
+                    properties:
+                      mountMode:
+                        enum:
+                        - ReadOnly
+                        - ReadWrite
+                        type: string
+                    type: object
                   privileged:
                     type: boolean
                   procMount:
@@ -3073,6 +3164,27 @@ spec:
                     properties:
                       localhostProfile:
                         type: string
+                      oci:
+                        properties:
+                          baseProfile:
+                            properties:
+                              localhostProfile:
+                                type: string
+                              type:
+                                enum:
+                                - Localhost
+                                - RuntimeDefault
+                                minLength: 1
+                                type: string
+                            required:
+                            - type
+                            type: object
+                          ref:
+                            minLength: 1
+                            type: string
+                        required:
+                        - ref
+                        type: object
                       type:
                         type: string
                     required:
@@ -3613,6 +3725,8 @@ spec:
                           required:
                           - spec
                           type: object
+                      required:
+                      - volumeClaimTemplate
                       type: object
                     fc:
                       properties:
@@ -3752,7 +3866,6 @@ spec:
                           type: string
                       required:
                       - iqn
-                      - lun
                       - targetPortal
                       type: object
                     name:
@@ -4079,8 +4192,8 @@ spec:
                           type: string
                       required:
                       - gateway
-                      - secretRef
                       - system
+                      - volumeName
                       type: object
                     secret:
                       properties:
@@ -4131,6 +4244,8 @@ spec:
                           type: string
                         volumeNamespace:
                           type: string
+                      required:
+                      - volumeName
                       type: object
                     vsphereVolume:
                       properties:

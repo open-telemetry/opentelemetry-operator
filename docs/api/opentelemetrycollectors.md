@@ -485,7 +485,7 @@ A single application container that you want to run within a pod.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the container specified as a DNS_LABEL.
+          name of the container specified as a DNS_LABEL.
 Each container in a pod must have a unique name (DNS_LABEL).
 Cannot be updated.<br/>
         </td>
@@ -494,7 +494,7 @@ Cannot be updated.<br/>
         <td><b>args</b></td>
         <td>[]string</td>
         <td>
-          Arguments to the entrypoint.
+          args are the arguments to the entrypoint.
 The container image's CMD is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -508,7 +508,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Entrypoint array. Not executed within a shell.
+          command is the entrypoint array. Not executed within a shell.
 The container image's ENTRYPOINT is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -522,7 +522,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindex">env</a></b></td>
         <td>[]object</td>
         <td>
-          List of environment variables to set in the container.
+          env is the list of environment variables to set in the container.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -530,7 +530,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvfromindex">envFrom</a></b></td>
         <td>[]object</td>
         <td>
-          List of sources to populate environment variables in the container.
+          envFrom is the list of sources to populate environment variables in the container.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 When a key exists in multiple
 sources, the value associated with the last source will take precedence.
@@ -539,10 +539,29 @@ Cannot be updated.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>hostCgroupNamespace</b></td>
+        <td>boolean</td>
+        <td>
+          hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+If true, the container shares the cgroup namespace with the host, so cgroups
+other than the container's own cgroup are visible to the container.
+If false, a new cgroup namespace rooted at the container's own cgroup is created
+for the container.
+If unset, the container runtime selects the behavior.
+Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+unless securityContext.privileged is true.
+Must not be set when spec.os.name is windows.
+The runtime handler must support cgroup namespaces, otherwise the container will
+fail to start.
+Cannot be updated.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>image</b></td>
         <td>string</td>
         <td>
-          Container image name.
+          image is the container image name.
 More info: https://kubernetes.io/docs/concepts/containers/images
 This field is optional to allow higher level config management to default or override
 container images in workload controllers like Deployments and StatefulSets.<br/>
@@ -552,7 +571,7 @@ container images in workload controllers like Deployments and StatefulSets.<br/>
         <td><b>imagePullPolicy</b></td>
         <td>string</td>
         <td>
-          Image pull policy.
+          imagePullPolicy is the image pull policy.
 One of Always, Never, IfNotPresent.
 Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 Cannot be updated.
@@ -563,7 +582,7 @@ More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycle">lifecycle</a></b></td>
         <td>object</td>
         <td>
-          Actions that the management system should take in response to container lifecycle events.
+          lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -571,7 +590,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobe">livenessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container liveness.
+          livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -581,7 +600,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexportsindex">ports</a></b></td>
         <td>[]object</td>
         <td>
-          List of ports to expose from the container. Not specifying a port here
+          ports is the list of ports to expose from the container. Not specifying a port here
 DOES NOT prevent that port from being exposed. Any port which is
 listening on the default "0.0.0.0" address inside a container will be
 accessible from the network.
@@ -594,7 +613,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobe">readinessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container service readiness.
+          readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -604,7 +623,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexresizepolicyindex">resizePolicy</a></b></td>
         <td>[]object</td>
         <td>
-          Resources resize policy for the container.
+          resizePolicy is the resize policy for the container.
 This field cannot be set on ephemeral containers.<br/>
         </td>
         <td>false</td>
@@ -612,7 +631,7 @@ This field cannot be set on ephemeral containers.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexresources">resources</a></b></td>
         <td>object</td>
         <td>
-          Compute Resources required by this container.
+          resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
@@ -621,7 +640,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          RestartPolicy defines the restart behavior of individual containers in a pod.
+          restartPolicy defines the restart behavior of individual containers in a pod.
 This overrides the pod-level restart policy. When this field is not specified,
 the restart behavior is defined by the Pod's restart policy and the container type.
 Additionally, setting the RestartPolicy as "Always" for the init container will
@@ -642,7 +661,7 @@ completed.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexrestartpolicyrulesindex">restartPolicyRules</a></b></td>
         <td>[]object</td>
         <td>
-          Represents a list of rules to be checked to determine if the
+          restartPolicyRules represents a list of rules to be checked to determine if the
 container should be restarted on exit. The rules are evaluated in
 order. Once a rule matches a container exit condition, the remaining
 rules are ignored. If no rule matches the container exit condition,
@@ -659,7 +678,7 @@ even it if matches the Pod's RestartPolicy.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontext">securityContext</a></b></td>
         <td>object</td>
         <td>
-          SecurityContext defines the security options the container should be run with.
+          securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/<br/>
         </td>
@@ -668,7 +687,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobe">startupProbe</a></b></td>
         <td>object</td>
         <td>
-          StartupProbe indicates that the Pod has successfully initialized.
+          startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -681,7 +700,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>stdin</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a buffer for stdin in the container runtime. If this
+          stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 is not set, reads from stdin in the container will always result in EOF.
 Default is false.<br/>
         </td>
@@ -690,7 +709,7 @@ Default is false.<br/>
         <td><b>stdinOnce</b></td>
         <td>boolean</td>
         <td>
-          Whether the container runtime should close the stdin channel after it has been opened by
+          stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 a single attach. When stdin is true the stdin stream will remain open across multiple attach
 sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -703,7 +722,7 @@ Default is false<br/>
         <td><b>terminationMessagePath</b></td>
         <td>string</td>
         <td>
-          Optional: Path at which the file to which the container's termination message
+          terminationMessagePath is the optional path at which the file to which the container's termination message
 will be written is mounted into the container's filesystem.
 Message written is intended to be brief final status, such as an assertion failure message.
 Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -716,7 +735,7 @@ Cannot be updated.<br/>
         <td><b>terminationMessagePolicy</b></td>
         <td>string</td>
         <td>
-          Indicate how the termination message should be populated. File will use the contents of
+          terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 terminationMessagePath to populate the container status message on both success and failure.
 FallbackToLogsOnError will use the last chunk of container log output if the termination
 message file is empty and the container exited with an error.
@@ -729,7 +748,7 @@ Cannot be updated.<br/>
         <td><b>tty</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+          tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 Default is false.<br/>
         </td>
         <td>false</td>
@@ -744,7 +763,7 @@ Default is false.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexvolumemountsindex">volumeMounts</a></b></td>
         <td>[]object</td>
         <td>
-          Pod volumes to mount into the container's filesystem.
+          volumeMounts are the pod volumes to mount into the container's filesystem.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -752,7 +771,7 @@ Cannot be updated.<br/>
         <td><b>workingDir</b></td>
         <td>string</td>
         <td>
-          Container's working directory.
+          workingDir is the Container's working directory.
 If not specified, the container runtime's default will be used, which
 might be configured in the container image.
 Cannot be updated.<br/>
@@ -782,7 +801,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -790,7 +809,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -805,7 +824,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -817,7 +836,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -832,14 +851,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -847,7 +866,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -855,7 +874,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -863,7 +882,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -875,7 +894,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -890,7 +909,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -898,7 +917,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -911,7 +930,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -923,7 +942,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -939,14 +958,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -958,7 +977,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -974,7 +993,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -983,7 +1002,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -991,14 +1010,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -1018,7 +1037,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -1034,21 +1053,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1060,7 +1080,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -1075,14 +1095,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -1095,7 +1115,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1122,14 +1142,14 @@ EnvFromSource represents the source of a set of ConfigMaps or Secrets
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvfromindexconfigmapref">configMapRef</a></b></td>
         <td>object</td>
         <td>
-          The ConfigMap to select from<br/>
+          configMapRef is the ConfigMap to select from<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>prefix</b></td>
         <td>string</td>
         <td>
-          Optional text to prepend to the name of each environment variable.
+          prefix is the text to prepend to the name of each environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>false</td>
@@ -1137,7 +1157,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvfromindexsecretref">secretRef</a></b></td>
         <td>object</td>
         <td>
-          The Secret to select from<br/>
+          secretRef is the Secret to select from<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1149,7 +1169,7 @@ May consist of any printable ASCII characters except '='.<br/>
 
 
 
-The ConfigMap to select from
+configMapRef is the ConfigMap to select from
 
 <table>
     <thead>
@@ -1164,7 +1184,7 @@ The ConfigMap to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -1177,7 +1197,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap must be defined<br/>
+          optional specifies whether the ConfigMap must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1189,7 +1209,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-The Secret to select from
+secretRef is the Secret to select from
 
 <table>
     <thead>
@@ -1204,7 +1224,7 @@ The Secret to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -1217,7 +1237,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret must be defined<br/>
+          optional specifies whether the Secret must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1229,7 +1249,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Actions that the management system should take in response to container lifecycle events.
+lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.
 
 <table>
@@ -1245,7 +1265,7 @@ Cannot be updated.
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststart">postStart</a></b></td>
         <td>object</td>
         <td>
-          PostStart is called immediately after a container is created. If the handler fails,
+          postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks<br/>
@@ -1255,7 +1275,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestop">preStop</a></b></td>
         <td>object</td>
         <td>
-          PreStop is called immediately before a container is terminated due to an
+          preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -1270,7 +1290,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b>stopSignal</b></td>
         <td>string</td>
         <td>
-          StopSignal defines which signal will be sent to a container when it is being stopped.
+          stopSignal defines which signal will be sent to a container when it is being stopped.
 If not specified, the default is defined by the container runtime in use.
 StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
         </td>
@@ -1284,7 +1304,7 @@ StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
 
 
 
-PostStart is called immediately after a container is created. If the handler fails,
+postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -1302,30 +1322,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststartexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststarthttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststartsleep">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststarttcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1337,7 +1357,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -1352,7 +1372,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -1368,7 +1388,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -1383,7 +1403,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -1392,7 +1412,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -1400,21 +1420,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststarthttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -1422,7 +1442,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -1450,7 +1470,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -1458,7 +1478,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -1470,7 +1490,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -1485,7 +1505,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -1499,9 +1519,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -1516,7 +1536,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -1525,7 +1545,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1537,7 +1557,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-PreStop is called immediately before a container is terminated due to an
+preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -1560,30 +1580,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestopexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestophttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestopsleep">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestoptcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1595,7 +1615,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -1610,7 +1630,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -1626,7 +1646,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -1641,7 +1661,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -1650,7 +1670,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -1658,21 +1678,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestophttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -1680,7 +1700,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -1708,7 +1728,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -1716,7 +1736,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -1728,7 +1748,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -1743,7 +1763,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -1757,9 +1777,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -1774,7 +1794,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -1783,7 +1803,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1795,7 +1815,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-Periodic probe of container liveness.
+livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -1813,14 +1833,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobeexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -1830,21 +1850,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobegrpc">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobehttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -1854,7 +1874,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -1864,7 +1884,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -1874,14 +1894,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobetcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -1899,7 +1919,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -1915,7 +1935,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -1930,7 +1950,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -1946,7 +1966,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -1961,7 +1981,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -1980,7 +2000,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -1997,7 +2017,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -2012,7 +2032,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -2021,7 +2041,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -2029,21 +2049,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobehttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -2051,7 +2071,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -2079,7 +2099,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -2087,7 +2107,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -2099,7 +2119,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -2114,7 +2134,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -2123,7 +2143,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2150,7 +2170,7 @@ ContainerPort represents a network port in a single container.
         <td><b>containerPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the pod's IP address.
+          containerPort is the number of port to expose on the pod's IP address.
 This must be a valid port number, 0 < x < 65536.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -2160,14 +2180,14 @@ This must be a valid port number, 0 < x < 65536.<br/>
         <td><b>hostIP</b></td>
         <td>string</td>
         <td>
-          What host IP to bind the external port to.<br/>
+          hostIP is the host IP to bind the external port to.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the host.
+          hostPort is the number of port to expose on the host.
 If specified, this must be a valid port number, 0 < x < 65536.
 If HostNetwork is specified, this must match ContainerPort.
 Most containers do not need this.<br/>
@@ -2179,7 +2199,7 @@ Most containers do not need this.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
+          name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 named port in a pod must have a unique name. Name for the port that can be
 referred to by services.<br/>
         </td>
@@ -2188,7 +2208,7 @@ referred to by services.<br/>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol for port. Must be UDP, TCP, or SCTP.
+          protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 Defaults to "TCP".<br/>
           <br/>
             <i>Default</i>: TCP<br/>
@@ -2203,7 +2223,7 @@ Defaults to "TCP".<br/>
 
 
 
-Periodic probe of container service readiness.
+readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -2221,14 +2241,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobeexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -2238,21 +2258,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobegrpc">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobehttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -2262,7 +2282,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -2272,7 +2292,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -2282,14 +2302,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobetcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -2307,7 +2327,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -2323,7 +2343,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -2338,7 +2358,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -2354,7 +2374,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -2369,7 +2389,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -2388,7 +2408,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -2405,7 +2425,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -2420,7 +2440,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -2429,7 +2449,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -2437,21 +2457,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobehttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -2459,7 +2479,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -2487,7 +2507,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -2495,7 +2515,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -2507,7 +2527,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -2522,7 +2542,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -2531,7 +2551,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2558,7 +2578,7 @@ ContainerResizePolicy represents resource resize policy for the container.
         <td><b>resourceName</b></td>
         <td>string</td>
         <td>
-          Name of the resource to which this resource resize policy applies.
+          resourceName is the name of the resource to which this resource resize policy applies.
 Supported values: cpu, memory.<br/>
         </td>
         <td>true</td>
@@ -2566,7 +2586,7 @@ Supported values: cpu, memory.<br/>
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          Restart policy to apply when specified resource is resized.
+          restartPolicy is the restart policy to apply when specified resource is resized.
 If not specified, it defaults to NotRequired.<br/>
         </td>
         <td>true</td>
@@ -2579,7 +2599,7 @@ If not specified, it defaults to NotRequired.<br/>
 
 
 
-Compute Resources required by this container.
+resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 
@@ -2596,11 +2616,8 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexresourcesclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -2609,15 +2626,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -2647,7 +2668,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -2656,7 +2677,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -2685,7 +2706,7 @@ ContainerRestartRule describes how a container exit is handled.
         <td><b>action</b></td>
         <td>string</td>
         <td>
-          Specifies the action taken on a container exit if the requirements
+          action specifies the action taken on a container exit if the requirements
 are satisfied. The only possible value is "Restart" to restart the
 container.<br/>
         </td>
@@ -2694,7 +2715,7 @@ container.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexrestartpolicyrulesindexexitcodes">exitCodes</a></b></td>
         <td>object</td>
         <td>
-          Represents the exit codes to check on container exits.<br/>
+          exitCodes represents the exit codes to check on container exits.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2706,7 +2727,7 @@ container.<br/>
 
 
 
-Represents the exit codes to check on container exits.
+exitCodes represents the exit codes to check on container exits.
 
 <table>
     <thead>
@@ -2721,7 +2742,7 @@ Represents the exit codes to check on container exits.
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents the relationship between the container exit code(s) and the
+          operator represents the relationship between the container exit code(s) and the
 specified values. Possible values are:
 - In: the requirement is satisfied if the container exit code is in the
   set of specified values.
@@ -2733,7 +2754,7 @@ specified values. Possible values are:
         <td><b>values</b></td>
         <td>[]integer</td>
         <td>
-          Specifies the set of values to check for container exit codes.
+          values specifies the set of values to check for container exit codes.
 At most 255 elements are allowed.<br/>
         </td>
         <td>false</td>
@@ -2746,7 +2767,7 @@ At most 255 elements are allowed.<br/>
 
 
 
-SecurityContext defines the security options the container should be run with.
+securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
 
@@ -2763,7 +2784,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -2785,16 +2806,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextcapabilities">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextcgroupoptions">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -2814,7 +2846,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -2823,7 +2855,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -2836,7 +2868,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -2848,7 +2880,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -2861,7 +2893,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -2872,7 +2904,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -2882,7 +2914,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -2940,7 +2972,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -2957,14 +2989,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.additionalContainers[index].securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecadditionalcontainersindexsecuritycontext)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -2976,7 +3047,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -2995,28 +3066,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3028,7 +3099,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -3051,7 +3122,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -3064,6 +3139,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.additionalContainers[index].securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.additionalContainers[index].securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -3073,7 +3254,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -3091,7 +3272,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -3100,14 +3281,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -3117,7 +3298,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -3132,7 +3313,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
 
 
 
-StartupProbe indicates that the Pod has successfully initialized.
+startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -3153,14 +3334,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobeexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -3170,21 +3351,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobegrpc">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobehttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -3194,7 +3375,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -3204,7 +3385,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -3214,14 +3395,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobetcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -3239,7 +3420,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -3255,7 +3436,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -3270,7 +3451,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -3286,7 +3467,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -3301,7 +3482,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -3320,7 +3501,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -3337,7 +3518,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -3352,7 +3533,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -3361,7 +3542,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -3369,21 +3550,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobehttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -3391,7 +3572,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -3419,7 +3600,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -3427,7 +3608,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -3439,7 +3620,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -3454,7 +3635,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -3463,7 +3644,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3524,14 +3705,14 @@ VolumeMount describes a mounting of a Volume within a container.
         <td><b>mountPath</b></td>
         <td>string</td>
         <td>
-          Path within the container at which the volume should be mounted.<br/>
+          mountPath is the path within the container at which the volume should be mounted.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          This must match the Name of a Volume.<br/>
+          name must match the Name of a Volume.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -3562,7 +3743,7 @@ When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must
         <td><b>readOnly</b></td>
         <td>boolean</td>
         <td>
-          Mounted read-only if true, read-write otherwise (false or unspecified).
+          readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 Defaults to false.<br/>
         </td>
         <td>false</td>
@@ -3570,7 +3751,7 @@ Defaults to false.<br/>
         <td><b>recursiveReadOnly</b></td>
         <td>string</td>
         <td>
-          RecursiveReadOnly specifies whether read-only mounts should be handled
+          recursiveReadOnly specifies whether read-only mounts should be handled
 recursively.
 
 If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -3592,7 +3773,7 @@ If this field is not specified, it is treated as an equivalent of Disabled.<br/>
         <td><b>subPath</b></td>
         <td>string</td>
         <td>
-          Path within the volume from which the container's volume should be mounted.
+          subPath is the path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).<br/>
         </td>
         <td>false</td>
@@ -3600,7 +3781,7 @@ Defaults to "" (volume's root).<br/>
         <td><b>subPathExpr</b></td>
         <td>string</td>
         <td>
-          Expanded path within the volume from which the container's volume should be mounted.
+          subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 Defaults to "" (volume's root).
 SubPathExpr and SubPath are mutually exclusive.<br/>
@@ -3630,21 +3811,21 @@ If specified, indicates the pod's scheduling constraints
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinity">nodeAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes node affinity scheduling rules for the pod.<br/>
+          nodeAffinity describes node affinity scheduling rules for the pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinity">podAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinity">podAntiAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3656,7 +3837,7 @@ If specified, indicates the pod's scheduling constraints
 
 
 
-Describes node affinity scheduling rules for the pod.
+nodeAffinity describes node affinity scheduling rules for the pod.
 
 <table>
     <thead>
@@ -3671,7 +3852,7 @@ Describes node affinity scheduling rules for the pod.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindex">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -3686,7 +3867,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecution">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -3718,14 +3899,14 @@ An empty preferred scheduling term matches all objects with implicit weight 0
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreference">preference</a></b></td>
         <td>object</td>
         <td>
-          A node selector term, associated with the corresponding weight.<br/>
+          preference is a node selector term, associated with the corresponding weight.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>weight</b></td>
         <td>integer</td>
         <td>
-          Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
+          weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -3739,7 +3920,7 @@ An empty preferred scheduling term matches all objects with implicit weight 0
 
 
 
-A node selector term, associated with the corresponding weight.
+preference is a node selector term, associated with the corresponding weight.
 
 <table>
     <thead>
@@ -3754,14 +3935,14 @@ A node selector term, associated with the corresponding weight.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchexpressionsindex">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchfieldsindex">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3789,14 +3970,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -3804,7 +3985,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -3836,14 +4017,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -3851,7 +4032,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -3867,7 +4048,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-If the affinity requirements specified by this field are not met at
+requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -3886,7 +4067,8 @@ may or may not try to eventually evict the pod from its node.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindex">nodeSelectorTerms</a></b></td>
         <td>[]object</td>
         <td>
-          Required. A list of node selector terms. The terms are ORed.<br/>
+          nodeSelectorTerms is a list of node selector terms. The terms are ORed.
+Required. A list of node selector terms. The terms are ORed.<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -3915,14 +4097,14 @@ The TopologySelectorTerm type implements a subset of the NodeSelectorTerm.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchexpressionsindex">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchfieldsindex">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3950,14 +4132,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -3965,7 +4147,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -3997,14 +4179,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -4012,7 +4194,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -4028,7 +4210,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -4043,7 +4225,7 @@ Describes pod affinity scheduling rules (e.g. co-locate this pod in the same nod
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindex">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -4058,7 +4240,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinityrequiredduringschedulingignoredduringexecutionindex">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -4091,7 +4273,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -4113,7 +4295,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -4128,7 +4310,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -4139,7 +4322,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -4147,7 +4330,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -4161,7 +4344,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -4175,7 +4358,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -4201,7 +4384,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -4284,7 +4467,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -4390,7 +4573,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -4401,7 +4585,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -4409,7 +4593,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -4423,7 +4607,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -4437,7 +4621,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -4463,7 +4647,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -4546,7 +4730,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -4632,7 +4816,7 @@ merge patch.<br/>
 
 
 
-Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -4647,7 +4831,7 @@ Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindex">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the anti-affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -4662,7 +4846,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindex">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the anti-affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the anti-affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the anti-affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -4695,7 +4879,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -4717,7 +4901,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -4732,7 +4916,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -4743,7 +4928,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -4751,7 +4936,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -4765,7 +4950,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -4779,7 +4964,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -4805,7 +4990,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -4888,7 +5073,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -4994,7 +5179,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -5005,7 +5191,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -5013,7 +5199,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -5027,7 +5213,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -5041,7 +5227,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -5067,7 +5253,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -5150,7 +5336,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -5887,15 +6073,14 @@ This is only applicable to Deployment mode.
         <td><b><a href="#opentelemetrycollectorspecdeploymentupdatestrategyrollingupdate">rollingUpdate</a></b></td>
         <td>object</td>
         <td>
-          Rolling update config params. Present only if DeploymentStrategyType =
-RollingUpdate.<br/>
+          rollingUpdate config params. Present only if type = RollingUpdate.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.<br/>
+          type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -5907,8 +6092,7 @@ RollingUpdate.<br/>
 
 
 
-Rolling update config params. Present only if DeploymentStrategyType =
-RollingUpdate.
+rollingUpdate config params. Present only if type = RollingUpdate.
 
 <table>
     <thead>
@@ -5923,8 +6107,7 @@ RollingUpdate.
         <td><b>maxSurge</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of pods that can be scheduled above the desired number of
-pods.
+          maxSurge is the maximum number of pods that can be scheduled above the desired number of pods.
 Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 This can not be 0 if MaxUnavailable is 0.
 Absolute number is calculated from percentage by rounding up.
@@ -5940,7 +6123,7 @@ at any time during the update is at most 130% of desired pods.<br/>
         <td><b>maxUnavailable</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of pods that can be unavailable during the update.
+          maxUnavailable is the maximum number of pods that can be unavailable during the update.
 Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 Absolute number is calculated from percentage by rounding down.
 This can not be 0 if MaxSurge is 0.
@@ -5976,7 +6159,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -5984,7 +6167,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -5999,7 +6182,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6011,7 +6194,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -6026,14 +6209,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -6041,7 +6224,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -6049,7 +6232,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -6057,7 +6240,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6069,7 +6252,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -6084,7 +6267,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -6092,7 +6275,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6105,7 +6288,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6117,7 +6300,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -6133,14 +6316,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6152,7 +6335,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -6168,7 +6351,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -6177,7 +6360,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -6185,14 +6368,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -6212,7 +6395,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -6228,21 +6411,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6254,7 +6438,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -6269,14 +6453,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6289,7 +6473,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6316,14 +6500,14 @@ EnvFromSource represents the source of a set of ConfigMaps or Secrets
         <td><b><a href="#opentelemetrycollectorspecenvfromindexconfigmapref">configMapRef</a></b></td>
         <td>object</td>
         <td>
-          The ConfigMap to select from<br/>
+          configMapRef is the ConfigMap to select from<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>prefix</b></td>
         <td>string</td>
         <td>
-          Optional text to prepend to the name of each environment variable.
+          prefix is the text to prepend to the name of each environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>false</td>
@@ -6331,7 +6515,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b><a href="#opentelemetrycollectorspecenvfromindexsecretref">secretRef</a></b></td>
         <td>object</td>
         <td>
-          The Secret to select from<br/>
+          secretRef is the Secret to select from<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6343,7 +6527,7 @@ May consist of any printable ASCII characters except '='.<br/>
 
 
 
-The ConfigMap to select from
+configMapRef is the ConfigMap to select from
 
 <table>
     <thead>
@@ -6358,7 +6542,7 @@ The ConfigMap to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6371,7 +6555,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap must be defined<br/>
+          optional specifies whether the ConfigMap must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6383,7 +6567,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-The Secret to select from
+secretRef is the Secret to select from
 
 <table>
     <thead>
@@ -6398,7 +6582,7 @@ The Secret to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -6411,7 +6595,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret must be defined<br/>
+          optional specifies whether the Secret must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6592,7 +6776,7 @@ A single application container that you want to run within a pod.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the container specified as a DNS_LABEL.
+          name of the container specified as a DNS_LABEL.
 Each container in a pod must have a unique name (DNS_LABEL).
 Cannot be updated.<br/>
         </td>
@@ -6601,7 +6785,7 @@ Cannot be updated.<br/>
         <td><b>args</b></td>
         <td>[]string</td>
         <td>
-          Arguments to the entrypoint.
+          args are the arguments to the entrypoint.
 The container image's CMD is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6615,7 +6799,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Entrypoint array. Not executed within a shell.
+          command is the entrypoint array. Not executed within a shell.
 The container image's ENTRYPOINT is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -6629,7 +6813,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindex">env</a></b></td>
         <td>[]object</td>
         <td>
-          List of environment variables to set in the container.
+          env is the list of environment variables to set in the container.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -6637,7 +6821,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvfromindex">envFrom</a></b></td>
         <td>[]object</td>
         <td>
-          List of sources to populate environment variables in the container.
+          envFrom is the list of sources to populate environment variables in the container.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 When a key exists in multiple
 sources, the value associated with the last source will take precedence.
@@ -6646,10 +6830,29 @@ Cannot be updated.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>hostCgroupNamespace</b></td>
+        <td>boolean</td>
+        <td>
+          hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+If true, the container shares the cgroup namespace with the host, so cgroups
+other than the container's own cgroup are visible to the container.
+If false, a new cgroup namespace rooted at the container's own cgroup is created
+for the container.
+If unset, the container runtime selects the behavior.
+Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+unless securityContext.privileged is true.
+Must not be set when spec.os.name is windows.
+The runtime handler must support cgroup namespaces, otherwise the container will
+fail to start.
+Cannot be updated.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>image</b></td>
         <td>string</td>
         <td>
-          Container image name.
+          image is the container image name.
 More info: https://kubernetes.io/docs/concepts/containers/images
 This field is optional to allow higher level config management to default or override
 container images in workload controllers like Deployments and StatefulSets.<br/>
@@ -6659,7 +6862,7 @@ container images in workload controllers like Deployments and StatefulSets.<br/>
         <td><b>imagePullPolicy</b></td>
         <td>string</td>
         <td>
-          Image pull policy.
+          imagePullPolicy is the image pull policy.
 One of Always, Never, IfNotPresent.
 Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 Cannot be updated.
@@ -6670,7 +6873,7 @@ More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycle">lifecycle</a></b></td>
         <td>object</td>
         <td>
-          Actions that the management system should take in response to container lifecycle events.
+          lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -6678,7 +6881,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobe">livenessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container liveness.
+          livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -6688,7 +6891,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexportsindex">ports</a></b></td>
         <td>[]object</td>
         <td>
-          List of ports to expose from the container. Not specifying a port here
+          ports is the list of ports to expose from the container. Not specifying a port here
 DOES NOT prevent that port from being exposed. Any port which is
 listening on the default "0.0.0.0" address inside a container will be
 accessible from the network.
@@ -6701,7 +6904,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobe">readinessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container service readiness.
+          readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -6711,7 +6914,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexresizepolicyindex">resizePolicy</a></b></td>
         <td>[]object</td>
         <td>
-          Resources resize policy for the container.
+          resizePolicy is the resize policy for the container.
 This field cannot be set on ephemeral containers.<br/>
         </td>
         <td>false</td>
@@ -6719,7 +6922,7 @@ This field cannot be set on ephemeral containers.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexresources">resources</a></b></td>
         <td>object</td>
         <td>
-          Compute Resources required by this container.
+          resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
@@ -6728,7 +6931,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          RestartPolicy defines the restart behavior of individual containers in a pod.
+          restartPolicy defines the restart behavior of individual containers in a pod.
 This overrides the pod-level restart policy. When this field is not specified,
 the restart behavior is defined by the Pod's restart policy and the container type.
 Additionally, setting the RestartPolicy as "Always" for the init container will
@@ -6749,7 +6952,7 @@ completed.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexrestartpolicyrulesindex">restartPolicyRules</a></b></td>
         <td>[]object</td>
         <td>
-          Represents a list of rules to be checked to determine if the
+          restartPolicyRules represents a list of rules to be checked to determine if the
 container should be restarted on exit. The rules are evaluated in
 order. Once a rule matches a container exit condition, the remaining
 rules are ignored. If no rule matches the container exit condition,
@@ -6766,7 +6969,7 @@ even it if matches the Pod's RestartPolicy.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontext">securityContext</a></b></td>
         <td>object</td>
         <td>
-          SecurityContext defines the security options the container should be run with.
+          securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/<br/>
         </td>
@@ -6775,7 +6978,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobe">startupProbe</a></b></td>
         <td>object</td>
         <td>
-          StartupProbe indicates that the Pod has successfully initialized.
+          startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -6788,7 +6991,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>stdin</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a buffer for stdin in the container runtime. If this
+          stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 is not set, reads from stdin in the container will always result in EOF.
 Default is false.<br/>
         </td>
@@ -6797,7 +7000,7 @@ Default is false.<br/>
         <td><b>stdinOnce</b></td>
         <td>boolean</td>
         <td>
-          Whether the container runtime should close the stdin channel after it has been opened by
+          stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 a single attach. When stdin is true the stdin stream will remain open across multiple attach
 sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -6810,7 +7013,7 @@ Default is false<br/>
         <td><b>terminationMessagePath</b></td>
         <td>string</td>
         <td>
-          Optional: Path at which the file to which the container's termination message
+          terminationMessagePath is the optional path at which the file to which the container's termination message
 will be written is mounted into the container's filesystem.
 Message written is intended to be brief final status, such as an assertion failure message.
 Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -6823,7 +7026,7 @@ Cannot be updated.<br/>
         <td><b>terminationMessagePolicy</b></td>
         <td>string</td>
         <td>
-          Indicate how the termination message should be populated. File will use the contents of
+          terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 terminationMessagePath to populate the container status message on both success and failure.
 FallbackToLogsOnError will use the last chunk of container log output if the termination
 message file is empty and the container exited with an error.
@@ -6836,7 +7039,7 @@ Cannot be updated.<br/>
         <td><b>tty</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+          tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 Default is false.<br/>
         </td>
         <td>false</td>
@@ -6851,7 +7054,7 @@ Default is false.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexvolumemountsindex">volumeMounts</a></b></td>
         <td>[]object</td>
         <td>
-          Pod volumes to mount into the container's filesystem.
+          volumeMounts are the pod volumes to mount into the container's filesystem.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -6859,7 +7062,7 @@ Cannot be updated.<br/>
         <td><b>workingDir</b></td>
         <td>string</td>
         <td>
-          Container's working directory.
+          workingDir is the Container's working directory.
 If not specified, the container runtime's default will be used, which
 might be configured in the container image.
 Cannot be updated.<br/>
@@ -6889,7 +7092,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -6897,7 +7100,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -6912,7 +7115,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6924,7 +7127,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -6939,14 +7142,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -6954,7 +7157,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -6962,7 +7165,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -6970,7 +7173,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -6982,7 +7185,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -6997,7 +7200,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -7005,7 +7208,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -7018,7 +7221,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7030,7 +7233,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -7046,14 +7249,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7065,7 +7268,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -7081,7 +7284,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -7090,7 +7293,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -7098,14 +7301,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -7125,7 +7328,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -7141,21 +7344,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7167,7 +7371,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -7182,14 +7386,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -7202,7 +7406,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7229,14 +7433,14 @@ EnvFromSource represents the source of a set of ConfigMaps or Secrets
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvfromindexconfigmapref">configMapRef</a></b></td>
         <td>object</td>
         <td>
-          The ConfigMap to select from<br/>
+          configMapRef is the ConfigMap to select from<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>prefix</b></td>
         <td>string</td>
         <td>
-          Optional text to prepend to the name of each environment variable.
+          prefix is the text to prepend to the name of each environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>false</td>
@@ -7244,7 +7448,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvfromindexsecretref">secretRef</a></b></td>
         <td>object</td>
         <td>
-          The Secret to select from<br/>
+          secretRef is the Secret to select from<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7256,7 +7460,7 @@ May consist of any printable ASCII characters except '='.<br/>
 
 
 
-The ConfigMap to select from
+configMapRef is the ConfigMap to select from
 
 <table>
     <thead>
@@ -7271,7 +7475,7 @@ The ConfigMap to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -7284,7 +7488,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap must be defined<br/>
+          optional specifies whether the ConfigMap must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7296,7 +7500,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-The Secret to select from
+secretRef is the Secret to select from
 
 <table>
     <thead>
@@ -7311,7 +7515,7 @@ The Secret to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -7324,7 +7528,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret must be defined<br/>
+          optional specifies whether the Secret must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7336,7 +7540,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Actions that the management system should take in response to container lifecycle events.
+lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.
 
 <table>
@@ -7352,7 +7556,7 @@ Cannot be updated.
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststart">postStart</a></b></td>
         <td>object</td>
         <td>
-          PostStart is called immediately after a container is created. If the handler fails,
+          postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks<br/>
@@ -7362,7 +7566,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestop">preStop</a></b></td>
         <td>object</td>
         <td>
-          PreStop is called immediately before a container is terminated due to an
+          preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -7377,7 +7581,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b>stopSignal</b></td>
         <td>string</td>
         <td>
-          StopSignal defines which signal will be sent to a container when it is being stopped.
+          stopSignal defines which signal will be sent to a container when it is being stopped.
 If not specified, the default is defined by the container runtime in use.
 StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
         </td>
@@ -7391,7 +7595,7 @@ StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
 
 
 
-PostStart is called immediately after a container is created. If the handler fails,
+postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -7409,30 +7613,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststartexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststarthttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststartsleep">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststarttcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7444,7 +7648,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -7459,7 +7663,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -7475,7 +7679,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -7490,7 +7694,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -7499,7 +7703,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -7507,21 +7711,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststarthttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -7529,7 +7733,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -7557,7 +7761,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -7565,7 +7769,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -7577,7 +7781,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -7592,7 +7796,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -7606,9 +7810,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -7623,7 +7827,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -7632,7 +7836,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7644,7 +7848,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-PreStop is called immediately before a container is terminated due to an
+preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -7667,30 +7871,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestopexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestophttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestopsleep">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestoptcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7702,7 +7906,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -7717,7 +7921,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -7733,7 +7937,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -7748,7 +7952,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -7757,7 +7961,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -7765,21 +7969,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestophttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -7787,7 +7991,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -7815,7 +8019,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -7823,7 +8027,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -7835,7 +8039,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -7850,7 +8054,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -7864,9 +8068,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -7881,7 +8085,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -7890,7 +8094,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -7902,7 +8106,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-Periodic probe of container liveness.
+livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -7920,14 +8124,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobeexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -7937,21 +8141,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobegrpc">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobehttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -7961,7 +8165,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -7971,7 +8175,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -7981,14 +8185,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobetcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -8006,7 +8210,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -8022,7 +8226,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -8037,7 +8241,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -8053,7 +8257,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -8068,7 +8272,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -8087,7 +8291,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -8104,7 +8308,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -8119,7 +8323,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -8128,7 +8332,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -8136,21 +8340,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobehttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -8158,7 +8362,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -8186,7 +8390,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -8194,7 +8398,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -8206,7 +8410,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -8221,7 +8425,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -8230,7 +8434,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8257,7 +8461,7 @@ ContainerPort represents a network port in a single container.
         <td><b>containerPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the pod's IP address.
+          containerPort is the number of port to expose on the pod's IP address.
 This must be a valid port number, 0 < x < 65536.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -8267,14 +8471,14 @@ This must be a valid port number, 0 < x < 65536.<br/>
         <td><b>hostIP</b></td>
         <td>string</td>
         <td>
-          What host IP to bind the external port to.<br/>
+          hostIP is the host IP to bind the external port to.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the host.
+          hostPort is the number of port to expose on the host.
 If specified, this must be a valid port number, 0 < x < 65536.
 If HostNetwork is specified, this must match ContainerPort.
 Most containers do not need this.<br/>
@@ -8286,7 +8490,7 @@ Most containers do not need this.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
+          name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 named port in a pod must have a unique name. Name for the port that can be
 referred to by services.<br/>
         </td>
@@ -8295,7 +8499,7 @@ referred to by services.<br/>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol for port. Must be UDP, TCP, or SCTP.
+          protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 Defaults to "TCP".<br/>
           <br/>
             <i>Default</i>: TCP<br/>
@@ -8310,7 +8514,7 @@ Defaults to "TCP".<br/>
 
 
 
-Periodic probe of container service readiness.
+readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -8328,14 +8532,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobeexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -8345,21 +8549,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobegrpc">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobehttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -8369,7 +8573,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -8379,7 +8583,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -8389,14 +8593,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobetcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -8414,7 +8618,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -8430,7 +8634,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -8445,7 +8649,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -8461,7 +8665,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -8476,7 +8680,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -8495,7 +8699,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -8512,7 +8716,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -8527,7 +8731,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -8536,7 +8740,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -8544,21 +8748,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobehttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -8566,7 +8770,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -8594,7 +8798,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -8602,7 +8806,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -8614,7 +8818,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -8629,7 +8833,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -8638,7 +8842,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8665,7 +8869,7 @@ ContainerResizePolicy represents resource resize policy for the container.
         <td><b>resourceName</b></td>
         <td>string</td>
         <td>
-          Name of the resource to which this resource resize policy applies.
+          resourceName is the name of the resource to which this resource resize policy applies.
 Supported values: cpu, memory.<br/>
         </td>
         <td>true</td>
@@ -8673,7 +8877,7 @@ Supported values: cpu, memory.<br/>
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          Restart policy to apply when specified resource is resized.
+          restartPolicy is the restart policy to apply when specified resource is resized.
 If not specified, it defaults to NotRequired.<br/>
         </td>
         <td>true</td>
@@ -8686,7 +8890,7 @@ If not specified, it defaults to NotRequired.<br/>
 
 
 
-Compute Resources required by this container.
+resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 
@@ -8703,11 +8907,8 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexresourcesclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -8716,15 +8917,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -8754,7 +8959,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -8763,7 +8968,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -8792,7 +8997,7 @@ ContainerRestartRule describes how a container exit is handled.
         <td><b>action</b></td>
         <td>string</td>
         <td>
-          Specifies the action taken on a container exit if the requirements
+          action specifies the action taken on a container exit if the requirements
 are satisfied. The only possible value is "Restart" to restart the
 container.<br/>
         </td>
@@ -8801,7 +9006,7 @@ container.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexrestartpolicyrulesindexexitcodes">exitCodes</a></b></td>
         <td>object</td>
         <td>
-          Represents the exit codes to check on container exits.<br/>
+          exitCodes represents the exit codes to check on container exits.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -8813,7 +9018,7 @@ container.<br/>
 
 
 
-Represents the exit codes to check on container exits.
+exitCodes represents the exit codes to check on container exits.
 
 <table>
     <thead>
@@ -8828,7 +9033,7 @@ Represents the exit codes to check on container exits.
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents the relationship between the container exit code(s) and the
+          operator represents the relationship between the container exit code(s) and the
 specified values. Possible values are:
 - In: the requirement is satisfied if the container exit code is in the
   set of specified values.
@@ -8840,7 +9045,7 @@ specified values. Possible values are:
         <td><b>values</b></td>
         <td>[]integer</td>
         <td>
-          Specifies the set of values to check for container exit codes.
+          values specifies the set of values to check for container exit codes.
 At most 255 elements are allowed.<br/>
         </td>
         <td>false</td>
@@ -8853,7 +9058,7 @@ At most 255 elements are allowed.<br/>
 
 
 
-SecurityContext defines the security options the container should be run with.
+securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
 
@@ -8870,7 +9075,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -8892,16 +9097,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextcapabilities">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextcgroupoptions">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -8921,7 +9137,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -8930,7 +9146,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -8943,7 +9159,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -8955,7 +9171,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -8968,7 +9184,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -8979,7 +9195,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -8989,7 +9205,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -9047,7 +9263,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -9064,14 +9280,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.initContainers[index].securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecinitcontainersindexsecuritycontext)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9083,7 +9338,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -9102,28 +9357,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9135,7 +9390,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -9158,7 +9413,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -9171,6 +9430,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.initContainers[index].securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.initContainers[index].securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -9180,7 +9545,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -9198,7 +9563,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -9207,14 +9572,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -9224,7 +9589,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -9239,7 +9604,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
 
 
 
-StartupProbe indicates that the Pod has successfully initialized.
+startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -9260,14 +9625,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobeexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -9277,21 +9642,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobegrpc">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobehttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -9301,7 +9666,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -9311,7 +9676,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -9321,14 +9686,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobetcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -9346,7 +9711,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -9362,7 +9727,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -9377,7 +9742,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -9393,7 +9758,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -9408,7 +9773,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -9427,7 +9792,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -9444,7 +9809,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -9459,7 +9824,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -9468,7 +9833,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -9476,21 +9841,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobehttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -9498,7 +9863,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -9526,7 +9891,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -9534,7 +9899,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -9546,7 +9911,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -9561,7 +9926,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -9570,7 +9935,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9631,14 +9996,14 @@ VolumeMount describes a mounting of a Volume within a container.
         <td><b>mountPath</b></td>
         <td>string</td>
         <td>
-          Path within the container at which the volume should be mounted.<br/>
+          mountPath is the path within the container at which the volume should be mounted.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          This must match the Name of a Volume.<br/>
+          name must match the Name of a Volume.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -9669,7 +10034,7 @@ When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must
         <td><b>readOnly</b></td>
         <td>boolean</td>
         <td>
-          Mounted read-only if true, read-write otherwise (false or unspecified).
+          readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 Defaults to false.<br/>
         </td>
         <td>false</td>
@@ -9677,7 +10042,7 @@ Defaults to false.<br/>
         <td><b>recursiveReadOnly</b></td>
         <td>string</td>
         <td>
-          RecursiveReadOnly specifies whether read-only mounts should be handled
+          recursiveReadOnly specifies whether read-only mounts should be handled
 recursively.
 
 If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -9699,7 +10064,7 @@ If this field is not specified, it is treated as an equivalent of Disabled.<br/>
         <td><b>subPath</b></td>
         <td>string</td>
         <td>
-          Path within the volume from which the container's volume should be mounted.
+          subPath is the path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).<br/>
         </td>
         <td>false</td>
@@ -9707,7 +10072,7 @@ Defaults to "" (volume's root).<br/>
         <td><b>subPathExpr</b></td>
         <td>string</td>
         <td>
-          Expanded path within the volume from which the container's volume should be mounted.
+          subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 Defaults to "" (volume's root).
 SubPathExpr and SubPath are mutually exclusive.<br/>
@@ -9737,7 +10102,7 @@ Actions that the management system should take in response to container lifecycl
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststart">postStart</a></b></td>
         <td>object</td>
         <td>
-          PostStart is called immediately after a container is created. If the handler fails,
+          postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks<br/>
@@ -9747,7 +10112,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestop">preStop</a></b></td>
         <td>object</td>
         <td>
-          PreStop is called immediately before a container is terminated due to an
+          preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -9762,7 +10127,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b>stopSignal</b></td>
         <td>string</td>
         <td>
-          StopSignal defines which signal will be sent to a container when it is being stopped.
+          stopSignal defines which signal will be sent to a container when it is being stopped.
 If not specified, the default is defined by the container runtime in use.
 StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
         </td>
@@ -9776,7 +10141,7 @@ StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
 
 
 
-PostStart is called immediately after a container is created. If the handler fails,
+postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -9794,30 +10159,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststartexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststarthttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststartsleep">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststarttcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -9829,7 +10194,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -9844,7 +10209,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -9860,7 +10225,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -9875,7 +10240,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -9884,7 +10249,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -9892,21 +10257,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststarthttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -9914,7 +10279,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -9942,7 +10307,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -9950,7 +10315,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -9962,7 +10327,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -9977,7 +10342,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -9991,9 +10356,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -10008,7 +10373,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -10017,7 +10382,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10029,7 +10394,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-PreStop is called immediately before a container is terminated due to an
+preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -10052,30 +10417,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestopexec">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestophttpget">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestopsleep">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestoptcpsocket">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10087,7 +10452,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -10102,7 +10467,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -10118,7 +10483,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -10133,7 +10498,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -10142,7 +10507,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -10150,21 +10515,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestophttpgethttpheadersindex">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -10172,7 +10537,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -10200,7 +10565,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -10208,7 +10573,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -10220,7 +10585,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -10235,7 +10600,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -10249,9 +10614,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -10266,7 +10631,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -10275,7 +10640,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10508,7 +10873,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>fsGroup</b></td>
         <td>integer</td>
         <td>
-          A special supplemental group that applies to all containers in a pod.
+          fsGroup is a special supplemental group that applies to all containers in a pod.
 Some volume types allow the Kubelet to change the ownership of that volume
 to be owned by the pod:
 
@@ -10539,7 +10904,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -10553,7 +10918,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -10565,7 +10930,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -10602,7 +10967,7 @@ This field affects only Pods that have SELinux label set, either in PodSecurityC
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to all containers.
+          seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -10614,7 +10979,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by the containers in this pod.
+          seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -10622,7 +10987,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroups</b></td>
         <td>[]integer</td>
         <td>
-          A list of groups applied to the first process run in each container, in
+          supplementalGroups is a list of groups applied to the first process run in each container, in
 addition to the container's primary GID and fsGroup (if specified).  If
 the SupplementalGroupsPolicy feature is enabled, the
 supplementalGroupsPolicy field determines whether these are in addition
@@ -10637,10 +11002,9 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroupsPolicy</b></td>
         <td>string</td>
         <td>
-          Defines how supplemental groups of the first container processes are calculated.
+          supplementalGroupsPolicy defines how supplemental groups of the first container processes are calculated.
 Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
-(Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled
-and the container runtime must implement support for this feature.
+The container runtime must implement support for this feature.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -10648,7 +11012,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextsysctlsindex">sysctls</a></b></td>
         <td>[]object</td>
         <td>
-          Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
+          sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
 sysctls (by the container runtime) might fail to launch.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -10657,7 +11021,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -10714,7 +11078,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The SELinux context to be applied to all containers.
+seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -10734,28 +11098,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -10767,7 +11131,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by the containers in this pod.
+seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.
 
 <table>
@@ -10788,7 +11152,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -10798,6 +11166,112 @@ Unconfined - no profile should be applied.<br/>
           localhostProfile indicates a profile defined in a file on the node should be used.
 The profile must be preconfigured on the node to work.
 Must be a descending path, relative to the kubelet's configured seccomp profile location.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.podSecurityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecpodsecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.podSecurityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecpodsecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
@@ -10825,14 +11299,14 @@ Sysctl defines a kernel parameter to be set
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of a property to set<br/>
+          name of a property to set<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value of a property to set<br/>
+          value of a property to set<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -10844,7 +11318,7 @@ Sysctl defines a kernel parameter to be set
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -10862,7 +11336,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -10871,14 +11345,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -10888,7 +11362,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -10918,7 +11392,7 @@ PortsSpec defines the OpenTelemetryCollector's container/service ports additiona
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          The port that will be exposed by this service.<br/>
+          port is the port that will be exposed by this service.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -10927,7 +11401,7 @@ PortsSpec defines the OpenTelemetryCollector's container/service ports additiona
         <td><b>appProtocol</b></td>
         <td>string</td>
         <td>
-          The application protocol for this port.
+          appProtocol is the application protocol for this port.
 This is used as a hint for implementations to offer richer behavior for protocols that they understand.
 This field follows standard Kubernetes label syntax.
 Valid values are either:
@@ -10957,7 +11431,7 @@ mycompany.com/my-custom-protocol.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The name of this port within the service. This must be a DNS_LABEL.
+          name is the name of this port within the service. This must be a DNS_LABEL.
 All ports within a ServiceSpec must have unique names. When considering
 the endpoints for a Service, this must match the 'name' field in the
 EndpointPort.
@@ -10968,7 +11442,7 @@ Optional if only one ServicePort is defined on this service.<br/>
         <td><b>nodePort</b></td>
         <td>integer</td>
         <td>
-          The port on each node on which this service is exposed when type is
+          nodePort is the port on each node on which this service is exposed when type is
 NodePort or LoadBalancer.  Usually assigned by the system. If a value is
 specified, in-range, and not in use it will be used, otherwise the
 operation will fail.  If not specified, a port will be allocated if this
@@ -10985,7 +11459,7 @@ More info: https://kubernetes.io/docs/concepts/services-networking/service/#type
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          The IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
+          protocol is the IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
 Default is TCP.<br/>
           <br/>
             <i>Default</i>: TCP<br/>
@@ -10995,7 +11469,7 @@ Default is TCP.<br/>
         <td><b>targetPort</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the pods targeted by the service.
+          targetPort is the number or name of the port to access on the pods targeted by the service.
 Number must be in the range 1 to 65535. Name must be an IANA_SVC_NAME.
 If this is a string, it will be looked up as a named port in the
 target Pod's container ports. If this is not specified, the value
@@ -11029,11 +11503,8 @@ Resources to set on the OpenTelemetry Collector pods.
         <td><b><a href="#opentelemetrycollectorspecresourcesclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -11042,15 +11513,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -11080,7 +11555,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -11089,7 +11564,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -11126,7 +11601,7 @@ injected sidecar container.
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -11148,16 +11623,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextcapabilities">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecsecuritycontextcgroupoptions">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -11177,7 +11663,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -11186,7 +11672,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -11199,7 +11685,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -11211,7 +11697,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -11224,7 +11710,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -11235,7 +11721,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -11245,7 +11731,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -11303,7 +11789,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -11320,14 +11806,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecsecuritycontext)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -11339,7 +11864,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -11358,28 +11883,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -11391,7 +11916,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -11414,7 +11939,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -11427,6 +11956,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecsecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecsecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecsecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecsecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -11436,7 +12071,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -11454,7 +12089,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -11463,14 +12098,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -11480,7 +12115,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -11673,21 +12308,21 @@ If specified, indicates the pod's scheduling constraints
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinity">nodeAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes node affinity scheduling rules for the pod.<br/>
+          nodeAffinity describes node affinity scheduling rules for the pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinity">podAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinity">podAntiAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -11699,7 +12334,7 @@ If specified, indicates the pod's scheduling constraints
 
 
 
-Describes node affinity scheduling rules for the pod.
+nodeAffinity describes node affinity scheduling rules for the pod.
 
 <table>
     <thead>
@@ -11714,7 +12349,7 @@ Describes node affinity scheduling rules for the pod.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindex">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -11729,7 +12364,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecution">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -11761,14 +12396,14 @@ An empty preferred scheduling term matches all objects with implicit weight 0
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreference">preference</a></b></td>
         <td>object</td>
         <td>
-          A node selector term, associated with the corresponding weight.<br/>
+          preference is a node selector term, associated with the corresponding weight.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>weight</b></td>
         <td>integer</td>
         <td>
-          Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
+          weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -11782,7 +12417,7 @@ An empty preferred scheduling term matches all objects with implicit weight 0
 
 
 
-A node selector term, associated with the corresponding weight.
+preference is a node selector term, associated with the corresponding weight.
 
 <table>
     <thead>
@@ -11797,14 +12432,14 @@ A node selector term, associated with the corresponding weight.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchexpressionsindex">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchfieldsindex">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -11832,14 +12467,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -11847,7 +12482,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -11879,14 +12514,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -11894,7 +12529,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -11910,7 +12545,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-If the affinity requirements specified by this field are not met at
+requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -11929,7 +12564,8 @@ may or may not try to eventually evict the pod from its node.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindex">nodeSelectorTerms</a></b></td>
         <td>[]object</td>
         <td>
-          Required. A list of node selector terms. The terms are ORed.<br/>
+          nodeSelectorTerms is a list of node selector terms. The terms are ORed.
+Required. A list of node selector terms. The terms are ORed.<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -11958,14 +12594,14 @@ The TopologySelectorTerm type implements a subset of the NodeSelectorTerm.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchexpressionsindex">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchfieldsindex">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -11993,14 +12629,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -12008,7 +12644,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -12040,14 +12676,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -12055,7 +12691,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -12071,7 +12707,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -12086,7 +12722,7 @@ Describes pod affinity scheduling rules (e.g. co-locate this pod in the same nod
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindex">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -12101,7 +12737,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinityrequiredduringschedulingignoredduringexecutionindex">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -12134,7 +12770,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -12156,7 +12792,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -12171,7 +12807,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -12182,7 +12819,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -12190,7 +12827,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -12204,7 +12841,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -12218,7 +12855,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -12244,7 +12881,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -12327,7 +12964,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -12433,7 +13070,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -12444,7 +13082,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -12452,7 +13090,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -12466,7 +13104,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -12480,7 +13118,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -12506,7 +13144,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -12589,7 +13227,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -12675,7 +13313,7 @@ merge patch.<br/>
 
 
 
-Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -12690,7 +13328,7 @@ Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindex">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the anti-affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -12705,7 +13343,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindex">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the anti-affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the anti-affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the anti-affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -12738,7 +13376,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -12760,7 +13398,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -12775,7 +13413,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -12786,7 +13425,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -12794,7 +13433,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -12808,7 +13447,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -12822,7 +13461,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -12848,7 +13487,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -12931,7 +13570,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -13037,7 +13676,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -13048,7 +13688,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -13056,7 +13696,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -13070,7 +13710,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -13084,7 +13724,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -13110,7 +13750,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -13193,7 +13833,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -13294,7 +13934,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -13302,7 +13942,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -13317,7 +13957,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefrom">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -13329,7 +13969,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -13344,14 +13984,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromconfigmapkeyref">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -13359,7 +13999,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromfilekeyref">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -13367,7 +14007,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -13375,7 +14015,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromsecretkeyref">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -13387,7 +14027,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -13402,7 +14042,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -13410,7 +14050,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -13423,7 +14063,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -13435,7 +14075,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -13451,14 +14091,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -13470,7 +14110,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -13486,7 +14126,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -13495,7 +14135,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -13503,14 +14143,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -13530,7 +14170,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -13546,21 +14186,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -13572,7 +14213,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -13587,14 +14228,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -13607,7 +14248,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -13746,7 +14387,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>fsGroup</b></td>
         <td>integer</td>
         <td>
-          A special supplemental group that applies to all containers in a pod.
+          fsGroup is a special supplemental group that applies to all containers in a pod.
 Some volume types allow the Kubelet to change the ownership of that volume
 to be owned by the pod:
 
@@ -13777,7 +14418,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -13791,7 +14432,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -13803,7 +14444,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -13840,7 +14481,7 @@ This field affects only Pods that have SELinux label set, either in PodSecurityC
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to all containers.
+          seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -13852,7 +14493,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by the containers in this pod.
+          seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -13860,7 +14501,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroups</b></td>
         <td>[]integer</td>
         <td>
-          A list of groups applied to the first process run in each container, in
+          supplementalGroups is a list of groups applied to the first process run in each container, in
 addition to the container's primary GID and fsGroup (if specified).  If
 the SupplementalGroupsPolicy feature is enabled, the
 supplementalGroupsPolicy field determines whether these are in addition
@@ -13875,10 +14516,9 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroupsPolicy</b></td>
         <td>string</td>
         <td>
-          Defines how supplemental groups of the first container processes are calculated.
+          supplementalGroupsPolicy defines how supplemental groups of the first container processes are calculated.
 Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
-(Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled
-and the container runtime must implement support for this feature.
+The container runtime must implement support for this feature.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -13886,7 +14526,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextsysctlsindex">sysctls</a></b></td>
         <td>[]object</td>
         <td>
-          Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
+          sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
 sysctls (by the container runtime) might fail to launch.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -13895,7 +14535,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -13952,7 +14592,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The SELinux context to be applied to all containers.
+seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -13972,28 +14612,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -14005,7 +14645,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by the containers in this pod.
+seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.
 
 <table>
@@ -14026,7 +14666,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -14036,6 +14680,112 @@ Unconfined - no profile should be applied.<br/>
           localhostProfile indicates a profile defined in a file on the node should be used.
 The profile must be preconfigured on the node to work.
 Must be a descending path, relative to the kubelet's configured seccomp profile location.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.podSecurityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.podSecurityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
@@ -14063,14 +14813,14 @@ Sysctl defines a kernel parameter to be set
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of a property to set<br/>
+          name of a property to set<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value of a property to set<br/>
+          value of a property to set<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -14082,7 +14832,7 @@ Sysctl defines a kernel parameter to be set
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -14100,7 +14850,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -14109,14 +14859,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -14126,7 +14876,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -14238,11 +14988,8 @@ Resources to set on the OpenTelemetryTargetAllocator containers.
         <td><b><a href="#opentelemetrycollectorspectargetallocatorresourcesclaimsindex">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -14251,15 +14998,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -14289,7 +15040,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -14298,7 +15049,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -14328,7 +15079,7 @@ the targetallocator.
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -14350,16 +15101,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextcapabilities">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextcgroupoptions">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -14379,7 +15141,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -14388,7 +15150,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -14401,7 +15163,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -14413,7 +15175,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -14426,7 +15188,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextselinuxoptions">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -14437,7 +15199,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofile">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -14447,7 +15209,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextwindowsoptions">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -14505,7 +15267,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -14522,14 +15284,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorsecuritycontext)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -14541,7 +15342,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -14560,28 +15361,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -14593,7 +15394,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -14616,7 +15417,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -14629,6 +15434,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofileoci">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofile)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofileocibaseprofile">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofileoci)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -14638,7 +15549,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -14656,7 +15567,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -14665,14 +15576,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -14682,7 +15593,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -14713,7 +15624,7 @@ the triple <key,value,effect> using the matching operator <operator>.
         <td><b>effect</b></td>
         <td>string</td>
         <td>
-          Effect indicates the taint effect to match. Empty means match all taint effects.
+          effect indicates the taint effect to match. Empty means match all taint effects.
 When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<br/>
         </td>
         <td>false</td>
@@ -14721,7 +15632,7 @@ When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<b
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          Key is the taint key that the toleration applies to. Empty means match all taint keys.
+          key is the taint key that the toleration applies to. Empty means match all taint keys.
 If the key is empty, operator must be Exists; this combination means to match all values and all keys.<br/>
         </td>
         <td>false</td>
@@ -14729,7 +15640,7 @@ If the key is empty, operator must be Exists; this combination means to match al
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Operator represents a key's relationship to the value.
+          operator represents a key's relationship to the value.
 Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.
 Exists is equivalent to wildcard for value, so that a pod can
 tolerate all taints of a particular category.
@@ -14740,7 +15651,7 @@ Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComp
         <td><b>tolerationSeconds</b></td>
         <td>integer</td>
         <td>
-          TolerationSeconds represents the period of time the toleration (which must be
+          tolerationSeconds represents the period of time the toleration (which must be
 of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 it is not set, which means tolerate the taint forever (do not evict). Zero and
 negative values will be treated as 0 (evict immediately) by the system.<br/>
@@ -14752,7 +15663,7 @@ negative values will be treated as 0 (evict immediately) by the system.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value is the taint value the toleration matches to.
+          value is the taint value the toleration matches to.
 If the operator is Exists, the value should be empty, otherwise just a regular string.<br/>
         </td>
         <td>false</td>
@@ -14780,7 +15691,7 @@ TopologySpreadConstraint specifies how to spread matching pods among the given t
         <td><b>maxSkew</b></td>
         <td>integer</td>
         <td>
-          MaxSkew describes the degree to which pods may be unevenly distributed.
+          maxSkew describes the degree to which pods may be unevenly distributed.
 When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted difference
 between the number of matching pods in the target topology and the global minimum.
 The global minimum is the minimum number of matching pods in an eligible domain
@@ -14805,7 +15716,7 @@ It's a required field. Default value is 1 and 0 is not allowed.<br/>
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          TopologyKey is the key of node labels. Nodes that have a label with this key
+          topologyKey is the key of node labels. Nodes that have a label with this key
 and identical values are considered to be in the same topology.
 We consider each <key, value> as a "bucket", and try to put balanced number
 of pods into each bucket.
@@ -14821,7 +15732,7 @@ It's a required field.<br/>
         <td><b>whenUnsatisfiable</b></td>
         <td>string</td>
         <td>
-          WhenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
+          whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
 the spread constraint.
 - DoNotSchedule (default) tells the scheduler not to schedule it.
 - ScheduleAnyway tells the scheduler to schedule the pod in any location,
@@ -14845,7 +15756,7 @@ It's a required field.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatortopologyspreadconstraintsindexlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          LabelSelector is used to find matching pods.
+          labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.<br/>
         </td>
@@ -14854,7 +15765,7 @@ in their corresponding topology domain.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select the pods over which
+          matchLabelKeys is a set of pod label keys to select the pods over which
 spreading will be calculated. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are ANDed with labelSelector
 to select the group of existing pods over which spreading will be calculated
@@ -14870,7 +15781,7 @@ This is a beta field and requires the MatchLabelKeysInPodTopologySpread feature 
         <td><b>minDomains</b></td>
         <td>integer</td>
         <td>
-          MinDomains indicates a minimum number of eligible domains.
+          minDomains indicates a minimum number of eligible domains.
 When the number of eligible domains with matching topology keys is less than minDomains,
 Pod Topology Spread treats "global minimum" as 0, and then the calculation of Skew is performed.
 And when the number of eligible domains with matching topology keys equals or greater than minDomains,
@@ -14897,7 +15808,7 @@ it will violate MaxSkew.<br/>
         <td><b>nodeAffinityPolicy</b></td>
         <td>string</td>
         <td>
-          NodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
+          nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
 when calculating pod topology spread skew. Options are:
 - Honor: only nodes matching nodeAffinity/nodeSelector are included in the calculations.
 - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
@@ -14909,7 +15820,7 @@ If this value is nil, the behavior is equivalent to the Honor policy.<br/>
         <td><b>nodeTaintsPolicy</b></td>
         <td>string</td>
         <td>
-          NodeTaintsPolicy indicates how we will treat node taints when calculating
+          nodeTaintsPolicy indicates how we will treat node taints when calculating
 pod topology spread skew. Options are:
 - Honor: nodes without taints, along with tainted nodes for which the incoming pod
 has a toleration, are included.
@@ -14927,7 +15838,7 @@ If this value is nil, the behavior is equivalent to the Ignore policy.<br/>
 
 
 
-LabelSelector is used to find matching pods.
+labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.
 
@@ -15027,7 +15938,7 @@ the triple <key,value,effect> using the matching operator <operator>.
         <td><b>effect</b></td>
         <td>string</td>
         <td>
-          Effect indicates the taint effect to match. Empty means match all taint effects.
+          effect indicates the taint effect to match. Empty means match all taint effects.
 When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<br/>
         </td>
         <td>false</td>
@@ -15035,7 +15946,7 @@ When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<b
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          Key is the taint key that the toleration applies to. Empty means match all taint keys.
+          key is the taint key that the toleration applies to. Empty means match all taint keys.
 If the key is empty, operator must be Exists; this combination means to match all values and all keys.<br/>
         </td>
         <td>false</td>
@@ -15043,7 +15954,7 @@ If the key is empty, operator must be Exists; this combination means to match al
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Operator represents a key's relationship to the value.
+          operator represents a key's relationship to the value.
 Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.
 Exists is equivalent to wildcard for value, so that a pod can
 tolerate all taints of a particular category.
@@ -15054,7 +15965,7 @@ Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComp
         <td><b>tolerationSeconds</b></td>
         <td>integer</td>
         <td>
-          TolerationSeconds represents the period of time the toleration (which must be
+          tolerationSeconds represents the period of time the toleration (which must be
 of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 it is not set, which means tolerate the taint forever (do not evict). Zero and
 negative values will be treated as 0 (evict immediately) by the system.<br/>
@@ -15066,7 +15977,7 @@ negative values will be treated as 0 (evict immediately) by the system.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value is the taint value the toleration matches to.
+          value is the taint value the toleration matches to.
 If the operator is Exists, the value should be empty, otherwise just a regular string.<br/>
         </td>
         <td>false</td>
@@ -15094,7 +16005,7 @@ TopologySpreadConstraint specifies how to spread matching pods among the given t
         <td><b>maxSkew</b></td>
         <td>integer</td>
         <td>
-          MaxSkew describes the degree to which pods may be unevenly distributed.
+          maxSkew describes the degree to which pods may be unevenly distributed.
 When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted difference
 between the number of matching pods in the target topology and the global minimum.
 The global minimum is the minimum number of matching pods in an eligible domain
@@ -15119,7 +16030,7 @@ It's a required field. Default value is 1 and 0 is not allowed.<br/>
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          TopologyKey is the key of node labels. Nodes that have a label with this key
+          topologyKey is the key of node labels. Nodes that have a label with this key
 and identical values are considered to be in the same topology.
 We consider each <key, value> as a "bucket", and try to put balanced number
 of pods into each bucket.
@@ -15135,7 +16046,7 @@ It's a required field.<br/>
         <td><b>whenUnsatisfiable</b></td>
         <td>string</td>
         <td>
-          WhenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
+          whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
 the spread constraint.
 - DoNotSchedule (default) tells the scheduler not to schedule it.
 - ScheduleAnyway tells the scheduler to schedule the pod in any location,
@@ -15159,7 +16070,7 @@ It's a required field.<br/>
         <td><b><a href="#opentelemetrycollectorspectopologyspreadconstraintsindexlabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          LabelSelector is used to find matching pods.
+          labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.<br/>
         </td>
@@ -15168,7 +16079,7 @@ in their corresponding topology domain.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select the pods over which
+          matchLabelKeys is a set of pod label keys to select the pods over which
 spreading will be calculated. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are ANDed with labelSelector
 to select the group of existing pods over which spreading will be calculated
@@ -15184,7 +16095,7 @@ This is a beta field and requires the MatchLabelKeysInPodTopologySpread feature 
         <td><b>minDomains</b></td>
         <td>integer</td>
         <td>
-          MinDomains indicates a minimum number of eligible domains.
+          minDomains indicates a minimum number of eligible domains.
 When the number of eligible domains with matching topology keys is less than minDomains,
 Pod Topology Spread treats "global minimum" as 0, and then the calculation of Skew is performed.
 And when the number of eligible domains with matching topology keys equals or greater than minDomains,
@@ -15211,7 +16122,7 @@ it will violate MaxSkew.<br/>
         <td><b>nodeAffinityPolicy</b></td>
         <td>string</td>
         <td>
-          NodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
+          nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
 when calculating pod topology spread skew. Options are:
 - Honor: only nodes matching nodeAffinity/nodeSelector are included in the calculations.
 - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
@@ -15223,7 +16134,7 @@ If this value is nil, the behavior is equivalent to the Honor policy.<br/>
         <td><b>nodeTaintsPolicy</b></td>
         <td>string</td>
         <td>
-          NodeTaintsPolicy indicates how we will treat node taints when calculating
+          nodeTaintsPolicy indicates how we will treat node taints when calculating
 pod topology spread skew. Options are:
 - Honor: nodes without taints, along with tainted nodes for which the incoming pod
 has a toleration, are included.
@@ -15241,7 +16152,7 @@ If this value is nil, the behavior is equivalent to the Ignore policy.<br/>
 
 
 
-LabelSelector is used to find matching pods.
+labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.
 
@@ -15342,14 +16253,14 @@ This is only applicable to Daemonset mode.
         <td><b><a href="#opentelemetrycollectorspecupdatestrategyrollingupdate">rollingUpdate</a></b></td>
         <td>object</td>
         <td>
-          Rolling update config params. Present only if type = "RollingUpdate".<br/>
+          rollingUpdate config params. Present only if type = "RollingUpdate".<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.<br/>
+          type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -15361,7 +16272,7 @@ This is only applicable to Daemonset mode.
 
 
 
-Rolling update config params. Present only if type = "RollingUpdate".
+rollingUpdate config params. Present only if type = "RollingUpdate".
 
 <table>
     <thead>
@@ -15376,8 +16287,8 @@ Rolling update config params. Present only if type = "RollingUpdate".
         <td><b>maxSurge</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of nodes with an existing available DaemonSet pod that
-can have an updated DaemonSet pod during during an update.
+          maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
+can have an updated DaemonSet pod during an update.
 Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 This can not be 0 if MaxUnavailable is 0.
 Absolute number is calculated from percentage by rounding up to a minimum of 1.
@@ -15396,9 +16307,9 @@ pod is immediately created on that node without considering surge limits.<br/>
         <td><b>maxUnavailable</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of DaemonSet pods that can be unavailable during the
-update. Value can be an absolute number (ex: 5) or a percentage of total
-number of DaemonSet pods at the start of the update (ex: 10%). Absolute
+          maxUnavailable is the maximum number of DaemonSet pods that can be unavailable
+during the update. Value can be an absolute number (ex: 5) or a percentage of
+total number of DaemonSet pods at the start of the update (ex: 10%). Absolute
 number is calculated from percentage by rounding up.
 This cannot be 0 if MaxSurge is 0
 Default value is 1.
@@ -15457,7 +16368,7 @@ More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-
         <td><b><a href="#opentelemetrycollectorspecvolumeclaimtemplatesindexmetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          Standard object's metadata.
+          metadata is the standard object metadata.
 More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata<br/>
         </td>
         <td>false</td>
@@ -15487,7 +16398,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persis
 
 
 
-Standard object's metadata.
+metadata is the standard object metadata.
 More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 
 <table>
@@ -15687,21 +16598,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -15745,21 +16656,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -15768,7 +16679,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -15801,7 +16712,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -15809,7 +16720,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -16006,7 +16917,8 @@ When unset, there is no VolumeAttributeClass applied to this PersistentVolumeCla
         <td>object</td>
         <td>
           healthStatus contains the latest controller-reported health information
-for the volume bound to this claim.<br/>
+for the volume bound to this claim.
+This is an alpha field and requires enabling the CSIVolumeHealth feature gate.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -16048,7 +16960,7 @@ PersistentVolumeClaimCondition contains details about state of pvc
         <td><b>status</b></td>
         <td>string</td>
         <td>
-          Status is the status of the condition.
+          status is the status of the condition.
 Can be True, False, Unknown.
 More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=state%20of%20pvc-,conditions.status,-(string)%2C%20required<br/>
         </td>
@@ -16057,7 +16969,7 @@ More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storag
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is the type of the condition.
+          type is the type of the condition.
 More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=set%20to%20%27ResizeStarted%27.-,PersistentVolumeClaimCondition,-contains%20details%20about<br/>
         </td>
         <td>true</td>
@@ -16106,6 +17018,7 @@ persistent volume is being resized.<br/>
 
 healthStatus contains the latest controller-reported health information
 for the volume bound to this claim.
+This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 
 <table>
     <thead>
@@ -16120,16 +17033,19 @@ for the volume bound to this claim.
         <td><b><a href="#opentelemetrycollectorspecvolumeclaimtemplatesindexstatushealthstatushealthconditionsindex">healthConditions</a></b></td>
         <td>[]object</td>
         <td>
-          conditions is the set of adverse conditions reported by
-the CSI controller plugin. An empty list means no adverse condition.
-At most 16 conditions may be reported.<br/>
+          healthConditions is the set of health conditions reported by
+a CSI plugin. At most 16 conditions may be reported.
+An empty list means the CSI driver either does not support volume health
+or has not reported it yet. If the driver supports volume health and the
+volume is healthy, a Healthy condition is reported.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>lastTransitionTime</b></td>
         <td>string</td>
         <td>
-          lastTransitionTime is when the current set of conditions first appeared.<br/>
+          lastTransitionTime is when the current set of (status, reason) pairs first appeared.
+lastTransitionTime remains unchanged when only message associated with healthConditions change.<br/>
           <br/>
             <i>Format</i>: date-time<br/>
         </td>
@@ -16143,7 +17059,8 @@ At most 16 conditions may be reported.<br/>
 
 
 
-VolumeHealthCondition represents an adverse health condition reported for a volume.
+VolumeHealthCondition represents a health condition reported for a volume.
+Both pod and PVC reuse this type to report volume health in their status fields.
 
 <table>
     <thead>
@@ -16168,12 +17085,23 @@ Maximum permitted length of a reason is 256 bytes.<br/>
         <td>enum</td>
         <td>
           status is the machine-parseable health category.
-Possible values:
+Possible values are:
+- "Unknown": the driver reported an unknown health status, or a status Kubernetes does not recognize. The volume must not be considered healthy.
 - "Inaccessible": the volume cannot be accessed.
 - "DataLoss": data loss has been detected on the volume.
-- "Degraded": the volume is functioning with reduced capability.<br/>
+- "Degraded": the volume is functioning with reduced capability.
+- "Healthy": the volume is healthy.
+
+This field allows additional enum values to be added to VolumeHealthStatusType via CSI spec change.
+A future version of a CSI driver may emit health conditions that Kubernetes components are not aware of.
+
+A writer which does not know how to handle incoming new VolumeHealthStatusType may classify the status
+as unknown.
+
+A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
+purposes.<br/>
           <br/>
-            <i>Enum</i>: DataLoss, Degraded, Inaccessible<br/>
+            <i>Enum</i>: DataLoss, Degraded, Healthy, Inaccessible, Unknown<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -16220,7 +17148,7 @@ When this is unset, there is no ModifyVolume operation being attempted.
 	  resolve the error, a valid VolumeAttributesClass needs to be specified.
 Note: New statuses can be added in the future. Consumers should check for unknown statuses and fail appropriately.<br/>
         </td>
-        <td>true</td>
+        <td>false</td>
       </tr><tr>
         <td><b>targetVolumeAttributesClassName</b></td>
         <td>string</td>
@@ -16252,14 +17180,14 @@ VolumeMount describes a mounting of a Volume within a container.
         <td><b>mountPath</b></td>
         <td>string</td>
         <td>
-          Path within the container at which the volume should be mounted.<br/>
+          mountPath is the path within the container at which the volume should be mounted.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          This must match the Name of a Volume.<br/>
+          name must match the Name of a Volume.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -16290,7 +17218,7 @@ When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must
         <td><b>readOnly</b></td>
         <td>boolean</td>
         <td>
-          Mounted read-only if true, read-write otherwise (false or unspecified).
+          readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 Defaults to false.<br/>
         </td>
         <td>false</td>
@@ -16298,7 +17226,7 @@ Defaults to false.<br/>
         <td><b>recursiveReadOnly</b></td>
         <td>string</td>
         <td>
-          RecursiveReadOnly specifies whether read-only mounts should be handled
+          recursiveReadOnly specifies whether read-only mounts should be handled
 recursively.
 
 If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -16320,7 +17248,7 @@ If this field is not specified, it is treated as an equivalent of Disabled.<br/>
         <td><b>subPath</b></td>
         <td>string</td>
         <td>
-          Path within the volume from which the container's volume should be mounted.
+          subPath is the path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).<br/>
         </td>
         <td>false</td>
@@ -16328,7 +17256,7 @@ Defaults to "" (volume's root).<br/>
         <td><b>subPathExpr</b></td>
         <td>string</td>
         <td>
-          Expanded path within the volume from which the container's volume should be mounted.
+          subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 Defaults to "" (volume's root).
 SubPathExpr and SubPath are mutually exclusive.<br/>
@@ -16369,6 +17297,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td>
           awsElasticBlockStore represents an AWS Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore<br/>
@@ -16379,6 +17308,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockst
         <td>object</td>
         <td>
           azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+
 Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 are redirected to the disk.csi.azure.com CSI driver.<br/>
         </td>
@@ -16388,6 +17318,7 @@ are redirected to the disk.csi.azure.com CSI driver.<br/>
         <td>object</td>
         <td>
           azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+
 Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 are redirected to the file.csi.azure.com CSI driver.<br/>
         </td>
@@ -16396,7 +17327,8 @@ are redirected to the file.csi.azure.com CSI driver.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexcephfs">cephfs</a></b></td>
         <td>object</td>
         <td>
-          cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+          cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+
 Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16405,6 +17337,7 @@ Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer suppor
         <td>object</td>
         <td>
           cinder represents a cinder volume attached and mounted on kubelets host machine.
+
 Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 are redirected to the cinder.csi.openstack.org CSI driver.
 More info: https://examples.k8s.io/mysql-cinder-pd/README.md<br/>
@@ -16482,6 +17415,7 @@ persistent volumes at the same time.<br/>
         <td>
           flexVolume represents a generic volume resource that is
 provisioned/attached using an exec based plugin.
+
 Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.<br/>
         </td>
         <td>false</td>
@@ -16490,6 +17424,7 @@ Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.<br/>
         <td>object</td>
         <td>
           flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+
 Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16499,6 +17434,7 @@ Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supp
         <td>
           gcePersistentDisk represents a GCE Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk<br/>
@@ -16509,6 +17445,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
         <td>object</td>
         <td>
           gitRepo represents a git repository at a particular revision.
+
 Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 into the Pod's container.<br/>
@@ -16519,6 +17456,7 @@ into the Pod's container.<br/>
         <td>object</td>
         <td>
           glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+
 Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16569,7 +17507,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexpersistentvolumeclaim">persistentVolumeClaim</a></b></td>
         <td>object</td>
         <td>
-          persistentVolumeClaimVolumeSource represents a reference to a
+          persistentVolumeClaim represents a reference to a
 PersistentVolumeClaim in the same namespace.
 More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims<br/>
         </td>
@@ -16579,6 +17517,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persis
         <td>object</td>
         <td>
           photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+
 Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16587,6 +17526,7 @@ Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentD
         <td>object</td>
         <td>
           portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+
 Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 are redirected to the pxd.portworx.com CSI driver.<br/>
         </td>
@@ -16603,6 +17543,7 @@ are redirected to the pxd.portworx.com CSI driver.<br/>
         <td>object</td>
         <td>
           quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+
 Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16611,6 +17552,7 @@ Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supp
         <td>object</td>
         <td>
           rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+
 Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16619,6 +17561,7 @@ Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.<b
         <td>object</td>
         <td>
           scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+
 Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16634,7 +17577,8 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#secret<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexstorageos">storageos</a></b></td>
         <td>object</td>
         <td>
-          storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+          storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+
 Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -16643,6 +17587,7 @@ Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer 
         <td>object</td>
         <td>
           vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+
 Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 are redirected to the csi.vsphere.vmware.com CSI driver.<br/>
         </td>
@@ -16658,6 +17603,7 @@ are redirected to the csi.vsphere.vmware.com CSI driver.<br/>
 
 awsElasticBlockStore represents an AWS Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -16719,6 +17665,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockst
 
 
 azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+
 Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 are redirected to the disk.csi.azure.com CSI driver.
 
@@ -16790,6 +17737,7 @@ the ReadOnly setting in VolumeMounts.<br/>
 
 
 azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+
 Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 are redirected to the file.csi.azure.com CSI driver.
 
@@ -16833,7 +17781,8 @@ the ReadOnly setting in VolumeMounts.<br/>
 
 
 
-cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+
 Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 
 <table>
@@ -16918,7 +17867,7 @@ More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -16937,6 +17886,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 cinder represents a cinder volume attached and mounted on kubelets host machine.
+
 Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 are redirected to the cinder.csi.openstack.org CSI driver.
 More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -17010,7 +17960,7 @@ to OpenStack.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -17060,7 +18010,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -17082,7 +18032,7 @@ relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -17155,7 +18105,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -17252,7 +18202,7 @@ secret object contains more than one secret, all secret references are passed.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -17285,7 +18235,7 @@ downwardAPI represents downward API about the pod that should populate this volu
         <td><b>defaultMode</b></td>
         <td>integer</td>
         <td>
-          Optional: mode bits to use on created files by default. Must be a
+          defaultMode is mode bits to use on created files by default. Must be a
 Optional: mode bits used to set permissions on created files by default.
 Must be an octal value between 0000 and 0777 or a decimal value between 0 and 511.
 YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
@@ -17303,7 +18253,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -17312,7 +18262,7 @@ The defaultUser field is only used as a fallback when the item-level user field 
         <td><b><a href="#opentelemetrycollectorspecvolumesindexdownwardapiitemsindex">items</a></b></td>
         <td>[]object</td>
         <td>
-          Items is a list of downward API volume file<br/>
+          items is a list of downward API volume file<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -17339,21 +18289,21 @@ DownwardAPIVolumeFile represents information to create the file containing the p
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
+          path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexdownwardapiitemsindexfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.<br/>
+          fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>mode</b></td>
         <td>integer</td>
         <td>
-          Optional: mode bits used to set permissions on this file, must be an octal value
+          mode is optional: mode bits used to set permissions on this file, must be an octal value
 between 0000 and 0777 or a decimal value between 0 and 511.
 YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
 If not specified, the volume defaultMode will be used.
@@ -17367,7 +18317,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexdownwardapiitemsindexresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -17377,7 +18327,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -17391,7 +18341,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.
+fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
 
 <table>
     <thead>
@@ -17406,14 +18356,14 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -17425,7 +18375,7 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.
 
 <table>
@@ -17441,21 +18391,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -17564,7 +18515,7 @@ persistent volumes at the same time.
         <td><b><a href="#opentelemetrycollectorspecvolumesindexephemeralvolumeclaimtemplate">volumeClaimTemplate</a></b></td>
         <td>object</td>
         <td>
-          Will be used to create a stand-alone PVC to provision the volume.
+          volumeClaimTemplate will be used to create a stand-alone PVC to provision the volume.
 The pod in which this EphemeralVolumeSource is embedded will be the
 owner of the PVC, i.e. the PVC will be deleted together with the
 pod.  The name of the PVC will be `<pod name>-<volume name>` where
@@ -17586,7 +18537,7 @@ to the PVC after it has been created.
 
 Required, must not be nil.<br/>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -17596,7 +18547,7 @@ Required, must not be nil.<br/>
 
 
 
-Will be used to create a stand-alone PVC to provision the volume.
+volumeClaimTemplate will be used to create a stand-alone PVC to provision the volume.
 The pod in which this EphemeralVolumeSource is embedded will be the
 owner of the PVC, i.e. the PVC will be deleted together with the
 pod.  The name of the PVC will be `<pod name>-<volume name>` where
@@ -17631,7 +18582,7 @@ Required, must not be nil.
         <td><b><a href="#opentelemetrycollectorspecvolumesindexephemeralvolumeclaimtemplatespec">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -17641,7 +18592,7 @@ are also valid here.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexephemeralvolumeclaimtemplatemetadata">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -17655,7 +18606,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -17801,21 +18752,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -17859,21 +18810,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -17882,7 +18833,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -17915,7 +18866,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -17923,7 +18874,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -18020,7 +18971,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -18140,6 +19091,7 @@ Either wwids or combination of targetWWNs and lun must be set, but not both simu
 
 flexVolume represents a generic volume resource that is
 provisioned/attached using an exec based plugin.
+
 Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 
 <table>
@@ -18221,7 +19173,7 @@ scripts.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -18240,6 +19192,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+
 Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 
 <table>
@@ -18277,6 +19230,7 @@ should be considered as deprecated<br/>
 
 gcePersistentDisk represents a GCE Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -18340,6 +19294,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
 
 
 gitRepo represents a git repository at a particular revision.
+
 Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 into the Pod's container.
@@ -18387,6 +19342,7 @@ the subdirectory with the given name.<br/>
 
 
 glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+
 Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 
 <table>
@@ -18496,7 +19452,7 @@ A failure to resolve or pull the image during pod startup will block containers 
         <td><b>pullPolicy</b></td>
         <td>string</td>
         <td>
-          Policy for pulling OCI objects. Possible values are:
+          pullPolicy is the policy for pulling OCI objects. Possible values are:
 Always: the kubelet always attempts to pull the reference. Container creation will fail If the pull fails.
 Never: the kubelet never pulls the reference and only uses a local image or artifact. Container creation will fail if the reference isn't present.
 IfNotPresent: the kubelet pulls if the reference isn't already present on disk. Container creation will fail if the reference isn't present and the pull fails.
@@ -18507,7 +19463,7 @@ Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.<br/>
         <td><b>reference</b></td>
         <td>string</td>
         <td>
-          Required: Image or artifact reference to be used.
+          reference is required: Image or artifact reference to be used.
 Behaves in the same way as pod.spec.containers[*].image.
 Pull secrets will be assembled in the same way as for the container image by looking up node credentials, SA image pull secrets, and pod spec image pull secrets.
 More info: https://kubernetes.io/docs/concepts/containers/images
@@ -18542,15 +19498,6 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes/#iscsi
         <td>string</td>
         <td>
           iqn is the target iSCSI Qualified Name.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
-        <td><b>lun</b></td>
-        <td>integer</td>
-        <td>
-          lun represents iSCSI Target Lun number.<br/>
-          <br/>
-            <i>Format</i>: int32<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -18605,6 +19552,15 @@ Defaults to 'default' (tcp).<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>lun</b></td>
+        <td>integer</td>
+        <td>
+          lun represents iSCSI Target Lun number.<br/>
+          <br/>
+            <i>Format</i>: int32<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>portals</b></td>
         <td>[]string</td>
         <td>
@@ -18651,7 +19607,7 @@ secretRef is the CHAP Secret for iSCSI target and initiator authentication
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -18715,7 +19671,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs<br/>
 
 
 
-persistentVolumeClaimVolumeSource represents a reference to a
+persistentVolumeClaim represents a reference to a
 PersistentVolumeClaim in the same namespace.
 More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
 
@@ -18754,6 +19710,7 @@ Default false.<br/>
 
 
 photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+
 Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 
 <table>
@@ -18791,6 +19748,7 @@ Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.<br/>
 
 
 portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+
 Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 are redirected to the pxd.portworx.com CSI driver.
 
@@ -18814,7 +19772,7 @@ are redirected to the pxd.portworx.com CSI driver.
         <td><b>fsType</b></td>
         <td>string</td>
         <td>
-          fSType represents the filesystem type to mount
+          fsType represents the filesystem type to mount
 Must be a filesystem type supported by the host operating system.
 Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.<br/>
         </td>
@@ -18867,7 +19825,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -18905,7 +19863,7 @@ Exactly one of these fields must be set.
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexclustertrustbundle">clusterTrustBundle</a></b></td>
         <td>object</td>
         <td>
-          ClusterTrustBundle allows a pod to access the `.spec.trustBundle` field
+          clusterTrustBundle allows a pod to access the `.spec.trustBundle` field
 of ClusterTrustBundle objects in an auto-updating file.
 
 Alpha, gated by the ClusterTrustBundleProjection feature gate.
@@ -18938,7 +19896,7 @@ may change the order over time.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexpodcertificate">podCertificate</a></b></td>
         <td>object</td>
         <td>
-          Projects an auto-rotating credential bundle (private key and certificate
+          podCertificate projects an auto-rotating credential bundle (private key and certificate
 chain) that the pod can use either as a TLS client or server.
 
 Kubelet generates a private key and uses it to send a
@@ -18988,7 +19946,7 @@ can read it atomically.<br/>
 
 
 
-ClusterTrustBundle allows a pod to access the `.spec.trustBundle` field
+clusterTrustBundle allows a pod to access the `.spec.trustBundle` field
 of ClusterTrustBundle objects in an auto-updating file.
 
 Alpha, gated by the ClusterTrustBundleProjection feature gate.
@@ -19015,14 +19973,14 @@ may change the order over time.
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Relative path from the volume root to write the bundle.<br/>
+          path is the relative path from the volume root to write the bundle.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexclustertrustbundlelabelselector">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          Select all ClusterTrustBundles that match this label selector.  Only has
+          labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
 effect if signerName is set.  Mutually-exclusive with name.  If unset,
 interpreted as "match nothing".  If set but empty, interpreted as "match
 everything".<br/>
@@ -19032,7 +19990,7 @@ everything".<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Select a single ClusterTrustBundle by object name.  Mutually-exclusive
+          name selects a single ClusterTrustBundle by object name.  Mutually-exclusive
 with signerName and labelSelector.<br/>
         </td>
         <td>false</td>
@@ -19040,7 +19998,7 @@ with signerName and labelSelector.<br/>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          If true, don't block pod startup if the referenced ClusterTrustBundle(s)
+          optional indicates that if true, don't block pod startup if the referenced ClusterTrustBundle(s)
 aren't available.  If using name, then the named ClusterTrustBundle is
 allowed not to exist.  If using signerName, then the combination of
 signerName and labelSelector is allowed to match zero
@@ -19051,7 +20009,7 @@ ClusterTrustBundles.<br/>
         <td><b>signerName</b></td>
         <td>string</td>
         <td>
-          Select all ClusterTrustBundles that match this signer name.
+          signerName selects all ClusterTrustBundles that match this signer name.
 Mutually-exclusive with name.  The contents of all selected
 ClusterTrustBundles will be unified and deduplicated.<br/>
         </td>
@@ -19062,7 +20020,7 @@ ClusterTrustBundles will be unified and deduplicated.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -19076,7 +20034,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-Select all ClusterTrustBundles that match this label selector.  Only has
+labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
 effect if signerName is set.  Mutually-exclusive with name.  If unset,
 interpreted as "match nothing".  If set but empty, interpreted as "match
 everything".
@@ -19189,7 +20147,7 @@ relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -19262,7 +20220,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -19291,7 +20249,7 @@ downwardAPI information about the downwardAPI data to project
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexdownwardapiitemsindex">items</a></b></td>
         <td>[]object</td>
         <td>
-          Items is a list of DownwardAPIVolume file<br/>
+          items is a list of DownwardAPIVolume file<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -19318,21 +20276,21 @@ DownwardAPIVolumeFile represents information to create the file containing the p
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
+          path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexdownwardapiitemsindexfieldref">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.<br/>
+          fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>mode</b></td>
         <td>integer</td>
         <td>
-          Optional: mode bits used to set permissions on this file, must be an octal value
+          mode is optional: mode bits used to set permissions on this file, must be an octal value
 between 0000 and 0777 or a decimal value between 0 and 511.
 YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
 If not specified, the volume defaultMode will be used.
@@ -19346,7 +20304,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexdownwardapiitemsindexresourcefieldref">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -19356,7 +20314,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -19370,7 +20328,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.
+fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
 
 <table>
     <thead>
@@ -19385,14 +20343,14 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -19404,7 +20362,7 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.
 
 <table>
@@ -19420,21 +20378,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -19446,7 +20405,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Projects an auto-rotating credential bundle (private key and certificate
+podCertificate projects an auto-rotating credential bundle (private key and certificate
 chain) that the pod can use either as a TLS client or server.
 
 Kubelet generates a private key and uses it to send a
@@ -19485,24 +20444,26 @@ can read it atomically.
         <td><b>keyType</b></td>
         <td>string</td>
         <td>
-          The type of keypair Kubelet will generate for the pod.
+          keyType is the type of keypair Kubelet will generate for the pod.
 
 Valid values are "RSA3072", "RSA4096", "ECDSAP256", "ECDSAP384",
-"ECDSAP521", and "ED25519".<br/>
+"ECDSAP521", "ED25519", "MLDSA44", "MLDSA65", and "MLDSA87".
+
+MLDSA key types are only allowed when the PodCertificateMLDSA feature gate is enabled.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>signerName</b></td>
         <td>string</td>
         <td>
-          Kubelet's generated CSRs will be addressed to this signer.<br/>
+          signerName is the name of the signer. Kubelet's generated CSRs will be addressed to this signer.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>certificateChainPath</b></td>
         <td>string</td>
         <td>
-          Write the certificate chain at this path in the projected volume.
+          certificateChainPath is the path to write the certificate chain at this path in the projected volume.
 
 Most applications should use credentialBundlePath.  When using keyPath
 and certificateChainPath, your application needs to check that the key
@@ -19514,7 +20475,7 @@ files mid-rotation.<br/>
         <td><b>credentialBundlePath</b></td>
         <td>string</td>
         <td>
-          Write the credential bundle at this path in the projected volume.
+          credentialBundlePath is the path to write the credential bundle at in the projected volume.
 
 The credential bundle is a single file that contains multiple PEM blocks.
 The first PEM block is a PRIVATE KEY block, containing a PKCS#8 private
@@ -19533,7 +20494,7 @@ additionally check that the leaf certificate was issued to the key.<br/>
         <td><b>keyPath</b></td>
         <td>string</td>
         <td>
-          Write the key at this path in the projected volume.
+          keyPath is the path to write the key at in the projected volume.
 
 Most applications should use credentialBundlePath.  When using keyPath
 and certificateChainPath, your application needs to check that the key
@@ -19570,7 +20531,7 @@ longer than 24 hours.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -19631,7 +20592,7 @@ relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -19704,7 +20665,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -19767,7 +20728,7 @@ and must be at least 10 minutes.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -19782,6 +20743,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+
 Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 
 <table>
@@ -19851,6 +20813,7 @@ Defaults to serivceaccount user<br/>
 
 
 rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+
 Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 
 <table>
@@ -19967,7 +20930,7 @@ More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -19986,6 +20949,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+
 Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 
 <table>
@@ -20005,18 +20969,18 @@ Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supp
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b><a href="#opentelemetrycollectorspecvolumesindexscaleiosecretref">secretRef</a></b></td>
-        <td>object</td>
-        <td>
-          secretRef references to the secret for ScaleIO user and other
-sensitive information. If this is not provided, Login operation will fail.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
         <td><b>system</b></td>
         <td>string</td>
         <td>
           system is the name of the storage system as configured in ScaleIO.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>volumeName</b></td>
+        <td>string</td>
+        <td>
+          volumeName is the name of a volume already created in the ScaleIO system
+that is associated with this volume source.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -20047,6 +21011,14 @@ the ReadOnly setting in VolumeMounts.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecvolumesindexscaleiosecretref">secretRef</a></b></td>
+        <td>object</td>
+        <td>
+          secretRef references to the secret for ScaleIO user and other
+sensitive information. If this is not provided, Login operation will fail.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>sslEnabled</b></td>
         <td>boolean</td>
         <td>
@@ -20068,14 +21040,6 @@ Default is ThinProvisioned.<br/>
         <td>string</td>
         <td>
           storagePool is the ScaleIO Storage Pool associated with the protection domain.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b>volumeName</b></td>
-        <td>string</td>
-        <td>
-          volumeName is the name of a volume already created in the ScaleIO system
-that is associated with this volume source.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -20103,7 +21067,7 @@ sensitive information. If this is not provided, Login operation will fail.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -20154,7 +21118,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -20244,7 +21208,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -20258,7 +21222,8 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+
 Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 
 <table>
@@ -20271,6 +21236,14 @@ Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer 
         </tr>
     </thead>
     <tbody><tr>
+        <td><b>volumeName</b></td>
+        <td>string</td>
+        <td>
+          volumeName is the human-readable name of the StorageOS volume.  Volume
+names are only unique within a namespace.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
         <td><b>fsType</b></td>
         <td>string</td>
         <td>
@@ -20293,14 +21266,6 @@ the ReadOnly setting in VolumeMounts.<br/>
         <td>
           secretRef specifies the secret to use for obtaining the StorageOS API
 credentials.  If not specified, default values will be attempted.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b>volumeName</b></td>
-        <td>string</td>
-        <td>
-          volumeName is the human-readable name of the StorageOS volume.  Volume
-names are only unique within a namespace.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -20340,7 +21305,7 @@ credentials.  If not specified, default values will be attempted.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -20359,6 +21324,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+
 Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 are redirected to the csi.vsphere.vmware.com CSI driver.
 
@@ -21286,7 +22252,7 @@ A single application container that you want to run within a pod.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the container specified as a DNS_LABEL.
+          name of the container specified as a DNS_LABEL.
 Each container in a pod must have a unique name (DNS_LABEL).
 Cannot be updated.<br/>
         </td>
@@ -21295,7 +22261,7 @@ Cannot be updated.<br/>
         <td><b>args</b></td>
         <td>[]string</td>
         <td>
-          Arguments to the entrypoint.
+          args are the arguments to the entrypoint.
 The container image's CMD is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -21309,7 +22275,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Entrypoint array. Not executed within a shell.
+          command is the entrypoint array. Not executed within a shell.
 The container image's ENTRYPOINT is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -21323,7 +22289,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindex-1">env</a></b></td>
         <td>[]object</td>
         <td>
-          List of environment variables to set in the container.
+          env is the list of environment variables to set in the container.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -21331,7 +22297,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvfromindex-1">envFrom</a></b></td>
         <td>[]object</td>
         <td>
-          List of sources to populate environment variables in the container.
+          envFrom is the list of sources to populate environment variables in the container.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 When a key exists in multiple
 sources, the value associated with the last source will take precedence.
@@ -21340,10 +22306,29 @@ Cannot be updated.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>hostCgroupNamespace</b></td>
+        <td>boolean</td>
+        <td>
+          hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+If true, the container shares the cgroup namespace with the host, so cgroups
+other than the container's own cgroup are visible to the container.
+If false, a new cgroup namespace rooted at the container's own cgroup is created
+for the container.
+If unset, the container runtime selects the behavior.
+Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+unless securityContext.privileged is true.
+Must not be set when spec.os.name is windows.
+The runtime handler must support cgroup namespaces, otherwise the container will
+fail to start.
+Cannot be updated.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>image</b></td>
         <td>string</td>
         <td>
-          Container image name.
+          image is the container image name.
 More info: https://kubernetes.io/docs/concepts/containers/images
 This field is optional to allow higher level config management to default or override
 container images in workload controllers like Deployments and StatefulSets.<br/>
@@ -21353,7 +22338,7 @@ container images in workload controllers like Deployments and StatefulSets.<br/>
         <td><b>imagePullPolicy</b></td>
         <td>string</td>
         <td>
-          Image pull policy.
+          imagePullPolicy is the image pull policy.
 One of Always, Never, IfNotPresent.
 Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 Cannot be updated.
@@ -21364,7 +22349,7 @@ More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycle-1">lifecycle</a></b></td>
         <td>object</td>
         <td>
-          Actions that the management system should take in response to container lifecycle events.
+          lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -21372,7 +22357,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobe-1">livenessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container liveness.
+          livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -21382,7 +22367,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexportsindex-1">ports</a></b></td>
         <td>[]object</td>
         <td>
-          List of ports to expose from the container. Not specifying a port here
+          ports is the list of ports to expose from the container. Not specifying a port here
 DOES NOT prevent that port from being exposed. Any port which is
 listening on the default "0.0.0.0" address inside a container will be
 accessible from the network.
@@ -21395,7 +22380,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobe-1">readinessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container service readiness.
+          readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -21405,7 +22390,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexresizepolicyindex-1">resizePolicy</a></b></td>
         <td>[]object</td>
         <td>
-          Resources resize policy for the container.
+          resizePolicy is the resize policy for the container.
 This field cannot be set on ephemeral containers.<br/>
         </td>
         <td>false</td>
@@ -21413,7 +22398,7 @@ This field cannot be set on ephemeral containers.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexresources-1">resources</a></b></td>
         <td>object</td>
         <td>
-          Compute Resources required by this container.
+          resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
@@ -21422,7 +22407,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          RestartPolicy defines the restart behavior of individual containers in a pod.
+          restartPolicy defines the restart behavior of individual containers in a pod.
 This overrides the pod-level restart policy. When this field is not specified,
 the restart behavior is defined by the Pod's restart policy and the container type.
 Additionally, setting the RestartPolicy as "Always" for the init container will
@@ -21443,7 +22428,7 @@ completed.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexrestartpolicyrulesindex-1">restartPolicyRules</a></b></td>
         <td>[]object</td>
         <td>
-          Represents a list of rules to be checked to determine if the
+          restartPolicyRules represents a list of rules to be checked to determine if the
 container should be restarted on exit. The rules are evaluated in
 order. Once a rule matches a container exit condition, the remaining
 rules are ignored. If no rule matches the container exit condition,
@@ -21460,7 +22445,7 @@ even it if matches the Pod's RestartPolicy.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontext-1">securityContext</a></b></td>
         <td>object</td>
         <td>
-          SecurityContext defines the security options the container should be run with.
+          securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/<br/>
         </td>
@@ -21469,7 +22454,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobe-1">startupProbe</a></b></td>
         <td>object</td>
         <td>
-          StartupProbe indicates that the Pod has successfully initialized.
+          startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -21482,7 +22467,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>stdin</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a buffer for stdin in the container runtime. If this
+          stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 is not set, reads from stdin in the container will always result in EOF.
 Default is false.<br/>
         </td>
@@ -21491,7 +22476,7 @@ Default is false.<br/>
         <td><b>stdinOnce</b></td>
         <td>boolean</td>
         <td>
-          Whether the container runtime should close the stdin channel after it has been opened by
+          stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 a single attach. When stdin is true the stdin stream will remain open across multiple attach
 sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -21504,7 +22489,7 @@ Default is false<br/>
         <td><b>terminationMessagePath</b></td>
         <td>string</td>
         <td>
-          Optional: Path at which the file to which the container's termination message
+          terminationMessagePath is the optional path at which the file to which the container's termination message
 will be written is mounted into the container's filesystem.
 Message written is intended to be brief final status, such as an assertion failure message.
 Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -21517,7 +22502,7 @@ Cannot be updated.<br/>
         <td><b>terminationMessagePolicy</b></td>
         <td>string</td>
         <td>
-          Indicate how the termination message should be populated. File will use the contents of
+          terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 terminationMessagePath to populate the container status message on both success and failure.
 FallbackToLogsOnError will use the last chunk of container log output if the termination
 message file is empty and the container exited with an error.
@@ -21530,7 +22515,7 @@ Cannot be updated.<br/>
         <td><b>tty</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+          tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 Default is false.<br/>
         </td>
         <td>false</td>
@@ -21545,7 +22530,7 @@ Default is false.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexvolumemountsindex-1">volumeMounts</a></b></td>
         <td>[]object</td>
         <td>
-          Pod volumes to mount into the container's filesystem.
+          volumeMounts are the pod volumes to mount into the container's filesystem.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -21553,7 +22538,7 @@ Cannot be updated.<br/>
         <td><b>workingDir</b></td>
         <td>string</td>
         <td>
-          Container's working directory.
+          workingDir is the Container's working directory.
 If not specified, the container runtime's default will be used, which
 might be configured in the container image.
 Cannot be updated.<br/>
@@ -21583,7 +22568,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -21591,7 +22576,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -21606,7 +22591,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefrom-1">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21618,7 +22603,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -21633,14 +22618,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromconfigmapkeyref-1">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromfieldref-1">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -21648,7 +22633,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromfilekeyref-1">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -21656,7 +22641,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromresourcefieldref-1">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -21664,7 +22649,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvindexvaluefromsecretkeyref-1">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21676,7 +22661,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -21691,7 +22676,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -21699,7 +22684,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -21712,7 +22697,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21724,7 +22709,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -21740,14 +22725,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21759,7 +22744,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -21775,7 +22760,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -21784,7 +22769,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -21792,14 +22777,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -21819,7 +22804,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -21835,21 +22820,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21861,7 +22847,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -21876,14 +22862,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -21896,7 +22882,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21923,14 +22909,14 @@ EnvFromSource represents the source of a set of ConfigMaps or Secrets
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvfromindexconfigmapref-1">configMapRef</a></b></td>
         <td>object</td>
         <td>
-          The ConfigMap to select from<br/>
+          configMapRef is the ConfigMap to select from<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>prefix</b></td>
         <td>string</td>
         <td>
-          Optional text to prepend to the name of each environment variable.
+          prefix is the text to prepend to the name of each environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>false</td>
@@ -21938,7 +22924,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexenvfromindexsecretref-1">secretRef</a></b></td>
         <td>object</td>
         <td>
-          The Secret to select from<br/>
+          secretRef is the Secret to select from<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21950,7 +22936,7 @@ May consist of any printable ASCII characters except '='.<br/>
 
 
 
-The ConfigMap to select from
+configMapRef is the ConfigMap to select from
 
 <table>
     <thead>
@@ -21965,7 +22951,7 @@ The ConfigMap to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -21978,7 +22964,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap must be defined<br/>
+          optional specifies whether the ConfigMap must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -21990,7 +22976,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-The Secret to select from
+secretRef is the Secret to select from
 
 <table>
     <thead>
@@ -22005,7 +22991,7 @@ The Secret to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -22018,7 +23004,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret must be defined<br/>
+          optional specifies whether the Secret must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -22030,7 +23016,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Actions that the management system should take in response to container lifecycle events.
+lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.
 
 <table>
@@ -22046,7 +23032,7 @@ Cannot be updated.
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststart-1">postStart</a></b></td>
         <td>object</td>
         <td>
-          PostStart is called immediately after a container is created. If the handler fails,
+          postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks<br/>
@@ -22056,7 +23042,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestop-1">preStop</a></b></td>
         <td>object</td>
         <td>
-          PreStop is called immediately before a container is terminated due to an
+          preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -22071,7 +23057,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b>stopSignal</b></td>
         <td>string</td>
         <td>
-          StopSignal defines which signal will be sent to a container when it is being stopped.
+          stopSignal defines which signal will be sent to a container when it is being stopped.
 If not specified, the default is defined by the container runtime in use.
 StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
         </td>
@@ -22085,7 +23071,7 @@ StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
 
 
 
-PostStart is called immediately after a container is created. If the handler fails,
+postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -22103,30 +23089,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststartexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststarthttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststartsleep-1">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststarttcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -22138,7 +23124,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -22153,7 +23139,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -22169,7 +23155,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -22184,7 +23170,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -22193,7 +23179,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -22201,21 +23187,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecyclepoststarthttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -22223,7 +23209,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -22251,7 +23237,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -22259,7 +23245,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -22271,7 +23257,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -22286,7 +23272,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -22300,9 +23286,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -22317,7 +23303,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -22326,7 +23312,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -22338,7 +23324,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-PreStop is called immediately before a container is terminated due to an
+preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -22361,30 +23347,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestopexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestophttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestopsleep-1">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestoptcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -22396,7 +23382,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -22411,7 +23397,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -22427,7 +23413,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -22442,7 +23428,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -22451,7 +23437,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -22459,21 +23445,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlifecycleprestophttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -22481,7 +23467,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -22509,7 +23495,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -22517,7 +23503,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -22529,7 +23515,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -22544,7 +23530,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -22558,9 +23544,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -22575,7 +23561,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -22584,7 +23570,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -22596,7 +23582,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-Periodic probe of container liveness.
+livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -22614,14 +23600,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobeexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -22631,21 +23617,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobegrpc-1">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobehttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -22655,7 +23641,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -22665,7 +23651,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -22675,14 +23661,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobetcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -22700,7 +23686,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -22716,7 +23702,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -22731,7 +23717,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -22747,7 +23733,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -22762,7 +23748,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -22781,7 +23767,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -22798,7 +23784,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -22813,7 +23799,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -22822,7 +23808,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -22830,21 +23816,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexlivenessprobehttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -22852,7 +23838,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -22880,7 +23866,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -22888,7 +23874,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -22900,7 +23886,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -22915,7 +23901,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -22924,7 +23910,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -22951,7 +23937,7 @@ ContainerPort represents a network port in a single container.
         <td><b>containerPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the pod's IP address.
+          containerPort is the number of port to expose on the pod's IP address.
 This must be a valid port number, 0 < x < 65536.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -22961,14 +23947,14 @@ This must be a valid port number, 0 < x < 65536.<br/>
         <td><b>hostIP</b></td>
         <td>string</td>
         <td>
-          What host IP to bind the external port to.<br/>
+          hostIP is the host IP to bind the external port to.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the host.
+          hostPort is the number of port to expose on the host.
 If specified, this must be a valid port number, 0 < x < 65536.
 If HostNetwork is specified, this must match ContainerPort.
 Most containers do not need this.<br/>
@@ -22980,7 +23966,7 @@ Most containers do not need this.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
+          name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 named port in a pod must have a unique name. Name for the port that can be
 referred to by services.<br/>
         </td>
@@ -22989,7 +23975,7 @@ referred to by services.<br/>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol for port. Must be UDP, TCP, or SCTP.
+          protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 Defaults to "TCP".<br/>
           <br/>
             <i>Default</i>: TCP<br/>
@@ -23004,7 +23990,7 @@ Defaults to "TCP".<br/>
 
 
 
-Periodic probe of container service readiness.
+readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -23022,14 +24008,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobeexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -23039,21 +24025,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobegrpc-1">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobehttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -23063,7 +24049,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -23073,7 +24059,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -23083,14 +24069,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobetcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -23108,7 +24094,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -23124,7 +24110,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -23139,7 +24125,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -23155,7 +24141,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -23170,7 +24156,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -23189,7 +24175,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -23206,7 +24192,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -23221,7 +24207,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -23230,7 +24216,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -23238,21 +24224,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexreadinessprobehttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -23260,7 +24246,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -23288,7 +24274,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -23296,7 +24282,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -23308,7 +24294,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -23323,7 +24309,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -23332,7 +24318,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -23359,7 +24345,7 @@ ContainerResizePolicy represents resource resize policy for the container.
         <td><b>resourceName</b></td>
         <td>string</td>
         <td>
-          Name of the resource to which this resource resize policy applies.
+          resourceName is the name of the resource to which this resource resize policy applies.
 Supported values: cpu, memory.<br/>
         </td>
         <td>true</td>
@@ -23367,7 +24353,7 @@ Supported values: cpu, memory.<br/>
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          Restart policy to apply when specified resource is resized.
+          restartPolicy is the restart policy to apply when specified resource is resized.
 If not specified, it defaults to NotRequired.<br/>
         </td>
         <td>true</td>
@@ -23380,7 +24366,7 @@ If not specified, it defaults to NotRequired.<br/>
 
 
 
-Compute Resources required by this container.
+resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 
@@ -23397,11 +24383,8 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexresourcesclaimsindex-1">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -23410,15 +24393,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -23448,7 +24435,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -23457,7 +24444,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -23486,7 +24473,7 @@ ContainerRestartRule describes how a container exit is handled.
         <td><b>action</b></td>
         <td>string</td>
         <td>
-          Specifies the action taken on a container exit if the requirements
+          action specifies the action taken on a container exit if the requirements
 are satisfied. The only possible value is "Restart" to restart the
 container.<br/>
         </td>
@@ -23495,7 +24482,7 @@ container.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexrestartpolicyrulesindexexitcodes-1">exitCodes</a></b></td>
         <td>object</td>
         <td>
-          Represents the exit codes to check on container exits.<br/>
+          exitCodes represents the exit codes to check on container exits.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -23507,7 +24494,7 @@ container.<br/>
 
 
 
-Represents the exit codes to check on container exits.
+exitCodes represents the exit codes to check on container exits.
 
 <table>
     <thead>
@@ -23522,7 +24509,7 @@ Represents the exit codes to check on container exits.
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents the relationship between the container exit code(s) and the
+          operator represents the relationship between the container exit code(s) and the
 specified values. Possible values are:
 - In: the requirement is satisfied if the container exit code is in the
   set of specified values.
@@ -23534,7 +24521,7 @@ specified values. Possible values are:
         <td><b>values</b></td>
         <td>[]integer</td>
         <td>
-          Specifies the set of values to check for container exit codes.
+          values specifies the set of values to check for container exit codes.
 At most 255 elements are allowed.<br/>
         </td>
         <td>false</td>
@@ -23547,7 +24534,7 @@ At most 255 elements are allowed.<br/>
 
 
 
-SecurityContext defines the security options the container should be run with.
+securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
 
@@ -23564,7 +24551,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -23586,16 +24573,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextcapabilities-1">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextcgroupoptions-1">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -23615,7 +24613,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -23624,7 +24622,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23637,7 +24635,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -23649,7 +24647,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23662,7 +24660,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextselinuxoptions-1">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23673,7 +24671,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofile-1">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -23683,7 +24681,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextwindowsoptions-1">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -23741,7 +24739,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -23758,14 +24756,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.additionalContainers[index].securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecadditionalcontainersindexsecuritycontext-1)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -23777,7 +24814,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -23796,28 +24833,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -23829,7 +24866,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -23852,7 +24889,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -23865,6 +24906,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofileoci-1">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.additionalContainers[index].securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofile-1)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofileocibaseprofile-1">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.additionalContainers[index].securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecadditionalcontainersindexsecuritycontextseccompprofileoci-1)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -23874,7 +25021,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -23892,7 +25039,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -23901,14 +25048,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -23918,7 +25065,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -23933,7 +25080,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
 
 
 
-StartupProbe indicates that the Pod has successfully initialized.
+startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -23954,14 +25101,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobeexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -23971,21 +25118,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobegrpc-1">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobehttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -23995,7 +25142,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -24005,7 +25152,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -24015,14 +25162,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobetcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -24040,7 +25187,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -24056,7 +25203,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -24071,7 +25218,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -24087,7 +25234,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -24102,7 +25249,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -24121,7 +25268,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -24138,7 +25285,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -24153,7 +25300,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -24162,7 +25309,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -24170,21 +25317,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecadditionalcontainersindexstartupprobehttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -24192,7 +25339,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -24220,7 +25367,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -24228,7 +25375,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -24240,7 +25387,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -24255,7 +25402,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -24264,7 +25411,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -24325,14 +25472,14 @@ VolumeMount describes a mounting of a Volume within a container.
         <td><b>mountPath</b></td>
         <td>string</td>
         <td>
-          Path within the container at which the volume should be mounted.<br/>
+          mountPath is the path within the container at which the volume should be mounted.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          This must match the Name of a Volume.<br/>
+          name must match the Name of a Volume.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -24363,7 +25510,7 @@ When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must
         <td><b>readOnly</b></td>
         <td>boolean</td>
         <td>
-          Mounted read-only if true, read-write otherwise (false or unspecified).
+          readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 Defaults to false.<br/>
         </td>
         <td>false</td>
@@ -24371,7 +25518,7 @@ Defaults to false.<br/>
         <td><b>recursiveReadOnly</b></td>
         <td>string</td>
         <td>
-          RecursiveReadOnly specifies whether read-only mounts should be handled
+          recursiveReadOnly specifies whether read-only mounts should be handled
 recursively.
 
 If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -24393,7 +25540,7 @@ If this field is not specified, it is treated as an equivalent of Disabled.<br/>
         <td><b>subPath</b></td>
         <td>string</td>
         <td>
-          Path within the volume from which the container's volume should be mounted.
+          subPath is the path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).<br/>
         </td>
         <td>false</td>
@@ -24401,7 +25548,7 @@ Defaults to "" (volume's root).<br/>
         <td><b>subPathExpr</b></td>
         <td>string</td>
         <td>
-          Expanded path within the volume from which the container's volume should be mounted.
+          subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 Defaults to "" (volume's root).
 SubPathExpr and SubPath are mutually exclusive.<br/>
@@ -24431,21 +25578,21 @@ If specified, indicates the pod's scheduling constraints
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinity-1">nodeAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes node affinity scheduling rules for the pod.<br/>
+          nodeAffinity describes node affinity scheduling rules for the pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinity-1">podAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinity-1">podAntiAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -24457,7 +25604,7 @@ If specified, indicates the pod's scheduling constraints
 
 
 
-Describes node affinity scheduling rules for the pod.
+nodeAffinity describes node affinity scheduling rules for the pod.
 
 <table>
     <thead>
@@ -24472,7 +25619,7 @@ Describes node affinity scheduling rules for the pod.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindex-1">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -24487,7 +25634,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecution-1">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -24519,14 +25666,14 @@ An empty preferred scheduling term matches all objects with implicit weight 0
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreference-1">preference</a></b></td>
         <td>object</td>
         <td>
-          A node selector term, associated with the corresponding weight.<br/>
+          preference is a node selector term, associated with the corresponding weight.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>weight</b></td>
         <td>integer</td>
         <td>
-          Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
+          weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -24540,7 +25687,7 @@ An empty preferred scheduling term matches all objects with implicit weight 0
 
 
 
-A node selector term, associated with the corresponding weight.
+preference is a node selector term, associated with the corresponding weight.
 
 <table>
     <thead>
@@ -24555,14 +25702,14 @@ A node selector term, associated with the corresponding weight.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchexpressionsindex-1">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchfieldsindex-1">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -24590,14 +25737,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -24605,7 +25752,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -24637,14 +25784,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -24652,7 +25799,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -24668,7 +25815,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-If the affinity requirements specified by this field are not met at
+requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -24687,7 +25834,8 @@ may or may not try to eventually evict the pod from its node.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindex-1">nodeSelectorTerms</a></b></td>
         <td>[]object</td>
         <td>
-          Required. A list of node selector terms. The terms are ORed.<br/>
+          nodeSelectorTerms is a list of node selector terms. The terms are ORed.
+Required. A list of node selector terms. The terms are ORed.<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -24716,14 +25864,14 @@ The TopologySelectorTerm type implements a subset of the NodeSelectorTerm.
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchexpressionsindex-1">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecaffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchfieldsindex-1">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -24751,14 +25899,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -24766,7 +25914,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -24798,14 +25946,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -24813,7 +25961,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -24829,7 +25977,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -24844,7 +25992,7 @@ Describes pod affinity scheduling rules (e.g. co-locate this pod in the same nod
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindex-1">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -24859,7 +26007,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinityrequiredduringschedulingignoredduringexecutionindex-1">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -24892,7 +26040,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm-1">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -24914,7 +26062,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -24929,7 +26077,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -24940,7 +26089,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -24948,7 +26097,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -24962,7 +26111,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -24976,7 +26125,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25002,7 +26151,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -25085,7 +26234,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25191,7 +26340,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -25202,7 +26352,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -25210,7 +26360,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -25224,7 +26374,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -25238,7 +26388,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25264,7 +26414,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -25347,7 +26497,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25433,7 +26583,7 @@ merge patch.<br/>
 
 
 
-Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -25448,7 +26598,7 @@ Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindex-1">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the anti-affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -25463,7 +26613,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindex-1">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the anti-affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the anti-affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the anti-affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -25496,7 +26646,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm-1">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -25518,7 +26668,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -25533,7 +26683,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -25544,7 +26695,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -25552,7 +26703,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -25566,7 +26717,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -25580,7 +26731,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25606,7 +26757,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -25689,7 +26840,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25795,7 +26946,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -25806,7 +26958,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -25814,7 +26966,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -25828,7 +26980,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -25842,7 +26994,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspecaffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -25868,7 +27020,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -25951,7 +27103,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -26692,14 +27844,14 @@ This is only applicable to Daemonset mode.
         <td><b><a href="#opentelemetrycollectorspecdaemonsetupdatestrategyrollingupdate">rollingUpdate</a></b></td>
         <td>object</td>
         <td>
-          Rolling update config params. Present only if type = "RollingUpdate".<br/>
+          rollingUpdate config params. Present only if type = "RollingUpdate".<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.<br/>
+          type of daemon set update. Can be "RollingUpdate" or "OnDelete". Default is RollingUpdate.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -26711,7 +27863,7 @@ This is only applicable to Daemonset mode.
 
 
 
-Rolling update config params. Present only if type = "RollingUpdate".
+rollingUpdate config params. Present only if type = "RollingUpdate".
 
 <table>
     <thead>
@@ -26726,8 +27878,8 @@ Rolling update config params. Present only if type = "RollingUpdate".
         <td><b>maxSurge</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of nodes with an existing available DaemonSet pod that
-can have an updated DaemonSet pod during during an update.
+          maxSurge is the maximum number of nodes with an existing available DaemonSet pod that
+can have an updated DaemonSet pod during an update.
 Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 This can not be 0 if MaxUnavailable is 0.
 Absolute number is calculated from percentage by rounding up to a minimum of 1.
@@ -26746,9 +27898,9 @@ pod is immediately created on that node without considering surge limits.<br/>
         <td><b>maxUnavailable</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of DaemonSet pods that can be unavailable during the
-update. Value can be an absolute number (ex: 5) or a percentage of total
-number of DaemonSet pods at the start of the update (ex: 10%). Absolute
+          maxUnavailable is the maximum number of DaemonSet pods that can be unavailable
+during the update. Value can be an absolute number (ex: 5) or a percentage of
+total number of DaemonSet pods at the start of the update (ex: 10%). Absolute
 number is calculated from percentage by rounding up.
 This cannot be 0 if MaxSurge is 0
 Default value is 1.
@@ -26788,15 +27940,14 @@ This is only applicable to Deployment mode.
         <td><b><a href="#opentelemetrycollectorspecdeploymentupdatestrategyrollingupdate-1">rollingUpdate</a></b></td>
         <td>object</td>
         <td>
-          Rolling update config params. Present only if DeploymentStrategyType =
-RollingUpdate.<br/>
+          rollingUpdate config params. Present only if type = RollingUpdate.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.<br/>
+          type of deployment. Can be "Recreate" or "RollingUpdate". Default is RollingUpdate.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -26808,8 +27959,7 @@ RollingUpdate.<br/>
 
 
 
-Rolling update config params. Present only if DeploymentStrategyType =
-RollingUpdate.
+rollingUpdate config params. Present only if type = RollingUpdate.
 
 <table>
     <thead>
@@ -26824,8 +27974,7 @@ RollingUpdate.
         <td><b>maxSurge</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of pods that can be scheduled above the desired number of
-pods.
+          maxSurge is the maximum number of pods that can be scheduled above the desired number of pods.
 Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 This can not be 0 if MaxUnavailable is 0.
 Absolute number is calculated from percentage by rounding up.
@@ -26841,7 +27990,7 @@ at any time during the update is at most 130% of desired pods.<br/>
         <td><b>maxUnavailable</b></td>
         <td>int or string</td>
         <td>
-          The maximum number of pods that can be unavailable during the update.
+          maxUnavailable is the maximum number of pods that can be unavailable during the update.
 Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%).
 Absolute number is calculated from percentage by rounding down.
 This can not be 0 if MaxSurge is 0.
@@ -26877,7 +28026,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -26885,7 +28034,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -26900,7 +28049,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefrom-1">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -26912,7 +28061,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -26927,14 +28076,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromconfigmapkeyref-1">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromfieldref-1">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -26942,7 +28091,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromfilekeyref-1">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -26950,7 +28099,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromresourcefieldref-1">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -26958,7 +28107,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecenvindexvaluefromsecretkeyref-1">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -26970,7 +28119,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -26985,7 +28134,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -26993,7 +28142,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -27006,7 +28155,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27018,7 +28167,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -27034,14 +28183,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27053,7 +28202,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -27069,7 +28218,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -27078,7 +28227,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -27086,14 +28235,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -27113,7 +28262,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -27129,21 +28278,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27155,7 +28305,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -27170,14 +28320,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -27190,7 +28340,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27217,14 +28367,14 @@ EnvFromSource represents the source of a set of ConfigMaps or Secrets
         <td><b><a href="#opentelemetrycollectorspecenvfromindexconfigmapref-1">configMapRef</a></b></td>
         <td>object</td>
         <td>
-          The ConfigMap to select from<br/>
+          configMapRef is the ConfigMap to select from<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>prefix</b></td>
         <td>string</td>
         <td>
-          Optional text to prepend to the name of each environment variable.
+          prefix is the text to prepend to the name of each environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>false</td>
@@ -27232,7 +28382,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b><a href="#opentelemetrycollectorspecenvfromindexsecretref-1">secretRef</a></b></td>
         <td>object</td>
         <td>
-          The Secret to select from<br/>
+          secretRef is the Secret to select from<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27244,7 +28394,7 @@ May consist of any printable ASCII characters except '='.<br/>
 
 
 
-The ConfigMap to select from
+configMapRef is the ConfigMap to select from
 
 <table>
     <thead>
@@ -27259,7 +28409,7 @@ The ConfigMap to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -27272,7 +28422,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap must be defined<br/>
+          optional specifies whether the ConfigMap must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27284,7 +28434,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-The Secret to select from
+secretRef is the Secret to select from
 
 <table>
     <thead>
@@ -27299,7 +28449,7 @@ The Secret to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -27312,7 +28462,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret must be defined<br/>
+          optional specifies whether the Secret must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27340,14 +28490,14 @@ pod's hosts file.
         <td><b>ip</b></td>
         <td>string</td>
         <td>
-          IP address of the host file entry.<br/>
+          ip address of the host file entry.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>hostnames</b></td>
         <td>[]string</td>
         <td>
-          Hostnames for the above IP address.<br/>
+          hostnames for the above IP address.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27428,7 +28578,7 @@ referenced object inside the same namespace.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -27615,7 +28765,7 @@ A single application container that you want to run within a pod.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the container specified as a DNS_LABEL.
+          name of the container specified as a DNS_LABEL.
 Each container in a pod must have a unique name (DNS_LABEL).
 Cannot be updated.<br/>
         </td>
@@ -27624,7 +28774,7 @@ Cannot be updated.<br/>
         <td><b>args</b></td>
         <td>[]string</td>
         <td>
-          Arguments to the entrypoint.
+          args are the arguments to the entrypoint.
 The container image's CMD is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -27638,7 +28788,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Entrypoint array. Not executed within a shell.
+          command is the entrypoint array. Not executed within a shell.
 The container image's ENTRYPOINT is used if this is not provided.
 Variable references $(VAR_NAME) are expanded using the container's environment. If a variable
 cannot be resolved, the reference in the input string will be unchanged. Double $$ are reduced
@@ -27652,7 +28802,7 @@ More info: https://kubernetes.io/docs/tasks/inject-data-application/define-comma
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindex-1">env</a></b></td>
         <td>[]object</td>
         <td>
-          List of environment variables to set in the container.
+          env is the list of environment variables to set in the container.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -27660,7 +28810,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvfromindex-1">envFrom</a></b></td>
         <td>[]object</td>
         <td>
-          List of sources to populate environment variables in the container.
+          envFrom is the list of sources to populate environment variables in the container.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 When a key exists in multiple
 sources, the value associated with the last source will take precedence.
@@ -27669,10 +28819,29 @@ Cannot be updated.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>hostCgroupNamespace</b></td>
+        <td>boolean</td>
+        <td>
+          hostCgroupNamespace specifies whether the container uses the host's cgroup namespace.
+If true, the container shares the cgroup namespace with the host, so cgroups
+other than the container's own cgroup are visible to the container.
+If false, a new cgroup namespace rooted at the container's own cgroup is created
+for the container.
+If unset, the container runtime selects the behavior.
+Must not be set to true when the pod uses user namespaces (spec.hostUsers is false).
+Must not be set to true with securityContext.cgroupOptions.mountMode set to ReadWrite,
+unless securityContext.privileged is true.
+Must not be set when spec.os.name is windows.
+The runtime handler must support cgroup namespaces, otherwise the container will
+fail to start.
+Cannot be updated.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>image</b></td>
         <td>string</td>
         <td>
-          Container image name.
+          image is the container image name.
 More info: https://kubernetes.io/docs/concepts/containers/images
 This field is optional to allow higher level config management to default or override
 container images in workload controllers like Deployments and StatefulSets.<br/>
@@ -27682,7 +28851,7 @@ container images in workload controllers like Deployments and StatefulSets.<br/>
         <td><b>imagePullPolicy</b></td>
         <td>string</td>
         <td>
-          Image pull policy.
+          imagePullPolicy is the image pull policy.
 One of Always, Never, IfNotPresent.
 Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.
 Cannot be updated.
@@ -27693,7 +28862,7 @@ More info: https://kubernetes.io/docs/concepts/containers/images#updating-images
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycle-1">lifecycle</a></b></td>
         <td>object</td>
         <td>
-          Actions that the management system should take in response to container lifecycle events.
+          lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -27701,7 +28870,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobe-1">livenessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container liveness.
+          livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -27711,7 +28880,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexportsindex-1">ports</a></b></td>
         <td>[]object</td>
         <td>
-          List of ports to expose from the container. Not specifying a port here
+          ports is the list of ports to expose from the container. Not specifying a port here
 DOES NOT prevent that port from being exposed. Any port which is
 listening on the default "0.0.0.0" address inside a container will be
 accessible from the network.
@@ -27724,7 +28893,7 @@ Cannot be updated.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobe-1">readinessProbe</a></b></td>
         <td>object</td>
         <td>
-          Periodic probe of container service readiness.
+          readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
@@ -27734,7 +28903,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexresizepolicyindex-1">resizePolicy</a></b></td>
         <td>[]object</td>
         <td>
-          Resources resize policy for the container.
+          resizePolicy is the resize policy for the container.
 This field cannot be set on ephemeral containers.<br/>
         </td>
         <td>false</td>
@@ -27742,7 +28911,7 @@ This field cannot be set on ephemeral containers.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexresources-1">resources</a></b></td>
         <td>object</td>
         <td>
-          Compute Resources required by this container.
+          resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
@@ -27751,7 +28920,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          RestartPolicy defines the restart behavior of individual containers in a pod.
+          restartPolicy defines the restart behavior of individual containers in a pod.
 This overrides the pod-level restart policy. When this field is not specified,
 the restart behavior is defined by the Pod's restart policy and the container type.
 Additionally, setting the RestartPolicy as "Always" for the init container will
@@ -27772,7 +28941,7 @@ completed.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexrestartpolicyrulesindex-1">restartPolicyRules</a></b></td>
         <td>[]object</td>
         <td>
-          Represents a list of rules to be checked to determine if the
+          restartPolicyRules represents a list of rules to be checked to determine if the
 container should be restarted on exit. The rules are evaluated in
 order. Once a rule matches a container exit condition, the remaining
 rules are ignored. If no rule matches the container exit condition,
@@ -27789,7 +28958,7 @@ even it if matches the Pod's RestartPolicy.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontext-1">securityContext</a></b></td>
         <td>object</td>
         <td>
-          SecurityContext defines the security options the container should be run with.
+          securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/<br/>
         </td>
@@ -27798,7 +28967,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobe-1">startupProbe</a></b></td>
         <td>object</td>
         <td>
-          StartupProbe indicates that the Pod has successfully initialized.
+          startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -27811,7 +28980,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>stdin</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a buffer for stdin in the container runtime. If this
+          stdin indicates whether this container should allocate a buffer for stdin in the container runtime. If this
 is not set, reads from stdin in the container will always result in EOF.
 Default is false.<br/>
         </td>
@@ -27820,7 +28989,7 @@ Default is false.<br/>
         <td><b>stdinOnce</b></td>
         <td>boolean</td>
         <td>
-          Whether the container runtime should close the stdin channel after it has been opened by
+          stdinOnce indicates whether the container runtime should close the stdin channel after it has been opened by
 a single attach. When stdin is true the stdin stream will remain open across multiple attach
 sessions. If stdinOnce is set to true, stdin is opened on container start, is empty until the
 first client attaches to stdin, and then remains open and accepts data until the client disconnects,
@@ -27833,7 +29002,7 @@ Default is false<br/>
         <td><b>terminationMessagePath</b></td>
         <td>string</td>
         <td>
-          Optional: Path at which the file to which the container's termination message
+          terminationMessagePath is the optional path at which the file to which the container's termination message
 will be written is mounted into the container's filesystem.
 Message written is intended to be brief final status, such as an assertion failure message.
 Will be truncated by the node if greater than 4096 bytes. The total message length across
@@ -27846,7 +29015,7 @@ Cannot be updated.<br/>
         <td><b>terminationMessagePolicy</b></td>
         <td>string</td>
         <td>
-          Indicate how the termination message should be populated. File will use the contents of
+          terminationMessagePolicy indicates how the termination message should be populated. File will use the contents of
 terminationMessagePath to populate the container status message on both success and failure.
 FallbackToLogsOnError will use the last chunk of container log output if the termination
 message file is empty and the container exited with an error.
@@ -27859,7 +29028,7 @@ Cannot be updated.<br/>
         <td><b>tty</b></td>
         <td>boolean</td>
         <td>
-          Whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
+          tty indicates whether this container should allocate a TTY for itself, also requires 'stdin' to be true.
 Default is false.<br/>
         </td>
         <td>false</td>
@@ -27874,7 +29043,7 @@ Default is false.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexvolumemountsindex-1">volumeMounts</a></b></td>
         <td>[]object</td>
         <td>
-          Pod volumes to mount into the container's filesystem.
+          volumeMounts are the pod volumes to mount into the container's filesystem.
 Cannot be updated.<br/>
         </td>
         <td>false</td>
@@ -27882,7 +29051,7 @@ Cannot be updated.<br/>
         <td><b>workingDir</b></td>
         <td>string</td>
         <td>
-          Container's working directory.
+          workingDir is the Container's working directory.
 If not specified, the container runtime's default will be used, which
 might be configured in the container image.
 Cannot be updated.<br/>
@@ -27912,7 +29081,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -27920,7 +29089,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -27935,7 +29104,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefrom-1">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -27947,7 +29116,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -27962,14 +29131,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromconfigmapkeyref-1">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromfieldref-1">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -27977,7 +29146,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromfilekeyref-1">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -27985,7 +29154,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromresourcefieldref-1">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -27993,7 +29162,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvindexvaluefromsecretkeyref-1">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28005,7 +29174,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -28020,7 +29189,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -28028,7 +29197,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -28041,7 +29210,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28053,7 +29222,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -28069,14 +29238,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28088,7 +29257,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -28104,7 +29273,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -28113,7 +29282,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -28121,14 +29290,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -28148,7 +29317,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -28164,21 +29333,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28190,7 +29360,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -28205,14 +29375,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -28225,7 +29395,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28252,14 +29422,14 @@ EnvFromSource represents the source of a set of ConfigMaps or Secrets
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvfromindexconfigmapref-1">configMapRef</a></b></td>
         <td>object</td>
         <td>
-          The ConfigMap to select from<br/>
+          configMapRef is the ConfigMap to select from<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>prefix</b></td>
         <td>string</td>
         <td>
-          Optional text to prepend to the name of each environment variable.
+          prefix is the text to prepend to the name of each environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>false</td>
@@ -28267,7 +29437,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexenvfromindexsecretref-1">secretRef</a></b></td>
         <td>object</td>
         <td>
-          The Secret to select from<br/>
+          secretRef is the Secret to select from<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28279,7 +29449,7 @@ May consist of any printable ASCII characters except '='.<br/>
 
 
 
-The ConfigMap to select from
+configMapRef is the ConfigMap to select from
 
 <table>
     <thead>
@@ -28294,7 +29464,7 @@ The ConfigMap to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -28307,7 +29477,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap must be defined<br/>
+          optional specifies whether the ConfigMap must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28319,7 +29489,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-The Secret to select from
+secretRef is the Secret to select from
 
 <table>
     <thead>
@@ -28334,7 +29504,7 @@ The Secret to select from
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -28347,7 +29517,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret must be defined<br/>
+          optional specifies whether the Secret must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28359,7 +29529,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Actions that the management system should take in response to container lifecycle events.
+lifecycle are the actions that the management system should take in response to container lifecycle events.
 Cannot be updated.
 
 <table>
@@ -28375,7 +29545,7 @@ Cannot be updated.
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststart-1">postStart</a></b></td>
         <td>object</td>
         <td>
-          PostStart is called immediately after a container is created. If the handler fails,
+          postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks<br/>
@@ -28385,7 +29555,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestop-1">preStop</a></b></td>
         <td>object</td>
         <td>
-          PreStop is called immediately before a container is terminated due to an
+          preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -28400,7 +29570,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b>stopSignal</b></td>
         <td>string</td>
         <td>
-          StopSignal defines which signal will be sent to a container when it is being stopped.
+          stopSignal defines which signal will be sent to a container when it is being stopped.
 If not specified, the default is defined by the container runtime in use.
 StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
         </td>
@@ -28414,7 +29584,7 @@ StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
 
 
 
-PostStart is called immediately after a container is created. If the handler fails,
+postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -28432,30 +29602,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststartexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststarthttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststartsleep-1">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststarttcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28467,7 +29637,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -28482,7 +29652,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -28498,7 +29668,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -28513,7 +29683,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -28522,7 +29692,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -28530,21 +29700,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecyclepoststarthttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -28552,7 +29722,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -28580,7 +29750,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -28588,7 +29758,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -28600,7 +29770,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -28615,7 +29785,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -28629,9 +29799,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -28646,7 +29816,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -28655,7 +29825,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28667,7 +29837,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-PreStop is called immediately before a container is terminated due to an
+preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -28690,30 +29860,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestopexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestophttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestopsleep-1">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestoptcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28725,7 +29895,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -28740,7 +29910,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -28756,7 +29926,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -28771,7 +29941,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -28780,7 +29950,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -28788,21 +29958,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlifecycleprestophttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -28810,7 +29980,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -28838,7 +30008,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -28846,7 +30016,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -28858,7 +30028,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -28873,7 +30043,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -28887,9 +30057,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -28904,7 +30074,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -28913,7 +30083,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -28925,7 +30095,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-Periodic probe of container liveness.
+livenessProbe is the periodic probe of container liveness.
 Container will be restarted if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -28943,14 +30113,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobeexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -28960,21 +30130,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobegrpc-1">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobehttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -28984,7 +30154,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -28994,7 +30164,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -29004,14 +30174,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobetcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -29029,7 +30199,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -29045,7 +30215,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -29060,7 +30230,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -29076,7 +30246,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -29091,7 +30261,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -29110,7 +30280,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -29127,7 +30297,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -29142,7 +30312,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -29151,7 +30321,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -29159,21 +30329,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexlivenessprobehttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -29181,7 +30351,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -29209,7 +30379,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -29217,7 +30387,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -29229,7 +30399,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -29244,7 +30414,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -29253,7 +30423,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -29280,7 +30450,7 @@ ContainerPort represents a network port in a single container.
         <td><b>containerPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the pod's IP address.
+          containerPort is the number of port to expose on the pod's IP address.
 This must be a valid port number, 0 < x < 65536.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -29290,14 +30460,14 @@ This must be a valid port number, 0 < x < 65536.<br/>
         <td><b>hostIP</b></td>
         <td>string</td>
         <td>
-          What host IP to bind the external port to.<br/>
+          hostIP is the host IP to bind the external port to.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostPort</b></td>
         <td>integer</td>
         <td>
-          Number of port to expose on the host.
+          hostPort is the number of port to expose on the host.
 If specified, this must be a valid port number, 0 < x < 65536.
 If HostNetwork is specified, this must match ContainerPort.
 Most containers do not need this.<br/>
@@ -29309,7 +30479,7 @@ Most containers do not need this.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
+          name is the name of the port. If specified, this must be an IANA_SVC_NAME and unique within the pod. Each
 named port in a pod must have a unique name. Name for the port that can be
 referred to by services.<br/>
         </td>
@@ -29318,7 +30488,7 @@ referred to by services.<br/>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol for port. Must be UDP, TCP, or SCTP.
+          protocol is the protocol for port. Must be UDP, TCP, or SCTP.
 Defaults to "TCP".<br/>
           <br/>
             <i>Default</i>: TCP<br/>
@@ -29333,7 +30503,7 @@ Defaults to "TCP".<br/>
 
 
 
-Periodic probe of container service readiness.
+readinessProbe is the periodic probe of container service readiness.
 Container will be removed from service endpoints if the probe fails.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
@@ -29351,14 +30521,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobeexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -29368,21 +30538,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobegrpc-1">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobehttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -29392,7 +30562,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -29402,7 +30572,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -29412,14 +30582,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobetcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -29437,7 +30607,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -29453,7 +30623,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -29468,7 +30638,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -29484,7 +30654,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -29499,7 +30669,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -29518,7 +30688,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -29535,7 +30705,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -29550,7 +30720,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -29559,7 +30729,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -29567,21 +30737,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexreadinessprobehttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -29589,7 +30759,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -29617,7 +30787,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -29625,7 +30795,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -29637,7 +30807,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -29652,7 +30822,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -29661,7 +30831,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -29688,7 +30858,7 @@ ContainerResizePolicy represents resource resize policy for the container.
         <td><b>resourceName</b></td>
         <td>string</td>
         <td>
-          Name of the resource to which this resource resize policy applies.
+          resourceName is the name of the resource to which this resource resize policy applies.
 Supported values: cpu, memory.<br/>
         </td>
         <td>true</td>
@@ -29696,7 +30866,7 @@ Supported values: cpu, memory.<br/>
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          Restart policy to apply when specified resource is resized.
+          restartPolicy is the restart policy to apply when specified resource is resized.
 If not specified, it defaults to NotRequired.<br/>
         </td>
         <td>true</td>
@@ -29709,7 +30879,7 @@ If not specified, it defaults to NotRequired.<br/>
 
 
 
-Compute Resources required by this container.
+resources is the compute Resources required by this container.
 Cannot be updated.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 
@@ -29726,11 +30896,8 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexresourcesclaimsindex-1">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -29739,15 +30906,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -29777,7 +30948,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -29786,7 +30957,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -29815,7 +30986,7 @@ ContainerRestartRule describes how a container exit is handled.
         <td><b>action</b></td>
         <td>string</td>
         <td>
-          Specifies the action taken on a container exit if the requirements
+          action specifies the action taken on a container exit if the requirements
 are satisfied. The only possible value is "Restart" to restart the
 container.<br/>
         </td>
@@ -29824,7 +30995,7 @@ container.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexrestartpolicyrulesindexexitcodes-1">exitCodes</a></b></td>
         <td>object</td>
         <td>
-          Represents the exit codes to check on container exits.<br/>
+          exitCodes represents the exit codes to check on container exits.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -29836,7 +31007,7 @@ container.<br/>
 
 
 
-Represents the exit codes to check on container exits.
+exitCodes represents the exit codes to check on container exits.
 
 <table>
     <thead>
@@ -29851,7 +31022,7 @@ Represents the exit codes to check on container exits.
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents the relationship between the container exit code(s) and the
+          operator represents the relationship between the container exit code(s) and the
 specified values. Possible values are:
 - In: the requirement is satisfied if the container exit code is in the
   set of specified values.
@@ -29863,7 +31034,7 @@ specified values. Possible values are:
         <td><b>values</b></td>
         <td>[]integer</td>
         <td>
-          Specifies the set of values to check for container exit codes.
+          values specifies the set of values to check for container exit codes.
 At most 255 elements are allowed.<br/>
         </td>
         <td>false</td>
@@ -29876,7 +31047,7 @@ At most 255 elements are allowed.<br/>
 
 
 
-SecurityContext defines the security options the container should be run with.
+securityContext defines the security options the container should be run with.
 If set, the fields of SecurityContext override the equivalent fields of PodSecurityContext.
 More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
 
@@ -29893,7 +31064,7 @@ More info: https://kubernetes.io/docs/tasks/configure-pod-container/security-con
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -29915,16 +31086,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextcapabilities-1">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextcgroupoptions-1">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -29944,7 +31126,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -29953,7 +31135,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -29966,7 +31148,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -29978,7 +31160,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -29991,7 +31173,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextselinuxoptions-1">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -30002,7 +31184,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofile-1">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -30012,7 +31194,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextwindowsoptions-1">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -30070,7 +31252,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -30087,14 +31269,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.initContainers[index].securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecinitcontainersindexsecuritycontext-1)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -30106,7 +31327,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -30125,28 +31346,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -30158,7 +31379,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -30181,7 +31402,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -30194,6 +31419,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofileoci-1">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.initContainers[index].securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofile-1)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofileocibaseprofile-1">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.initContainers[index].securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecinitcontainersindexsecuritycontextseccompprofileoci-1)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -30203,7 +31534,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -30221,7 +31552,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -30230,14 +31561,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -30247,7 +31578,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -30262,7 +31593,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
 
 
 
-StartupProbe indicates that the Pod has successfully initialized.
+startupProbe indicates that the Pod has successfully initialized.
 If specified, no other probes are executed until this completes successfully.
 If this probe fails, the Pod will be restarted, just as if the livenessProbe failed.
 This can be used to provide different probe parameters at the beginning of a Pod's lifecycle,
@@ -30283,14 +31614,14 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobeexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>failureThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive failures for the probe to be considered failed after having succeeded.
+          failureThreshold is the minimum consecutive failures for the probe to be considered failed after having succeeded.
 Defaults to 3. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -30300,21 +31631,21 @@ Defaults to 3. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobegrpc-1">grpc</a></b></td>
         <td>object</td>
         <td>
-          GRPC specifies a GRPC HealthCheckRequest.<br/>
+          grpc specifies a GRPC HealthCheckRequest.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobehttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>initialDelaySeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after the container has started before liveness probes are initiated.
+          initialDelaySeconds is the number of seconds after the container has started before liveness probes are initiated.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -30324,7 +31655,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
         <td><b>periodSeconds</b></td>
         <td>integer</td>
         <td>
-          How often (in seconds) to perform the probe.
+          periodSeconds is how often (in seconds) to perform the probe.
 Default to 10 seconds. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -30334,7 +31665,7 @@ Default to 10 seconds. Minimum value is 1.<br/>
         <td><b>successThreshold</b></td>
         <td>integer</td>
         <td>
-          Minimum consecutive successes for the probe to be considered successful after having failed.
+          successThreshold is the minimum consecutive successes for the probe to be considered successful after having failed.
 Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
           <br/>
             <i>Format</i>: int32<br/>
@@ -30344,14 +31675,14 @@ Defaults to 1. Must be 1 for liveness and startup. Minimum value is 1.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobetcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          TCPSocket specifies a connection to a TCP port.<br/>
+          tcpSocket specifies a connection to a TCP port.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>terminationGracePeriodSeconds</b></td>
         <td>integer</td>
         <td>
-          Optional duration in seconds the pod needs to terminate gracefully upon probe failure.
+          terminationGracePeriodSeconds is the optional duration in seconds the pod needs to terminate gracefully upon probe failure.
 The grace period is the duration in seconds after the processes running in the pod are sent
 a termination signal and the time when the processes are forcibly halted with a kill signal.
 Set this value longer than the expected cleanup time for your process.
@@ -30369,7 +31700,7 @@ Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.<br/>
         <td><b>timeoutSeconds</b></td>
         <td>integer</td>
         <td>
-          Number of seconds after which the probe times out.
+          timeoutSeconds is the number of seconds after which the probe times out.
 Defaults to 1 second. Minimum value is 1.
 More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes<br/>
           <br/>
@@ -30385,7 +31716,7 @@ More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#cont
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -30400,7 +31731,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -30416,7 +31747,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-GRPC specifies a GRPC HealthCheckRequest.
+grpc specifies a GRPC HealthCheckRequest.
 
 <table>
     <thead>
@@ -30431,7 +31762,7 @@ GRPC specifies a GRPC HealthCheckRequest.
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          Port number of the gRPC service. Number must be in the range 1 to 65535.<br/>
+          port is the number of the gRPC service. Number must be in the range 1 to 65535.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -30450,7 +31781,7 @@ If not specified, the probe uses a plaintext (insecure) connection.<br/>
         <td><b>service</b></td>
         <td>string</td>
         <td>
-          Service is the name of the service to place in the gRPC HealthCheckRequest
+          service is the name of the service to place in the gRPC HealthCheckRequest
 (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md).
 
 If this is not specified, the default behavior is defined by gRPC.<br/>
@@ -30467,7 +31798,7 @@ If this is not specified, the default behavior is defined by gRPC.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -30482,7 +31813,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -30491,7 +31822,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -30499,21 +31830,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspecinitcontainersindexstartupprobehttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -30521,7 +31852,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -30549,7 +31880,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -30557,7 +31888,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -30569,7 +31900,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-TCPSocket specifies a connection to a TCP port.
+tcpSocket specifies a connection to a TCP port.
 
 <table>
     <thead>
@@ -30584,7 +31915,7 @@ TCPSocket specifies a connection to a TCP port.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -30593,7 +31924,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -30654,14 +31985,14 @@ VolumeMount describes a mounting of a Volume within a container.
         <td><b>mountPath</b></td>
         <td>string</td>
         <td>
-          Path within the container at which the volume should be mounted.<br/>
+          mountPath is the path within the container at which the volume should be mounted.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          This must match the Name of a Volume.<br/>
+          name must match the Name of a Volume.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -30692,7 +32023,7 @@ When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must
         <td><b>readOnly</b></td>
         <td>boolean</td>
         <td>
-          Mounted read-only if true, read-write otherwise (false or unspecified).
+          readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 Defaults to false.<br/>
         </td>
         <td>false</td>
@@ -30700,7 +32031,7 @@ Defaults to false.<br/>
         <td><b>recursiveReadOnly</b></td>
         <td>string</td>
         <td>
-          RecursiveReadOnly specifies whether read-only mounts should be handled
+          recursiveReadOnly specifies whether read-only mounts should be handled
 recursively.
 
 If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -30722,7 +32053,7 @@ If this field is not specified, it is treated as an equivalent of Disabled.<br/>
         <td><b>subPath</b></td>
         <td>string</td>
         <td>
-          Path within the volume from which the container's volume should be mounted.
+          subPath is the path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).<br/>
         </td>
         <td>false</td>
@@ -30730,7 +32061,7 @@ Defaults to "" (volume's root).<br/>
         <td><b>subPathExpr</b></td>
         <td>string</td>
         <td>
-          Expanded path within the volume from which the container's volume should be mounted.
+          subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 Defaults to "" (volume's root).
 SubPathExpr and SubPath are mutually exclusive.<br/>
@@ -30760,7 +32091,7 @@ Actions that the management system should take in response to container lifecycl
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststart-1">postStart</a></b></td>
         <td>object</td>
         <td>
-          PostStart is called immediately after a container is created. If the handler fails,
+          postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks<br/>
@@ -30770,7 +32101,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestop-1">preStop</a></b></td>
         <td>object</td>
         <td>
-          PreStop is called immediately before a container is terminated due to an
+          preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -30785,7 +32116,7 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b>stopSignal</b></td>
         <td>string</td>
         <td>
-          StopSignal defines which signal will be sent to a container when it is being stopped.
+          stopSignal defines which signal will be sent to a container when it is being stopped.
 If not specified, the default is defined by the container runtime in use.
 StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
         </td>
@@ -30799,7 +32130,7 @@ StopSignal can only be set for Pods with a non-empty .spec.os.name<br/>
 
 
 
-PostStart is called immediately after a container is created. If the handler fails,
+postStart is called immediately after a container is created. If the handler fails,
 the container is terminated and restarted according to its restart policy.
 Other management of the container blocks until the hook completes.
 More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks
@@ -30817,30 +32148,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststartexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststarthttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststartsleep-1">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststarttcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -30852,7 +32183,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -30867,7 +32198,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -30883,7 +32214,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -30898,7 +32229,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -30907,7 +32238,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -30915,21 +32246,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspeclifecyclepoststarthttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -30937,7 +32268,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -30965,7 +32296,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -30973,7 +32304,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -30985,7 +32316,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -31000,7 +32331,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -31014,9 +32345,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -31031,7 +32362,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -31040,7 +32371,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -31052,7 +32383,7 @@ Name must be an IANA_SVC_NAME.<br/>
 
 
 
-PreStop is called immediately before a container is terminated due to an
+preStop is called immediately before a container is terminated due to an
 API request or management event such as liveness/startup probe failure,
 preemption, resource contention, etc. The handler is not called if the
 container crashes or exits. The Pod's termination grace period countdown begins before the
@@ -31075,30 +32406,30 @@ More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-ho
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestopexec-1">exec</a></b></td>
         <td>object</td>
         <td>
-          Exec specifies a command to execute in the container.<br/>
+          exec specifies a command to execute in the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestophttpget-1">httpGet</a></b></td>
         <td>object</td>
         <td>
-          HTTPGet specifies an HTTP GET request to perform.<br/>
+          httpGet specifies an HTTP GET request to perform.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestopsleep-1">sleep</a></b></td>
         <td>object</td>
         <td>
-          Sleep represents a duration that the container should sleep.<br/>
+          sleep represents a duration that the container should sleep.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestoptcpsocket-1">tcpSocket</a></b></td>
         <td>object</td>
         <td>
-          Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+          tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.<br/>
+lifecycle hooks will fail at runtime when it is specified. Deprecated.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -31110,7 +32441,7 @@ lifecycle hooks will fail at runtime when it is specified.<br/>
 
 
 
-Exec specifies a command to execute in the container.
+exec specifies a command to execute in the container.
 
 <table>
     <thead>
@@ -31125,7 +32456,7 @@ Exec specifies a command to execute in the container.
         <td><b>command</b></td>
         <td>[]string</td>
         <td>
-          Command is the command line to execute inside the container, the working directory for the
+          command is the command line to execute inside the container, the working directory for the
 command  is root ('/') in the container's filesystem. The command is simply exec'd, it is
 not run inside a shell, so traditional shell instructions ('|', etc) won't work. To use
 a shell, you need to explicitly call out to that shell.
@@ -31141,7 +32472,7 @@ Exit status of 0 is treated as live/healthy and non-zero is unhealthy.<br/>
 
 
 
-HTTPGet specifies an HTTP GET request to perform.
+httpGet specifies an HTTP GET request to perform.
 
 <table>
     <thead>
@@ -31156,7 +32487,7 @@ HTTPGet specifies an HTTP GET request to perform.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Name or number of the port to access on the container.
+          port is the name or number of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -31165,7 +32496,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Host name to connect to, defaults to the pod IP. You probably want to set
+          host is the host name to connect to, defaults to the pod IP. You probably want to set
 "Host" in httpHeaders instead.<br/>
         </td>
         <td>false</td>
@@ -31173,21 +32504,21 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b><a href="#opentelemetrycollectorspeclifecycleprestophttpgethttpheadersindex-1">httpHeaders</a></b></td>
         <td>[]object</td>
         <td>
-          Custom headers to set in the request. HTTP allows repeated headers.<br/>
+          httpHeaders are the custom headers to set in the request. HTTP allows repeated headers.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Path to access on the HTTP server.<br/>
+          path is the path to access on the HTTP server.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          Protocol selects the wire protocol for the probe connection.
+          protocol selects the wire protocol for the probe connection.
 Nil defaults to HTTP/1.1.<br/>
         </td>
         <td>false</td>
@@ -31195,7 +32526,7 @@ Nil defaults to HTTP/1.1.<br/>
         <td><b>scheme</b></td>
         <td>string</td>
         <td>
-          Scheme to use for connecting to the host.
+          scheme is the scheme to use for connecting to the host.
 Defaults to HTTP.<br/>
         </td>
         <td>false</td>
@@ -31223,7 +32554,7 @@ HTTPHeader describes a custom header to be used in HTTP probes
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The header field name.
+          name is the header field name.
 This will be canonicalized upon output, so case-variant names will be understood as the same header.<br/>
         </td>
         <td>true</td>
@@ -31231,7 +32562,7 @@ This will be canonicalized upon output, so case-variant names will be understood
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          The header field value<br/>
+          value is the header field value<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -31243,7 +32574,7 @@ This will be canonicalized upon output, so case-variant names will be understood
 
 
 
-Sleep represents a duration that the container should sleep.
+sleep represents a duration that the container should sleep.
 
 <table>
     <thead>
@@ -31258,7 +32589,7 @@ Sleep represents a duration that the container should sleep.
         <td><b>seconds</b></td>
         <td>integer</td>
         <td>
-          Seconds is the number of seconds to sleep.<br/>
+          seconds is the number of seconds to sleep.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -31272,9 +32603,9 @@ Sleep represents a duration that the container should sleep.
 
 
 
-Deprecated. TCPSocket is NOT supported as a LifecycleHandler and kept
+tcpSocket is NOT supported as a LifecycleHandler and kept
 for backward compatibility. There is no validation of this field and
-lifecycle hooks will fail at runtime when it is specified.
+lifecycle hooks will fail at runtime when it is specified. Deprecated.
 
 <table>
     <thead>
@@ -31289,7 +32620,7 @@ lifecycle hooks will fail at runtime when it is specified.
         <td><b>port</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the container.
+          port is the number or name of the port to access on the container.
 Number must be in the range 1 to 65535.
 Name must be an IANA_SVC_NAME.<br/>
         </td>
@@ -31298,7 +32629,7 @@ Name must be an IANA_SVC_NAME.<br/>
         <td><b>host</b></td>
         <td>string</td>
         <td>
-          Optional: Host name to connect to, defaults to the pod IP.<br/>
+          host is the optional host name to connect to, defaults to the pod IP.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -31521,7 +32852,7 @@ This only works with the following OpenTelemetryCollector modes: statefulset.
         <td><b>whenDeleted</b></td>
         <td>string</td>
         <td>
-          WhenDeleted specifies what happens to PVCs created from StatefulSet
+          whenDeleted specifies what happens to PVCs created from StatefulSet
 VolumeClaimTemplates when the StatefulSet is deleted. The default policy
 of `Retain` causes PVCs to not be affected by StatefulSet deletion. The
 `Delete` policy causes those PVCs to be deleted.<br/>
@@ -31531,7 +32862,7 @@ of `Retain` causes PVCs to not be affected by StatefulSet deletion. The
         <td><b>whenScaled</b></td>
         <td>string</td>
         <td>
-          WhenScaled specifies what happens to PVCs created from StatefulSet
+          whenScaled specifies what happens to PVCs created from StatefulSet
 VolumeClaimTemplates when the StatefulSet is scaled down. The default
 policy of `Retain` causes PVCs to not be affected by a scaledown. The
 `Delete` policy causes the associated PVCs for any excess pods above
@@ -31603,7 +32934,7 @@ PodDNSConfig defines the DNS parameters of a pod in addition to those generated 
         <td><b>nameservers</b></td>
         <td>[]string</td>
         <td>
-          A list of DNS name server IP addresses.
+          nameservers is a list of DNS name server IP addresses.
 This will be appended to the base nameservers generated from DNSPolicy.
 Duplicated nameservers will be removed.<br/>
         </td>
@@ -31612,7 +32943,7 @@ Duplicated nameservers will be removed.<br/>
         <td><b><a href="#opentelemetrycollectorspecpoddnsconfigoptionsindex">options</a></b></td>
         <td>[]object</td>
         <td>
-          A list of DNS resolver options.
+          options is a list of DNS resolver options.
 This will be merged with the base options generated from DNSPolicy.
 Duplicated entries will be removed. Resolution options given in Options
 will override those that appear in the base DNSPolicy.<br/>
@@ -31622,7 +32953,7 @@ will override those that appear in the base DNSPolicy.<br/>
         <td><b>searches</b></td>
         <td>[]string</td>
         <td>
-          A list of DNS search domains for host-name lookup.
+          searches is a list of DNS search domains for host-name lookup.
 This will be appended to the base search paths generated from DNSPolicy.
 Duplicated search paths will be removed.<br/>
         </td>
@@ -31651,7 +32982,7 @@ PodDNSConfigOption defines DNS resolver options of a pod.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is this DNS resolver option's name.
+          name is this DNS resolver option's name.
 Required.<br/>
         </td>
         <td>false</td>
@@ -31659,7 +32990,7 @@ Required.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value is this DNS resolver option's value.<br/>
+          value is this DNS resolver option's value.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -31698,7 +33029,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>fsGroup</b></td>
         <td>integer</td>
         <td>
-          A special supplemental group that applies to all containers in a pod.
+          fsGroup is a special supplemental group that applies to all containers in a pod.
 Some volume types allow the Kubelet to change the ownership of that volume
 to be owned by the pod:
 
@@ -31729,7 +33060,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -31743,7 +33074,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -31755,7 +33086,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -31792,7 +33123,7 @@ This field affects only Pods that have SELinux label set, either in PodSecurityC
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextselinuxoptions-1">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to all containers.
+          seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -31804,7 +33135,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextseccompprofile-1">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by the containers in this pod.
+          seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -31812,7 +33143,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroups</b></td>
         <td>[]integer</td>
         <td>
-          A list of groups applied to the first process run in each container, in
+          supplementalGroups is a list of groups applied to the first process run in each container, in
 addition to the container's primary GID and fsGroup (if specified).  If
 the SupplementalGroupsPolicy feature is enabled, the
 supplementalGroupsPolicy field determines whether these are in addition
@@ -31827,10 +33158,9 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroupsPolicy</b></td>
         <td>string</td>
         <td>
-          Defines how supplemental groups of the first container processes are calculated.
+          supplementalGroupsPolicy defines how supplemental groups of the first container processes are calculated.
 Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
-(Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled
-and the container runtime must implement support for this feature.
+The container runtime must implement support for this feature.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -31838,7 +33168,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextsysctlsindex-1">sysctls</a></b></td>
         <td>[]object</td>
         <td>
-          Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
+          sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
 sysctls (by the container runtime) might fail to launch.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -31847,7 +33177,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextwindowsoptions-1">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -31904,7 +33234,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The SELinux context to be applied to all containers.
+seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -31924,28 +33254,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -31957,7 +33287,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by the containers in this pod.
+seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.
 
 <table>
@@ -31978,7 +33308,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -31988,6 +33322,112 @@ Unconfined - no profile should be applied.<br/>
           localhostProfile indicates a profile defined in a file on the node should be used.
 The profile must be preconfigured on the node to work.
 Must be a descending path, relative to the kubelet's configured seccomp profile location.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextseccompprofileoci-1">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.podSecurityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecpodsecuritycontextseccompprofile-1)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecpodsecuritycontextseccompprofileocibaseprofile-1">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.podSecurityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecpodsecuritycontextseccompprofileoci-1)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
@@ -32015,14 +33455,14 @@ Sysctl defines a kernel parameter to be set
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of a property to set<br/>
+          name of a property to set<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value of a property to set<br/>
+          value of a property to set<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -32034,7 +33474,7 @@ Sysctl defines a kernel parameter to be set
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -32052,7 +33492,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -32061,14 +33501,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -32078,7 +33518,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -32108,7 +33548,7 @@ PortsSpec defines the OpenTelemetryCollector's container/service ports additiona
         <td><b>port</b></td>
         <td>integer</td>
         <td>
-          The port that will be exposed by this service.<br/>
+          port is the port that will be exposed by this service.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -32117,7 +33557,7 @@ PortsSpec defines the OpenTelemetryCollector's container/service ports additiona
         <td><b>appProtocol</b></td>
         <td>string</td>
         <td>
-          The application protocol for this port.
+          appProtocol is the application protocol for this port.
 This is used as a hint for implementations to offer richer behavior for protocols that they understand.
 This field follows standard Kubernetes label syntax.
 Valid values are either:
@@ -32149,7 +33589,7 @@ mycompany.com/my-custom-protocol.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          The name of this port within the service. This must be a DNS_LABEL.
+          name is the name of this port within the service. This must be a DNS_LABEL.
 All ports within a ServiceSpec must have unique names. When considering
 the endpoints for a Service, this must match the 'name' field in the
 EndpointPort.
@@ -32160,7 +33600,7 @@ Optional if only one ServicePort is defined on this service.<br/>
         <td><b>nodePort</b></td>
         <td>integer</td>
         <td>
-          The port on each node on which this service is exposed when type is
+          nodePort is the port on each node on which this service is exposed when type is
 NodePort or LoadBalancer.  Usually assigned by the system. If a value is
 specified, in-range, and not in use it will be used, otherwise the
 operation will fail.  If not specified, a port will be allocated if this
@@ -32177,7 +33617,7 @@ More info: https://kubernetes.io/docs/concepts/services-networking/service/#type
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
-          The IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
+          protocol is the IP protocol for this port. Supports "TCP", "UDP", and "SCTP".
 Default is TCP.<br/>
           <br/>
             <i>Default</i>: TCP<br/>
@@ -32187,7 +33627,7 @@ Default is TCP.<br/>
         <td><b>targetPort</b></td>
         <td>int or string</td>
         <td>
-          Number or name of the port to access on the pods targeted by the service.
+          targetPort is the number or name of the port to access on the pods targeted by the service.
 Number must be in the range 1 to 65535. Name must be an IANA_SVC_NAME.
 If this is a string, it will be looked up as a named port in the
 target Pod's container ports. If this is not specified, the value
@@ -32318,7 +33758,7 @@ ContainerResizePolicy represents resource resize policy for the container.
         <td><b>resourceName</b></td>
         <td>string</td>
         <td>
-          Name of the resource to which this resource resize policy applies.
+          resourceName is the name of the resource to which this resource resize policy applies.
 Supported values: cpu, memory.<br/>
         </td>
         <td>true</td>
@@ -32326,7 +33766,7 @@ Supported values: cpu, memory.<br/>
         <td><b>restartPolicy</b></td>
         <td>string</td>
         <td>
-          Restart policy to apply when specified resource is resized.
+          restartPolicy is the restart policy to apply when specified resource is resized.
 If not specified, it defaults to NotRequired.<br/>
         </td>
         <td>true</td>
@@ -32354,11 +33794,8 @@ Resources to set on generated pods.
         <td><b><a href="#opentelemetrycollectorspecresourcesclaimsindex-1">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -32367,15 +33804,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -32405,7 +33846,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -32414,7 +33855,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -32451,7 +33892,7 @@ injected sidecar container.
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -32473,16 +33914,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextcapabilities-1">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecsecuritycontextcgroupoptions-1">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -32502,7 +33954,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -32511,7 +33963,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -32524,7 +33976,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -32536,7 +33988,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -32549,7 +34001,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextselinuxoptions-1">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -32560,7 +34012,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextseccompprofile-1">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -32570,7 +34022,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspecsecuritycontextwindowsoptions-1">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -32628,7 +34080,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -32645,14 +34097,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecsecuritycontext-1)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -32664,7 +34155,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -32683,28 +34174,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -32716,7 +34207,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -32739,7 +34230,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -32752,6 +34247,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecsecuritycontextseccompprofileoci-1">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecsecuritycontextseccompprofile-1)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecsecuritycontextseccompprofileocibaseprofile-1">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspecsecuritycontextseccompprofileoci-1)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -32761,7 +34362,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -32779,7 +34380,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -32788,14 +34389,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -32805,7 +34406,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -33215,21 +34816,21 @@ If specified, indicates the pod's scheduling constraints
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinity-1">nodeAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes node affinity scheduling rules for the pod.<br/>
+          nodeAffinity describes node affinity scheduling rules for the pod.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinity-1">podAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinity-1">podAntiAffinity</a></b></td>
         <td>object</td>
         <td>
-          Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
+          podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -33241,7 +34842,7 @@ If specified, indicates the pod's scheduling constraints
 
 
 
-Describes node affinity scheduling rules for the pod.
+nodeAffinity describes node affinity scheduling rules for the pod.
 
 <table>
     <thead>
@@ -33256,7 +34857,7 @@ Describes node affinity scheduling rules for the pod.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindex-1">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -33271,7 +34872,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecution-1">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -33303,14 +34904,14 @@ An empty preferred scheduling term matches all objects with implicit weight 0
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreference-1">preference</a></b></td>
         <td>object</td>
         <td>
-          A node selector term, associated with the corresponding weight.<br/>
+          preference is a node selector term, associated with the corresponding weight.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>weight</b></td>
         <td>integer</td>
         <td>
-          Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
+          weight is the weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.<br/>
           <br/>
             <i>Format</i>: int32<br/>
         </td>
@@ -33324,7 +34925,7 @@ An empty preferred scheduling term matches all objects with implicit weight 0
 
 
 
-A node selector term, associated with the corresponding weight.
+preference is a node selector term, associated with the corresponding weight.
 
 <table>
     <thead>
@@ -33339,14 +34940,14 @@ A node selector term, associated with the corresponding weight.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchexpressionsindex-1">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinitypreferredduringschedulingignoredduringexecutionindexpreferencematchfieldsindex-1">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -33374,14 +34975,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -33389,7 +34990,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -33421,14 +35022,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -33436,7 +35037,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -33452,7 +35053,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-If the affinity requirements specified by this field are not met at
+requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to an update), the system
@@ -33471,7 +35072,8 @@ may or may not try to eventually evict the pod from its node.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindex-1">nodeSelectorTerms</a></b></td>
         <td>[]object</td>
         <td>
-          Required. A list of node selector terms. The terms are ORed.<br/>
+          nodeSelectorTerms is a list of node selector terms. The terms are ORed.
+Required. A list of node selector terms. The terms are ORed.<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -33500,14 +35102,14 @@ The TopologySelectorTerm type implements a subset of the NodeSelectorTerm.
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchexpressionsindex-1">matchExpressions</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's labels.<br/>
+          matchExpressions is a list of node selector requirements by node's labels.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitynodeaffinityrequiredduringschedulingignoredduringexecutionnodeselectortermsindexmatchfieldsindex-1">matchFields</a></b></td>
         <td>[]object</td>
         <td>
-          A list of node selector requirements by node's fields.<br/>
+          matchFields is a list of node selector requirements by node's fields.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -33535,14 +35137,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -33550,7 +35152,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -33582,14 +35184,14 @@ that relates the key and values.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The label key that the selector applies to.<br/>
+          key is the label key that the selector applies to.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Represents a key's relationship to a set of values.
+          operator represents a key's relationship to a set of values.
 Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         </td>
         <td>true</td>
@@ -33597,7 +35199,7 @@ Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.<br/>
         <td><b>values</b></td>
         <td>[]string</td>
         <td>
-          An array of string values. If the operator is In or NotIn,
+          values is an array of string values. If the operator is In or NotIn,
 the values array must be non-empty. If the operator is Exists or DoesNotExist,
 the values array must be empty. If the operator is Gt or Lt, the values
 array must have a single element, which will be interpreted as an integer.
@@ -33613,7 +35215,7 @@ This array is replaced during a strategic merge patch.<br/>
 
 
 
-Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+podAffinity describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -33628,7 +35230,7 @@ Describes pod affinity scheduling rules (e.g. co-locate this pod in the same nod
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindex-1">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -33643,7 +35245,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinityrequiredduringschedulingignoredduringexecutionindex-1">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -33676,7 +35278,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm-1">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -33698,7 +35300,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -33713,7 +35315,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -33724,7 +35327,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -33732,7 +35335,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -33746,7 +35349,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -33760,7 +35363,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -33786,7 +35389,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -33869,7 +35472,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -33975,7 +35578,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -33986,7 +35590,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -33994,7 +35598,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -34008,7 +35612,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -34022,7 +35626,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -34048,7 +35652,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -34131,7 +35735,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -34217,7 +35821,7 @@ merge patch.<br/>
 
 
 
-Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+podAntiAffinity describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
 
 <table>
     <thead>
@@ -34232,7 +35836,7 @@ Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindex-1">preferredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          The scheduler will prefer to schedule pods to nodes that satisfy
+          preferredDuringSchedulingIgnoredDuringExecution specifies that the scheduler will prefer to schedule pods to nodes that satisfy
 the anti-affinity expressions specified by this field, but it may choose
 a node that violates one or more of the expressions. The node that is
 most preferred is the one with the greatest sum of weights, i.e.
@@ -34247,7 +35851,7 @@ node(s) with the highest sum are the most preferred.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindex-1">requiredDuringSchedulingIgnoredDuringExecution</a></b></td>
         <td>[]object</td>
         <td>
-          If the anti-affinity requirements specified by this field are not met at
+          requiredDuringSchedulingIgnoredDuringExecution specifies that if the anti-affinity requirements specified by this field are not met at
 scheduling time, the pod will not be scheduled onto the node.
 If the anti-affinity requirements specified by this field cease to be met
 at some point during pod execution (e.g. due to a pod label update), the
@@ -34280,7 +35884,7 @@ The weights of all of the matched WeightedPodAffinityTerm fields are added per-n
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinityterm-1">podAffinityTerm</a></b></td>
         <td>object</td>
         <td>
-          Required. A pod affinity term, associated with the corresponding weight.<br/>
+          podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -34302,7 +35906,7 @@ in the range 1-100.<br/>
 
 
 
-Required. A pod affinity term, associated with the corresponding weight.
+podAffinityTerm is a pod affinity term, associated with the corresponding weight. required.
 
 <table>
     <thead>
@@ -34317,7 +35921,8 @@ Required. A pod affinity term, associated with the corresponding weight.
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -34328,7 +35933,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -34336,7 +35941,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -34350,7 +35955,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -34364,7 +35969,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinitypreferredduringschedulingignoredduringexecutionindexpodaffinitytermnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -34390,7 +35995,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -34473,7 +36078,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -34579,7 +36184,8 @@ a pod of the set of pods is running
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
+          topologyKey is the key of the node label that the system uses to denote such a topology domain.
+This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching
 the labelSelector in the specified namespaces, where co-located is defined as running on a node
 whose value of the label with key topologyKey matches that of any node on which any of the
 selected pods is running.
@@ -34590,7 +36196,7 @@ Empty topologyKey is not allowed.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over a set of resources, in this case pods.
+          labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.<br/>
         </td>
         <td>false</td>
@@ -34598,7 +36204,7 @@ If it's null, this PodAffinityTerm matches with no Pods.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select which pods will
+          matchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -34612,7 +36218,7 @@ Also, matchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b>mismatchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MismatchLabelKeys is a set of pod label keys to select which pods will
+          mismatchLabelKeys is a set of pod label keys to select which pods will
 be taken into consideration. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)`
 to select the group of existing pods which pods will be taken into consideration
@@ -34626,7 +36232,7 @@ Also, mismatchLabelKeys cannot be set when labelSelector isn't set.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatoraffinitypodantiaffinityrequiredduringschedulingignoredduringexecutionindexnamespaceselector-1">namespaceSelector</a></b></td>
         <td>object</td>
         <td>
-          A label query over the set of namespaces that the term applies to.
+          namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -34652,7 +36258,7 @@ null or empty namespaces list and null namespaceSelector means "this pod's names
 
 
 
-A label query over a set of resources, in this case pods.
+labelSelector is a label query over a set of resources, in this case pods.
 If it's null, this PodAffinityTerm matches with no Pods.
 
 <table>
@@ -34735,7 +36341,7 @@ merge patch.<br/>
 
 
 
-A label query over the set of namespaces that the term applies to.
+namespaceSelector is a label query over the set of namespaces that the term applies to.
 The term is applied to the union of the namespaces selected by this field
 and the ones listed in the namespaces field.
 null selector and null or empty namespaces list means "this pod's namespace".
@@ -34836,7 +36442,7 @@ EnvVar represents an environment variable present in a Container.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the environment variable.
+          name is the name of the environment variable.
 May consist of any printable ASCII characters except '='.<br/>
         </td>
         <td>true</td>
@@ -34844,7 +36450,7 @@ May consist of any printable ASCII characters except '='.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Variable references $(VAR_NAME) are expanded
+          value is the value of the environment variable. Variable references $(VAR_NAME) are expanded
 using the previously defined environment variables in the container and
 any service environment variables. If a variable cannot be resolved,
 the reference in the input string will be unchanged. Double $$ are reduced
@@ -34859,7 +36465,7 @@ Defaults to "".<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefrom-1">valueFrom</a></b></td>
         <td>object</td>
         <td>
-          Source for the environment variable's value. Cannot be used if value is not empty.<br/>
+          valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -34871,7 +36477,7 @@ Defaults to "".<br/>
 
 
 
-Source for the environment variable's value. Cannot be used if value is not empty.
+valueFrom is the source for the environment variable's value. Cannot be used if value is not empty.
 
 <table>
     <thead>
@@ -34886,14 +36492,14 @@ Source for the environment variable's value. Cannot be used if value is not empt
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromconfigmapkeyref-1">configMapKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a ConfigMap.<br/>
+          configMapKeyRef selects a key of a ConfigMap.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromfieldref-1">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+          fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.<br/>
         </td>
         <td>false</td>
@@ -34901,7 +36507,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromfilekeyref-1">fileKeyRef</a></b></td>
         <td>object</td>
         <td>
-          FileKeyRef selects a key of the env file.
+          fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.<br/>
         </td>
         <td>false</td>
@@ -34909,7 +36515,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromresourcefieldref-1">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -34917,7 +36523,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorenvindexvaluefromsecretkeyref-1">secretKeyRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a key of a secret in the pod's namespace<br/>
+          secretKeyRef selects a key of a secret in the pod's namespace<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -34929,7 +36535,7 @@ Requires the EnvFiles feature gate to be enabled.<br/>
 
 
 
-Selects a key of a ConfigMap.
+configMapKeyRef selects a key of a ConfigMap.
 
 <table>
     <thead>
@@ -34944,7 +36550,7 @@ Selects a key of a ConfigMap.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key to select from the ConfigMap's Data field.
+          key is the key to select from the ConfigMap's Data field.
 Keys in the BinaryData field are not currently propagated to container env vars.<br/>
         </td>
         <td>true</td>
@@ -34952,7 +36558,7 @@ Keys in the BinaryData field are not currently propagated to container env vars.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -34965,7 +36571,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the ConfigMap or its key must be defined<br/>
+          optional specifies whether the ConfigMap or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -34977,7 +36583,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 
-Selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
+fieldRef selects a field of the pod: supports metadata.name, metadata.namespace, `metadata.labels['<KEY>']`, `metadata.annotations['<KEY>']`,
 spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podIPs.
 
 <table>
@@ -34993,14 +36599,14 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -35012,7 +36618,7 @@ spec.nodeName, spec.serviceAccountName, status.hostIP, status.podIP, status.podI
 
 
 
-FileKeyRef selects a key of the env file.
+fileKeyRef selects a key of the env file.
 Requires the EnvFiles feature gate to be enabled.
 
 <table>
@@ -35028,7 +36634,7 @@ Requires the EnvFiles feature gate to be enabled.
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key within the env file. An invalid key will prevent the pod from starting.
+          key is the key within the env file. An invalid key will prevent the pod from starting.
 The keys defined within a source may consist of any printable ASCII characters except '='.
 During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 characters.<br/>
         </td>
@@ -35037,7 +36643,7 @@ During Alpha stage of the EnvFiles feature gate, the key size is limited to 128 
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          The path within the volume from which to select the file.
+          path is the path within the volume from which to select the file.
 Must be relative and may not contain the '..' path or start with '..'.<br/>
         </td>
         <td>true</td>
@@ -35045,14 +36651,14 @@ Must be relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>volumeName</b></td>
         <td>string</td>
         <td>
-          The name of the volume mount containing the env file.<br/>
+          volumeName is the name of the volume mount containing the env file.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the file or its key must be defined. If the file or key
+          optional specifies whether the file or its key must be defined. If the file or key
 does not exist, then the env var is not published.
 If optional is set to true and the specified key does not exist,
 the environment variable will not be set in the Pod's containers.
@@ -35072,7 +36678,7 @@ an error will be returned during Pod creation.<br/>
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, limits.ephemeral-storage, requests.cpu, requests.memory and requests.ephemeral-storage) are currently supported.
 
 <table>
@@ -35088,21 +36694,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -35114,7 +36721,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Selects a key of a secret in the pod's namespace
+secretKeyRef selects a key of a secret in the pod's namespace
 
 <table>
     <thead>
@@ -35129,14 +36736,14 @@ Selects a key of a secret in the pod's namespace
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          The key of the secret to select from.  Must be a valid secret key.<br/>
+          key is the key of the secret to select from.  Must be a valid secret key.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -35149,7 +36756,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          Specify whether the Secret or its key must be defined<br/>
+          optional specifies whether the Secret or its key must be defined<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -35704,7 +37311,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>fsGroup</b></td>
         <td>integer</td>
         <td>
-          A special supplemental group that applies to all containers in a pod.
+          fsGroup is a special supplemental group that applies to all containers in a pod.
 Some volume types allow the Kubelet to change the ownership of that volume
 to be owned by the pod:
 
@@ -35735,7 +37342,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -35749,7 +37356,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -35761,7 +37368,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in SecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence
@@ -35798,7 +37405,7 @@ This field affects only Pods that have SELinux label set, either in PodSecurityC
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextselinuxoptions-1">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to all containers.
+          seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -35810,7 +37417,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofile-1">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by the containers in this pod.
+          seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -35818,7 +37425,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroups</b></td>
         <td>[]integer</td>
         <td>
-          A list of groups applied to the first process run in each container, in
+          supplementalGroups is a list of groups applied to the first process run in each container, in
 addition to the container's primary GID and fsGroup (if specified).  If
 the SupplementalGroupsPolicy feature is enabled, the
 supplementalGroupsPolicy field determines whether these are in addition
@@ -35833,10 +37440,9 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>supplementalGroupsPolicy</b></td>
         <td>string</td>
         <td>
-          Defines how supplemental groups of the first container processes are calculated.
+          supplementalGroupsPolicy defines how supplemental groups of the first container processes are calculated.
 Valid values are "Merge" and "Strict". If not specified, "Merge" is used.
-(Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled
-and the container runtime must implement support for this feature.
+The container runtime must implement support for this feature.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
@@ -35844,7 +37450,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextsysctlsindex-1">sysctls</a></b></td>
         <td>[]object</td>
         <td>
-          Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
+          sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported
 sysctls (by the container runtime) might fail to launch.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -35853,7 +37459,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextwindowsoptions-1">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -35910,7 +37516,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The SELinux context to be applied to all containers.
+seLinuxOptions is the SELinux context to be applied to all containers.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in SecurityContext.  If set in
 both SecurityContext and PodSecurityContext, the value specified in SecurityContext
@@ -35930,28 +37536,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -35963,7 +37569,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by the containers in this pod.
+seccompProfile is the seccomp options to use by the containers in this pod.
 Note that this field cannot be set when spec.os.name is windows.
 
 <table>
@@ -35984,7 +37590,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -35994,6 +37604,112 @@ Unconfined - no profile should be applied.<br/>
           localhostProfile indicates a profile defined in a file on the node should be used.
 The profile must be preconfigured on the node to work.
 Must be a descending path, relative to the kubelet's configured seccomp profile location.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofileoci-1">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.podSecurityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofile-1)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofileocibaseprofile-1">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.podSecurityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorpodsecuritycontextseccompprofileoci-1)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
@@ -36021,14 +37737,14 @@ Sysctl defines a kernel parameter to be set
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of a property to set<br/>
+          name of a property to set<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value of a property to set<br/>
+          value of a property to set<br/>
         </td>
         <td>true</td>
       </tr></tbody>
@@ -36040,7 +37756,7 @@ Sysctl defines a kernel parameter to be set
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options within a container's SecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -36058,7 +37774,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -36067,14 +37783,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -36084,7 +37800,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -36986,11 +38702,8 @@ Resources to set on the OpenTelemetryTargetAllocator containers.
         <td><b><a href="#opentelemetrycollectorspectargetallocatorresourcesclaimsindex-1">claims</a></b></td>
         <td>[]object</td>
         <td>
-          Claims lists the names of resources, defined in spec.resourceClaims,
+          claims lists the names of resources, defined in spec.resourceClaims,
 that are used by this container.
-
-This field depends on the
-DynamicResourceAllocation feature gate.
 
 This field is immutable. It can only be set for containers.<br/>
         </td>
@@ -36999,15 +38712,19 @@ This field is immutable. It can only be set for containers.<br/>
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
-More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
+          limits describes the maximum amount of compute resources allowed.
+For kubelet cgroup enforcement:
+- cpu and memory: a limit of 0 is treated the same as an unspecified limit. If
+  neither the container nor the pod specifies a limit, the resource is not limited.
+- hugepages: an unspecified limit is treated the same as a limit of 0.
+More details: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -37037,7 +38754,7 @@ ResourceClaim references one entry in PodSpec.ResourceClaims.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name must match the name of one entry in pod.spec.resourceClaims of
+          name must match the name of one entry in pod.spec.resourceClaims of
 the Pod where this field is used. It makes that resource available
 inside a container.<br/>
         </td>
@@ -37046,7 +38763,7 @@ inside a container.<br/>
         <td><b>request</b></td>
         <td>string</td>
         <td>
-          Request is the name chosen for a request in the referenced claim.
+          request is the name chosen for a request in the referenced claim.
 If empty, everything from the claim is made available, otherwise
 only the result of this request.<br/>
         </td>
@@ -37076,7 +38793,7 @@ the targetallocator.
         <td><b>allowPrivilegeEscalation</b></td>
         <td>boolean</td>
         <td>
-          AllowPrivilegeEscalation controls whether a process can gain more
+          allowPrivilegeEscalation controls whether a process can gain more
 privileges than its parent process. This bool directly controls if
 the no_new_privs flag will be set on the container process.
 AllowPrivilegeEscalation is true always when the container is:
@@ -37098,16 +38815,27 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextcapabilities-1">capabilities</a></b></td>
         <td>object</td>
         <td>
-          The capabilities to add/drop when running containers.
+          capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextcgroupoptions-1">cgroupOptions</a></b></td>
+        <td>object</td>
+        <td>
+          cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>privileged</b></td>
         <td>boolean</td>
         <td>
-          Run container in privileged mode.
+          privileged indicates whether to run container in privileged mode.
 Processes in privileged containers are essentially equivalent to root on the host.
 Defaults to false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -37127,7 +38855,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>readOnlyRootFilesystem</b></td>
         <td>boolean</td>
         <td>
-          Whether this container has a read-only root filesystem.
+          readOnlyRootFilesystem indicates whether this container has a read-only root filesystem.
 Default is false.
 Note that this field cannot be set when spec.os.name is windows.<br/>
         </td>
@@ -37136,7 +38864,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsGroup</b></td>
         <td>integer</td>
         <td>
-          The GID to run the entrypoint of the container process.
+          runAsGroup is the GID to run the entrypoint of the container process.
 Uses runtime default if unset.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -37149,7 +38877,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b>runAsNonRoot</b></td>
         <td>boolean</td>
         <td>
-          Indicates that the container must run as a non-root user.
+          runAsNonRoot indicates that the container must run as a non-root user.
 If true, the Kubelet will validate the image at runtime to ensure that it
 does not run as UID 0 (root) and fail to start the container if it does.
 If unset or false, no such validation will be performed.
@@ -37161,7 +38889,7 @@ PodSecurityContext, the value specified in SecurityContext takes precedence.<br/
         <td><b>runAsUser</b></td>
         <td>integer</td>
         <td>
-          The UID to run the entrypoint of the container process.
+          runAsUser is the UID to run the entrypoint of the container process.
 Defaults to user specified in image metadata if unspecified.
 May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -37174,7 +38902,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextselinuxoptions-1">seLinuxOptions</a></b></td>
         <td>object</td>
         <td>
-          The SELinux context to be applied to the container.
+          seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -37185,7 +38913,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofile-1">seccompProfile</a></b></td>
         <td>object</td>
         <td>
-          The seccomp options to use by this container. If seccomp options are
+          seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.<br/>
@@ -37195,7 +38923,7 @@ Note that this field cannot be set when spec.os.name is windows.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextwindowsoptions-1">windowsOptions</a></b></td>
         <td>object</td>
         <td>
-          The Windows specific settings applied to all containers.
+          windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.<br/>
@@ -37253,7 +38981,7 @@ Must be set if and only if type is "Localhost".<br/>
 
 
 
-The capabilities to add/drop when running containers.
+capabilities is the capabilities to add/drop when running containers.
 Defaults to the default set of capabilities granted by the container runtime.
 Note that this field cannot be set when spec.os.name is windows.
 
@@ -37270,14 +38998,53 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>add</b></td>
         <td>[]string</td>
         <td>
-          Added capabilities<br/>
+          add lists the capabilities to add to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>drop</b></td>
         <td>[]string</td>
         <td>
-          Removed capabilities<br/>
+          drop lists the capabilities to remove from the container.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.securityContext.cgroupOptions
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorsecuritycontext-1)</sup></sup>
+
+
+
+cgroupOptions holds the cgroup options for this container.
+If mountMode is specified, the scheduler only places the pod on a node
+whose status.declaredFeatures includes CgroupOptions.
+(Alpha) This field requires the CgroupOptions feature gate to be enabled.
+This field cannot be set for ephemeral containers or when spec.os.name is windows.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>mountMode</b></td>
+        <td>enum</td>
+        <td>
+          mountMode controls how the cgroup filesystem is mounted in the container.
+Valid values are "ReadOnly" and "ReadWrite". If not specified, the
+container runtime's default mount mode is used.
+The kubelet refuses to create a container with an unrecognized value.
+"ReadOnly" cannot be set when the container's privileged field is true.
+"ReadWrite" cannot be set when spec.hostNetwork is true and
+spec.hostUsers is false.<br/>
+          <br/>
+            <i>Enum</i>: ReadOnly, ReadWrite<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -37289,7 +39056,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The SELinux context to be applied to the container.
+seLinuxOptions is the SELinux context to be applied to the container.
 If unspecified, the container runtime will allocate a random SELinux context for each
 container.  May also be set in PodSecurityContext.  If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.
@@ -37308,28 +39075,28 @@ Note that this field cannot be set when spec.os.name is windows.
         <td><b>level</b></td>
         <td>string</td>
         <td>
-          Level is SELinux level label that applies to the container.<br/>
+          level is SELinux level label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>role</b></td>
         <td>string</td>
         <td>
-          Role is a SELinux role label that applies to the container.<br/>
+          role is a SELinux role label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is a SELinux type label that applies to the container.<br/>
+          type is a SELinux type label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>user</b></td>
         <td>string</td>
         <td>
-          User is a SELinux user label that applies to the container.<br/>
+          user is a SELinux user label that applies to the container.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -37341,7 +39108,7 @@ Note that this field cannot be set when spec.os.name is windows.
 
 
 
-The seccomp options to use by this container. If seccomp options are
+seccompProfile is the seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options
 override the pod options.
 Note that this field cannot be set when spec.os.name is windows.
@@ -37364,7 +39131,11 @@ Valid options are:
 
 Localhost - a profile defined in a file on the node should be used.
 RuntimeDefault - the container runtime default profile should be used.
-Unconfined - no profile should be applied.<br/>
+Unconfined - no profile should be applied.
+OCI - a profile pulled from an OCI registry should be used, merged with a
+base profile (see oci.baseProfile). Privileged containers cannot use it,
+whether it is set on the container or inherited from the pod. This is an
+alpha value and requires enabling the SecurityProfileOCI feature gate.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -37377,6 +39148,112 @@ Must be a descending path, relative to the kubelet's configured seccomp profile 
 Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
         </td>
         <td>false</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofileoci-1">oci</a></b></td>
+        <td>object</td>
+        <td>
+          oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.securityContext.seccompProfile.oci
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofile-1)</sup></sup>
+
+
+
+oci specifies a seccomp profile stored as an artifact in an OCI registry.
+The container runtime merges the profile with a base profile, so the
+effective profile permits an operation only if both permit it.
+Must be set if type is "OCI". Must NOT be set for any other type.
+This is an alpha field and requires enabling the SecurityProfileOCI feature gate.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>ref</b></td>
+        <td>string</td>
+        <td>
+          ref is the OCI reference of the profile.
+It must be a digest-pinned reference in canonical form,
+registry/repository@<algorithm>:<digest>, with the registry spelled out
+(for example docker.io/library/profile, not profile or docker.io/profile).
+Tags are rejected. The digest algorithm must be sha256, sha384, or sha512.
+The maximum length is 1024 characters.
+Pull secrets are assembled in the same way as for the container image by
+looking up node credentials, service account image pull secrets, and pod spec image pull secrets.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofileocibaseprofile-1">baseProfile</a></b></td>
+        <td>object</td>
+        <td>
+          baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.<br/>
+        </td>
+        <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### OpenTelemetryCollector.spec.targetAllocator.securityContext.seccompProfile.oci.baseProfile
+<sup><sup>[↩ Parent](#opentelemetrycollectorspectargetallocatorsecuritycontextseccompprofileoci-1)</sup></sup>
+
+
+
+baseProfile optionally specifies the base profile that the container
+runtime merges with the OCI profile. The effective profile permits an
+operation only if both permit it. When omitted, the container runtime
+default profile is the base; a Localhost base profile takes its place.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>type</b></td>
+        <td>enum</td>
+        <td>
+          type indicates which kind of base profile will be applied.
+Valid options are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.<br/>
+          <br/>
+            <i>Enum</i>: Localhost, RuntimeDefault<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>localhostProfile</b></td>
+        <td>string</td>
+        <td>
+          localhostProfile indicates a base profile defined in a file on the node
+should be used. The profile must be preconfigured on the node to work.
+Must be a non-empty descending path, relative to the kubelet's configured seccomp profile location,
+of at most 4096 characters.
+Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
+        </td>
+        <td>false</td>
       </tr></tbody>
 </table>
 
@@ -37386,7 +39263,7 @@ Must be set if type is "Localhost". Must NOT be set for any other type.<br/>
 
 
 
-The Windows specific settings applied to all containers.
+windowsOptions is the Windows specific settings applied to all containers.
 If unspecified, the options from the PodSecurityContext will be used.
 If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.
 Note that this field cannot be set when spec.os.name is linux.
@@ -37404,7 +39281,7 @@ Note that this field cannot be set when spec.os.name is linux.
         <td><b>gmsaCredentialSpec</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpec is where the GMSA admission webhook
+          gmsaCredentialSpec is where the GMSA admission webhook
 (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the
 GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         </td>
@@ -37413,14 +39290,14 @@ GMSA credential spec named by the GMSACredentialSpecName field.<br/>
         <td><b>gmsaCredentialSpecName</b></td>
         <td>string</td>
         <td>
-          GMSACredentialSpecName is the name of the GMSA credential spec to use.<br/>
+          gmsaCredentialSpecName is the name of the GMSA credential spec to use.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>hostProcess</b></td>
         <td>boolean</td>
         <td>
-          HostProcess determines if a container should be run as a 'Host Process' container.
+          hostProcess determines if a container should be run as a 'Host Process' container.
 All of a Pod's containers must have the same effective HostProcess value
 (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers).
 In addition, if HostProcess is true then HostNetwork must also be set to true.<br/>
@@ -37430,7 +39307,7 @@ In addition, if HostProcess is true then HostNetwork must also be set to true.<b
         <td><b>runAsUserName</b></td>
         <td>string</td>
         <td>
-          The UserName in Windows to run the entrypoint of the container process.
+          runAsUserName is the UserName in Windows to run the entrypoint of the container process.
 Defaults to the user specified in image metadata if unspecified.
 May also be set in PodSecurityContext. If set in both SecurityContext and
 PodSecurityContext, the value specified in SecurityContext takes precedence.<br/>
@@ -37809,7 +39686,7 @@ the triple <key,value,effect> using the matching operator <operator>.
         <td><b>effect</b></td>
         <td>string</td>
         <td>
-          Effect indicates the taint effect to match. Empty means match all taint effects.
+          effect indicates the taint effect to match. Empty means match all taint effects.
 When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<br/>
         </td>
         <td>false</td>
@@ -37817,7 +39694,7 @@ When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<b
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          Key is the taint key that the toleration applies to. Empty means match all taint keys.
+          key is the taint key that the toleration applies to. Empty means match all taint keys.
 If the key is empty, operator must be Exists; this combination means to match all values and all keys.<br/>
         </td>
         <td>false</td>
@@ -37825,7 +39702,7 @@ If the key is empty, operator must be Exists; this combination means to match al
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Operator represents a key's relationship to the value.
+          operator represents a key's relationship to the value.
 Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.
 Exists is equivalent to wildcard for value, so that a pod can
 tolerate all taints of a particular category.
@@ -37836,7 +39713,7 @@ Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComp
         <td><b>tolerationSeconds</b></td>
         <td>integer</td>
         <td>
-          TolerationSeconds represents the period of time the toleration (which must be
+          tolerationSeconds represents the period of time the toleration (which must be
 of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 it is not set, which means tolerate the taint forever (do not evict). Zero and
 negative values will be treated as 0 (evict immediately) by the system.<br/>
@@ -37848,7 +39725,7 @@ negative values will be treated as 0 (evict immediately) by the system.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value is the taint value the toleration matches to.
+          value is the taint value the toleration matches to.
 If the operator is Exists, the value should be empty, otherwise just a regular string.<br/>
         </td>
         <td>false</td>
@@ -37876,7 +39753,7 @@ TopologySpreadConstraint specifies how to spread matching pods among the given t
         <td><b>maxSkew</b></td>
         <td>integer</td>
         <td>
-          MaxSkew describes the degree to which pods may be unevenly distributed.
+          maxSkew describes the degree to which pods may be unevenly distributed.
 When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted difference
 between the number of matching pods in the target topology and the global minimum.
 The global minimum is the minimum number of matching pods in an eligible domain
@@ -37901,7 +39778,7 @@ It's a required field. Default value is 1 and 0 is not allowed.<br/>
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          TopologyKey is the key of node labels. Nodes that have a label with this key
+          topologyKey is the key of node labels. Nodes that have a label with this key
 and identical values are considered to be in the same topology.
 We consider each <key, value> as a "bucket", and try to put balanced number
 of pods into each bucket.
@@ -37917,7 +39794,7 @@ It's a required field.<br/>
         <td><b>whenUnsatisfiable</b></td>
         <td>string</td>
         <td>
-          WhenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
+          whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
 the spread constraint.
 - DoNotSchedule (default) tells the scheduler not to schedule it.
 - ScheduleAnyway tells the scheduler to schedule the pod in any location,
@@ -37941,7 +39818,7 @@ It's a required field.<br/>
         <td><b><a href="#opentelemetrycollectorspectargetallocatortopologyspreadconstraintsindexlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          LabelSelector is used to find matching pods.
+          labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.<br/>
         </td>
@@ -37950,7 +39827,7 @@ in their corresponding topology domain.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select the pods over which
+          matchLabelKeys is a set of pod label keys to select the pods over which
 spreading will be calculated. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are ANDed with labelSelector
 to select the group of existing pods over which spreading will be calculated
@@ -37966,7 +39843,7 @@ This is a beta field and requires the MatchLabelKeysInPodTopologySpread feature 
         <td><b>minDomains</b></td>
         <td>integer</td>
         <td>
-          MinDomains indicates a minimum number of eligible domains.
+          minDomains indicates a minimum number of eligible domains.
 When the number of eligible domains with matching topology keys is less than minDomains,
 Pod Topology Spread treats "global minimum" as 0, and then the calculation of Skew is performed.
 And when the number of eligible domains with matching topology keys equals or greater than minDomains,
@@ -37993,7 +39870,7 @@ it will violate MaxSkew.<br/>
         <td><b>nodeAffinityPolicy</b></td>
         <td>string</td>
         <td>
-          NodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
+          nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
 when calculating pod topology spread skew. Options are:
 - Honor: only nodes matching nodeAffinity/nodeSelector are included in the calculations.
 - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
@@ -38005,7 +39882,7 @@ If this value is nil, the behavior is equivalent to the Honor policy.<br/>
         <td><b>nodeTaintsPolicy</b></td>
         <td>string</td>
         <td>
-          NodeTaintsPolicy indicates how we will treat node taints when calculating
+          nodeTaintsPolicy indicates how we will treat node taints when calculating
 pod topology spread skew. Options are:
 - Honor: nodes without taints, along with tainted nodes for which the incoming pod
 has a toleration, are included.
@@ -38023,7 +39900,7 @@ If this value is nil, the behavior is equivalent to the Ignore policy.<br/>
 
 
 
-LabelSelector is used to find matching pods.
+labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.
 
@@ -38123,7 +40000,7 @@ the triple <key,value,effect> using the matching operator <operator>.
         <td><b>effect</b></td>
         <td>string</td>
         <td>
-          Effect indicates the taint effect to match. Empty means match all taint effects.
+          effect indicates the taint effect to match. Empty means match all taint effects.
 When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<br/>
         </td>
         <td>false</td>
@@ -38131,7 +40008,7 @@ When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.<b
         <td><b>key</b></td>
         <td>string</td>
         <td>
-          Key is the taint key that the toleration applies to. Empty means match all taint keys.
+          key is the taint key that the toleration applies to. Empty means match all taint keys.
 If the key is empty, operator must be Exists; this combination means to match all values and all keys.<br/>
         </td>
         <td>false</td>
@@ -38139,7 +40016,7 @@ If the key is empty, operator must be Exists; this combination means to match al
         <td><b>operator</b></td>
         <td>string</td>
         <td>
-          Operator represents a key's relationship to the value.
+          operator represents a key's relationship to the value.
 Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.
 Exists is equivalent to wildcard for value, so that a pod can
 tolerate all taints of a particular category.
@@ -38150,7 +40027,7 @@ Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComp
         <td><b>tolerationSeconds</b></td>
         <td>integer</td>
         <td>
-          TolerationSeconds represents the period of time the toleration (which must be
+          tolerationSeconds represents the period of time the toleration (which must be
 of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
 it is not set, which means tolerate the taint forever (do not evict). Zero and
 negative values will be treated as 0 (evict immediately) by the system.<br/>
@@ -38162,7 +40039,7 @@ negative values will be treated as 0 (evict immediately) by the system.<br/>
         <td><b>value</b></td>
         <td>string</td>
         <td>
-          Value is the taint value the toleration matches to.
+          value is the taint value the toleration matches to.
 If the operator is Exists, the value should be empty, otherwise just a regular string.<br/>
         </td>
         <td>false</td>
@@ -38190,7 +40067,7 @@ TopologySpreadConstraint specifies how to spread matching pods among the given t
         <td><b>maxSkew</b></td>
         <td>integer</td>
         <td>
-          MaxSkew describes the degree to which pods may be unevenly distributed.
+          maxSkew describes the degree to which pods may be unevenly distributed.
 When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted difference
 between the number of matching pods in the target topology and the global minimum.
 The global minimum is the minimum number of matching pods in an eligible domain
@@ -38215,7 +40092,7 @@ It's a required field. Default value is 1 and 0 is not allowed.<br/>
         <td><b>topologyKey</b></td>
         <td>string</td>
         <td>
-          TopologyKey is the key of node labels. Nodes that have a label with this key
+          topologyKey is the key of node labels. Nodes that have a label with this key
 and identical values are considered to be in the same topology.
 We consider each <key, value> as a "bucket", and try to put balanced number
 of pods into each bucket.
@@ -38231,7 +40108,7 @@ It's a required field.<br/>
         <td><b>whenUnsatisfiable</b></td>
         <td>string</td>
         <td>
-          WhenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
+          whenUnsatisfiable indicates how to deal with a pod if it doesn't satisfy
 the spread constraint.
 - DoNotSchedule (default) tells the scheduler not to schedule it.
 - ScheduleAnyway tells the scheduler to schedule the pod in any location,
@@ -38255,7 +40132,7 @@ It's a required field.<br/>
         <td><b><a href="#opentelemetrycollectorspectopologyspreadconstraintsindexlabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          LabelSelector is used to find matching pods.
+          labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.<br/>
         </td>
@@ -38264,7 +40141,7 @@ in their corresponding topology domain.<br/>
         <td><b>matchLabelKeys</b></td>
         <td>[]string</td>
         <td>
-          MatchLabelKeys is a set of pod label keys to select the pods over which
+          matchLabelKeys is a set of pod label keys to select the pods over which
 spreading will be calculated. The keys are used to lookup values from the
 incoming pod labels, those key-value labels are ANDed with labelSelector
 to select the group of existing pods over which spreading will be calculated
@@ -38280,7 +40157,7 @@ This is a beta field and requires the MatchLabelKeysInPodTopologySpread feature 
         <td><b>minDomains</b></td>
         <td>integer</td>
         <td>
-          MinDomains indicates a minimum number of eligible domains.
+          minDomains indicates a minimum number of eligible domains.
 When the number of eligible domains with matching topology keys is less than minDomains,
 Pod Topology Spread treats "global minimum" as 0, and then the calculation of Skew is performed.
 And when the number of eligible domains with matching topology keys equals or greater than minDomains,
@@ -38307,7 +40184,7 @@ it will violate MaxSkew.<br/>
         <td><b>nodeAffinityPolicy</b></td>
         <td>string</td>
         <td>
-          NodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
+          nodeAffinityPolicy indicates how we will treat Pod's nodeAffinity/nodeSelector
 when calculating pod topology spread skew. Options are:
 - Honor: only nodes matching nodeAffinity/nodeSelector are included in the calculations.
 - Ignore: nodeAffinity/nodeSelector are ignored. All nodes are included in the calculations.
@@ -38319,7 +40196,7 @@ If this value is nil, the behavior is equivalent to the Honor policy.<br/>
         <td><b>nodeTaintsPolicy</b></td>
         <td>string</td>
         <td>
-          NodeTaintsPolicy indicates how we will treat node taints when calculating
+          nodeTaintsPolicy indicates how we will treat node taints when calculating
 pod topology spread skew. Options are:
 - Honor: nodes without taints, along with tainted nodes for which the incoming pod
 has a toleration, are included.
@@ -38337,7 +40214,7 @@ If this value is nil, the behavior is equivalent to the Ignore policy.<br/>
 
 
 
-LabelSelector is used to find matching pods.
+labelSelector is used to find matching pods.
 Pods that match this label selector are counted to determine the number of pods
 in their corresponding topology domain.
 
@@ -38457,7 +40334,7 @@ More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-
         <td><b><a href="#opentelemetrycollectorspecvolumeclaimtemplatesindexmetadata-1">metadata</a></b></td>
         <td>object</td>
         <td>
-          Standard object's metadata.
+          metadata is the standard object metadata.
 More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata<br/>
         </td>
         <td>false</td>
@@ -38487,7 +40364,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persis
 
 
 
-Standard object's metadata.
+metadata is the standard object metadata.
 More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 
 <table>
@@ -38687,21 +40564,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -38745,21 +40622,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -38768,7 +40645,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -38801,7 +40678,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -38809,7 +40686,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -39006,7 +40883,8 @@ When unset, there is no VolumeAttributeClass applied to this PersistentVolumeCla
         <td>object</td>
         <td>
           healthStatus contains the latest controller-reported health information
-for the volume bound to this claim.<br/>
+for the volume bound to this claim.
+This is an alpha field and requires enabling the CSIVolumeHealth feature gate.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -39048,7 +40926,7 @@ PersistentVolumeClaimCondition contains details about state of pvc
         <td><b>status</b></td>
         <td>string</td>
         <td>
-          Status is the status of the condition.
+          status is the status of the condition.
 Can be True, False, Unknown.
 More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=state%20of%20pvc-,conditions.status,-(string)%2C%20required<br/>
         </td>
@@ -39057,7 +40935,7 @@ More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storag
         <td><b>type</b></td>
         <td>string</td>
         <td>
-          Type is the type of the condition.
+          type is the type of the condition.
 More info: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-claim-v1/#:~:text=set%20to%20%27ResizeStarted%27.-,PersistentVolumeClaimCondition,-contains%20details%20about<br/>
         </td>
         <td>true</td>
@@ -39106,6 +40984,7 @@ persistent volume is being resized.<br/>
 
 healthStatus contains the latest controller-reported health information
 for the volume bound to this claim.
+This is an alpha field and requires enabling the CSIVolumeHealth feature gate.
 
 <table>
     <thead>
@@ -39120,16 +40999,19 @@ for the volume bound to this claim.
         <td><b><a href="#opentelemetrycollectorspecvolumeclaimtemplatesindexstatushealthstatushealthconditionsindex-1">healthConditions</a></b></td>
         <td>[]object</td>
         <td>
-          conditions is the set of adverse conditions reported by
-the CSI controller plugin. An empty list means no adverse condition.
-At most 16 conditions may be reported.<br/>
+          healthConditions is the set of health conditions reported by
+a CSI plugin. At most 16 conditions may be reported.
+An empty list means the CSI driver either does not support volume health
+or has not reported it yet. If the driver supports volume health and the
+volume is healthy, a Healthy condition is reported.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>lastTransitionTime</b></td>
         <td>string</td>
         <td>
-          lastTransitionTime is when the current set of conditions first appeared.<br/>
+          lastTransitionTime is when the current set of (status, reason) pairs first appeared.
+lastTransitionTime remains unchanged when only message associated with healthConditions change.<br/>
           <br/>
             <i>Format</i>: date-time<br/>
         </td>
@@ -39143,7 +41025,8 @@ At most 16 conditions may be reported.<br/>
 
 
 
-VolumeHealthCondition represents an adverse health condition reported for a volume.
+VolumeHealthCondition represents a health condition reported for a volume.
+Both pod and PVC reuse this type to report volume health in their status fields.
 
 <table>
     <thead>
@@ -39168,12 +41051,23 @@ Maximum permitted length of a reason is 256 bytes.<br/>
         <td>enum</td>
         <td>
           status is the machine-parseable health category.
-Possible values:
+Possible values are:
+- "Unknown": the driver reported an unknown health status, or a status Kubernetes does not recognize. The volume must not be considered healthy.
 - "Inaccessible": the volume cannot be accessed.
 - "DataLoss": data loss has been detected on the volume.
-- "Degraded": the volume is functioning with reduced capability.<br/>
+- "Degraded": the volume is functioning with reduced capability.
+- "Healthy": the volume is healthy.
+
+This field allows additional enum values to be added to VolumeHealthStatusType via CSI spec change.
+A future version of a CSI driver may emit health conditions that Kubernetes components are not aware of.
+
+A writer which does not know how to handle incoming new VolumeHealthStatusType may classify the status
+as unknown.
+
+A reader which does not know how to handle new VolumeHealthStatusType MUST only use it for health reporting
+purposes.<br/>
           <br/>
-            <i>Enum</i>: DataLoss, Degraded, Inaccessible<br/>
+            <i>Enum</i>: DataLoss, Degraded, Healthy, Inaccessible, Unknown<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -39220,7 +41114,7 @@ When this is unset, there is no ModifyVolume operation being attempted.
 	  resolve the error, a valid VolumeAttributesClass needs to be specified.
 Note: New statuses can be added in the future. Consumers should check for unknown statuses and fail appropriately.<br/>
         </td>
-        <td>true</td>
+        <td>false</td>
       </tr><tr>
         <td><b>targetVolumeAttributesClassName</b></td>
         <td>string</td>
@@ -39252,14 +41146,14 @@ VolumeMount describes a mounting of a Volume within a container.
         <td><b>mountPath</b></td>
         <td>string</td>
         <td>
-          Path within the container at which the volume should be mounted.<br/>
+          mountPath is the path within the container at which the volume should be mounted.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          This must match the Name of a Volume.<br/>
+          name must match the Name of a Volume.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -39290,7 +41184,7 @@ When RecursiveReadOnly is set to IfPossible or to Enabled, MountPropagation must
         <td><b>readOnly</b></td>
         <td>boolean</td>
         <td>
-          Mounted read-only if true, read-write otherwise (false or unspecified).
+          readOnly mounted read-only if true, read-write otherwise (false or unspecified).
 Defaults to false.<br/>
         </td>
         <td>false</td>
@@ -39298,7 +41192,7 @@ Defaults to false.<br/>
         <td><b>recursiveReadOnly</b></td>
         <td>string</td>
         <td>
-          RecursiveReadOnly specifies whether read-only mounts should be handled
+          recursiveReadOnly specifies whether read-only mounts should be handled
 recursively.
 
 If ReadOnly is false, this field has no meaning and must be unspecified.
@@ -39320,7 +41214,7 @@ If this field is not specified, it is treated as an equivalent of Disabled.<br/>
         <td><b>subPath</b></td>
         <td>string</td>
         <td>
-          Path within the volume from which the container's volume should be mounted.
+          subPath is the path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).<br/>
         </td>
         <td>false</td>
@@ -39328,7 +41222,7 @@ Defaults to "" (volume's root).<br/>
         <td><b>subPathExpr</b></td>
         <td>string</td>
         <td>
-          Expanded path within the volume from which the container's volume should be mounted.
+          subPathExpr is the expanded path within the volume from which the container's volume should be mounted.
 Behaves similarly to SubPath but environment variable references $(VAR_NAME) are expanded using the container's environment.
 Defaults to "" (volume's root).
 SubPathExpr and SubPath are mutually exclusive.<br/>
@@ -39369,6 +41263,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
         <td>
           awsElasticBlockStore represents an AWS Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore<br/>
@@ -39379,6 +41274,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockst
         <td>object</td>
         <td>
           azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+
 Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 are redirected to the disk.csi.azure.com CSI driver.<br/>
         </td>
@@ -39388,6 +41284,7 @@ are redirected to the disk.csi.azure.com CSI driver.<br/>
         <td>object</td>
         <td>
           azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+
 Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 are redirected to the file.csi.azure.com CSI driver.<br/>
         </td>
@@ -39396,7 +41293,8 @@ are redirected to the file.csi.azure.com CSI driver.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexcephfs-1">cephfs</a></b></td>
         <td>object</td>
         <td>
-          cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+          cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+
 Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39405,6 +41303,7 @@ Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer suppor
         <td>object</td>
         <td>
           cinder represents a cinder volume attached and mounted on kubelets host machine.
+
 Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 are redirected to the cinder.csi.openstack.org CSI driver.
 More info: https://examples.k8s.io/mysql-cinder-pd/README.md<br/>
@@ -39482,6 +41381,7 @@ persistent volumes at the same time.<br/>
         <td>
           flexVolume represents a generic volume resource that is
 provisioned/attached using an exec based plugin.
+
 Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.<br/>
         </td>
         <td>false</td>
@@ -39490,6 +41390,7 @@ Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.<br/>
         <td>object</td>
         <td>
           flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+
 Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39499,6 +41400,7 @@ Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supp
         <td>
           gcePersistentDisk represents a GCE Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk<br/>
@@ -39509,6 +41411,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
         <td>object</td>
         <td>
           gitRepo represents a git repository at a particular revision.
+
 Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 into the Pod's container.<br/>
@@ -39519,6 +41422,7 @@ into the Pod's container.<br/>
         <td>object</td>
         <td>
           glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+
 Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39569,7 +41473,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexpersistentvolumeclaim-1">persistentVolumeClaim</a></b></td>
         <td>object</td>
         <td>
-          persistentVolumeClaimVolumeSource represents a reference to a
+          persistentVolumeClaim represents a reference to a
 PersistentVolumeClaim in the same namespace.
 More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims<br/>
         </td>
@@ -39579,6 +41483,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persis
         <td>object</td>
         <td>
           photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+
 Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39587,6 +41492,7 @@ Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentD
         <td>object</td>
         <td>
           portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+
 Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 are redirected to the pxd.portworx.com CSI driver.<br/>
         </td>
@@ -39603,6 +41509,7 @@ are redirected to the pxd.portworx.com CSI driver.<br/>
         <td>object</td>
         <td>
           quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+
 Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39611,6 +41518,7 @@ Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supp
         <td>object</td>
         <td>
           rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+
 Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39619,6 +41527,7 @@ Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.<b
         <td>object</td>
         <td>
           scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+
 Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39634,7 +41543,8 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#secret<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexstorageos-1">storageos</a></b></td>
         <td>object</td>
         <td>
-          storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+          storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+
 Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.<br/>
         </td>
         <td>false</td>
@@ -39643,6 +41553,7 @@ Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer 
         <td>object</td>
         <td>
           vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+
 Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 are redirected to the csi.vsphere.vmware.com CSI driver.<br/>
         </td>
@@ -39658,6 +41569,7 @@ are redirected to the csi.vsphere.vmware.com CSI driver.<br/>
 
 awsElasticBlockStore represents an AWS Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: AWSElasticBlockStore is deprecated. All operations for the in-tree
 awsElasticBlockStore type are redirected to the ebs.csi.aws.com CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockstore
@@ -39719,6 +41631,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#awselasticblockst
 
 
 azureDisk represents an Azure Data Disk mount on the host and bind mount to the pod.
+
 Deprecated: AzureDisk is deprecated. All operations for the in-tree azureDisk type
 are redirected to the disk.csi.azure.com CSI driver.
 
@@ -39790,6 +41703,7 @@ the ReadOnly setting in VolumeMounts.<br/>
 
 
 azureFile represents an Azure File Service mount on the host and bind mount to the pod.
+
 Deprecated: AzureFile is deprecated. All operations for the in-tree azureFile type
 are redirected to the file.csi.azure.com CSI driver.
 
@@ -39833,7 +41747,8 @@ the ReadOnly setting in VolumeMounts.<br/>
 
 
 
-cephFS represents a Ceph FS mount on the host that shares a pod's lifetime.
+cephfs represents a Ceph FS mount on the host that shares a pod's lifetime.
+
 Deprecated: CephFS is deprecated and the in-tree cephfs type is no longer supported.
 
 <table>
@@ -39918,7 +41833,7 @@ More info: https://examples.k8s.io/volumes/cephfs/README.md#how-to-use-it
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -39937,6 +41852,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 cinder represents a cinder volume attached and mounted on kubelets host machine.
+
 Deprecated: Cinder is deprecated. All operations for the in-tree cinder type
 are redirected to the cinder.csi.openstack.org CSI driver.
 More info: https://examples.k8s.io/mysql-cinder-pd/README.md
@@ -40010,7 +41926,7 @@ to OpenStack.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -40060,7 +41976,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -40082,7 +41998,7 @@ relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -40155,7 +42071,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -40252,7 +42168,7 @@ secret object contains more than one secret, all secret references are passed.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -40285,7 +42201,7 @@ downwardAPI represents downward API about the pod that should populate this volu
         <td><b>defaultMode</b></td>
         <td>integer</td>
         <td>
-          Optional: mode bits to use on created files by default. Must be a
+          defaultMode is mode bits to use on created files by default. Must be a
 Optional: mode bits used to set permissions on created files by default.
 Must be an octal value between 0000 and 0777 or a decimal value between 0 and 511.
 YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
@@ -40303,7 +42219,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -40312,7 +42228,7 @@ The defaultUser field is only used as a fallback when the item-level user field 
         <td><b><a href="#opentelemetrycollectorspecvolumesindexdownwardapiitemsindex-1">items</a></b></td>
         <td>[]object</td>
         <td>
-          Items is a list of downward API volume file<br/>
+          items is a list of downward API volume file<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -40339,21 +42255,21 @@ DownwardAPIVolumeFile represents information to create the file containing the p
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
+          path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexdownwardapiitemsindexfieldref-1">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.<br/>
+          fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>mode</b></td>
         <td>integer</td>
         <td>
-          Optional: mode bits used to set permissions on this file, must be an octal value
+          mode is optional: mode bits used to set permissions on this file, must be an octal value
 between 0000 and 0777 or a decimal value between 0 and 511.
 YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
 If not specified, the volume defaultMode will be used.
@@ -40367,7 +42283,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexdownwardapiitemsindexresourcefieldref-1">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -40377,7 +42293,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -40391,7 +42307,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.
+fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
 
 <table>
     <thead>
@@ -40406,14 +42322,14 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -40425,7 +42341,7 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.
 
 <table>
@@ -40441,21 +42357,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -40564,7 +42481,7 @@ persistent volumes at the same time.
         <td><b><a href="#opentelemetrycollectorspecvolumesindexephemeralvolumeclaimtemplate-1">volumeClaimTemplate</a></b></td>
         <td>object</td>
         <td>
-          Will be used to create a stand-alone PVC to provision the volume.
+          volumeClaimTemplate will be used to create a stand-alone PVC to provision the volume.
 The pod in which this EphemeralVolumeSource is embedded will be the
 owner of the PVC, i.e. the PVC will be deleted together with the
 pod.  The name of the PVC will be `<pod name>-<volume name>` where
@@ -40586,7 +42503,7 @@ to the PVC after it has been created.
 
 Required, must not be nil.<br/>
         </td>
-        <td>false</td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -40596,7 +42513,7 @@ Required, must not be nil.<br/>
 
 
 
-Will be used to create a stand-alone PVC to provision the volume.
+volumeClaimTemplate will be used to create a stand-alone PVC to provision the volume.
 The pod in which this EphemeralVolumeSource is embedded will be the
 owner of the PVC, i.e. the PVC will be deleted together with the
 pod.  The name of the PVC will be `<pod name>-<volume name>` where
@@ -40631,7 +42548,7 @@ Required, must not be nil.
         <td><b><a href="#opentelemetrycollectorspecvolumesindexephemeralvolumeclaimtemplatespec-1">spec</a></b></td>
         <td>object</td>
         <td>
-          The specification for the PersistentVolumeClaim. The entire content is
+          spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.<br/>
@@ -40641,7 +42558,7 @@ are also valid here.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexephemeralvolumeclaimtemplatemetadata-1">metadata</a></b></td>
         <td>object</td>
         <td>
-          May contain labels and annotations that will be copied into the PVC
+          metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.<br/>
         </td>
@@ -40655,7 +42572,7 @@ validation.<br/>
 
 
 
-The specification for the PersistentVolumeClaim. The entire content is
+spec is the specification for the PersistentVolumeClaim. The entire content is
 copied unchanged into the PVC that gets created from this
 template. The same fields as in a PersistentVolumeClaim
 are also valid here.
@@ -40801,21 +42718,21 @@ If the namespace is specified, then dataSourceRef will not be copied to dataSour
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -40859,21 +42776,21 @@ There are three important differences between dataSource and dataSourceRef:
         <td><b>kind</b></td>
         <td>string</td>
         <td>
-          Kind is the type of resource being referenced<br/>
+          kind is the type of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name is the name of resource being referenced<br/>
+          name is the name of resource being referenced<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiGroup</b></td>
         <td>string</td>
         <td>
-          APIGroup is the group for the resource being referenced.
+          apiGroup is the group for the resource being referenced.
 If APIGroup is not specified, the specified Kind must be in the core API group.
 For any other third-party types, APIGroup is required.<br/>
         </td>
@@ -40882,7 +42799,7 @@ For any other third-party types, APIGroup is required.<br/>
         <td><b>namespace</b></td>
         <td>string</td>
         <td>
-          Namespace is the namespace of resource being referenced
+          namespace is the namespace of resource being referenced
 Note that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.
 (Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.<br/>
         </td>
@@ -40915,7 +42832,7 @@ More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resour
         <td><b>limits</b></td>
         <td>map[string]int or string</td>
         <td>
-          Limits describes the maximum amount of compute resources allowed.
+          limits describes the maximum amount of compute resources allowed.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
         </td>
         <td>false</td>
@@ -40923,7 +42840,7 @@ More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-co
         <td><b>requests</b></td>
         <td>map[string]int or string</td>
         <td>
-          Requests describes the minimum amount of compute resources required.
+          requests describes the minimum amount of compute resources required.
 If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
 otherwise to an implementation-defined value. Requests cannot exceed Limits.
 More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/<br/>
@@ -41020,7 +42937,7 @@ merge patch.<br/>
 
 
 
-May contain labels and annotations that will be copied into the PVC
+metadata may contain labels and annotations that will be copied into the PVC
 when creating it. No other fields are allowed and will be rejected during
 validation.
 
@@ -41140,6 +43057,7 @@ Either wwids or combination of targetWWNs and lun must be set, but not both simu
 
 flexVolume represents a generic volume resource that is
 provisioned/attached using an exec based plugin.
+
 Deprecated: FlexVolume is deprecated. Consider using a CSIDriver instead.
 
 <table>
@@ -41221,7 +43139,7 @@ scripts.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -41240,6 +43158,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 flocker represents a Flocker volume attached to a kubelet's host machine. This depends on the Flocker control service being running.
+
 Deprecated: Flocker is deprecated and the in-tree flocker type is no longer supported.
 
 <table>
@@ -41277,6 +43196,7 @@ should be considered as deprecated<br/>
 
 gcePersistentDisk represents a GCE Disk resource that is attached to a
 kubelet's host machine and then exposed to the pod.
+
 Deprecated: GCEPersistentDisk is deprecated. All operations for the in-tree
 gcePersistentDisk type are redirected to the pd.csi.storage.gke.io CSI driver.
 More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
@@ -41340,6 +43260,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#gcepersistentdisk
 
 
 gitRepo represents a git repository at a particular revision.
+
 Deprecated: GitRepo is deprecated. To provision a container with a git repo, mount an
 EmptyDir into an InitContainer that clones the repo using git, then mount the EmptyDir
 into the Pod's container.
@@ -41387,6 +43308,7 @@ the subdirectory with the given name.<br/>
 
 
 glusterfs represents a Glusterfs mount on the host that shares a pod's lifetime.
+
 Deprecated: Glusterfs is deprecated and the in-tree glusterfs type is no longer supported.
 
 <table>
@@ -41496,7 +43418,7 @@ A failure to resolve or pull the image during pod startup will block containers 
         <td><b>pullPolicy</b></td>
         <td>string</td>
         <td>
-          Policy for pulling OCI objects. Possible values are:
+          pullPolicy is the policy for pulling OCI objects. Possible values are:
 Always: the kubelet always attempts to pull the reference. Container creation will fail If the pull fails.
 Never: the kubelet never pulls the reference and only uses a local image or artifact. Container creation will fail if the reference isn't present.
 IfNotPresent: the kubelet pulls if the reference isn't already present on disk. Container creation will fail if the reference isn't present and the pull fails.
@@ -41507,7 +43429,7 @@ Defaults to Always if :latest tag is specified, or IfNotPresent otherwise.<br/>
         <td><b>reference</b></td>
         <td>string</td>
         <td>
-          Required: Image or artifact reference to be used.
+          reference is required: Image or artifact reference to be used.
 Behaves in the same way as pod.spec.containers[*].image.
 Pull secrets will be assembled in the same way as for the container image by looking up node credentials, SA image pull secrets, and pod spec image pull secrets.
 More info: https://kubernetes.io/docs/concepts/containers/images
@@ -41542,15 +43464,6 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes/#iscsi
         <td>string</td>
         <td>
           iqn is the target iSCSI Qualified Name.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
-        <td><b>lun</b></td>
-        <td>integer</td>
-        <td>
-          lun represents iSCSI Target Lun number.<br/>
-          <br/>
-            <i>Format</i>: int32<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -41605,6 +43518,15 @@ Defaults to 'default' (tcp).<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>lun</b></td>
+        <td>integer</td>
+        <td>
+          lun represents iSCSI Target Lun number.<br/>
+          <br/>
+            <i>Format</i>: int32<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>portals</b></td>
         <td>[]string</td>
         <td>
@@ -41651,7 +43573,7 @@ secretRef is the CHAP Secret for iSCSI target and initiator authentication
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -41715,7 +43637,7 @@ More info: https://kubernetes.io/docs/concepts/storage/volumes#nfs<br/>
 
 
 
-persistentVolumeClaimVolumeSource represents a reference to a
+persistentVolumeClaim represents a reference to a
 PersistentVolumeClaim in the same namespace.
 More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
 
@@ -41754,6 +43676,7 @@ Default false.<br/>
 
 
 photonPersistentDisk represents a PhotonController persistent disk attached and mounted on kubelets host machine.
+
 Deprecated: PhotonPersistentDisk is deprecated and the in-tree photonPersistentDisk type is no longer supported.
 
 <table>
@@ -41791,6 +43714,7 @@ Ex. "ext4", "xfs", "ntfs". Implicitly inferred to be "ext4" if unspecified.<br/>
 
 
 portworxVolume represents a portworx volume attached and mounted on kubelets host machine.
+
 Deprecated: PortworxVolume is deprecated. All operations for the in-tree portworxVolume type
 are redirected to the pxd.portworx.com CSI driver.
 
@@ -41814,7 +43738,7 @@ are redirected to the pxd.portworx.com CSI driver.
         <td><b>fsType</b></td>
         <td>string</td>
         <td>
-          fSType represents the filesystem type to mount
+          fsType represents the filesystem type to mount
 Must be a filesystem type supported by the host operating system.
 Ex. "ext4", "xfs". Implicitly inferred to be "ext4" if unspecified.<br/>
         </td>
@@ -41867,7 +43791,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -41905,7 +43829,7 @@ Exactly one of these fields must be set.
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexclustertrustbundle-1">clusterTrustBundle</a></b></td>
         <td>object</td>
         <td>
-          ClusterTrustBundle allows a pod to access the `.spec.trustBundle` field
+          clusterTrustBundle allows a pod to access the `.spec.trustBundle` field
 of ClusterTrustBundle objects in an auto-updating file.
 
 Alpha, gated by the ClusterTrustBundleProjection feature gate.
@@ -41938,7 +43862,7 @@ may change the order over time.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexpodcertificate-1">podCertificate</a></b></td>
         <td>object</td>
         <td>
-          Projects an auto-rotating credential bundle (private key and certificate
+          podCertificate projects an auto-rotating credential bundle (private key and certificate
 chain) that the pod can use either as a TLS client or server.
 
 Kubelet generates a private key and uses it to send a
@@ -41988,7 +43912,7 @@ can read it atomically.<br/>
 
 
 
-ClusterTrustBundle allows a pod to access the `.spec.trustBundle` field
+clusterTrustBundle allows a pod to access the `.spec.trustBundle` field
 of ClusterTrustBundle objects in an auto-updating file.
 
 Alpha, gated by the ClusterTrustBundleProjection feature gate.
@@ -42015,14 +43939,14 @@ may change the order over time.
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Relative path from the volume root to write the bundle.<br/>
+          path is the relative path from the volume root to write the bundle.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexclustertrustbundlelabelselector-1">labelSelector</a></b></td>
         <td>object</td>
         <td>
-          Select all ClusterTrustBundles that match this label selector.  Only has
+          labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
 effect if signerName is set.  Mutually-exclusive with name.  If unset,
 interpreted as "match nothing".  If set but empty, interpreted as "match
 everything".<br/>
@@ -42032,7 +43956,7 @@ everything".<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Select a single ClusterTrustBundle by object name.  Mutually-exclusive
+          name selects a single ClusterTrustBundle by object name.  Mutually-exclusive
 with signerName and labelSelector.<br/>
         </td>
         <td>false</td>
@@ -42040,7 +43964,7 @@ with signerName and labelSelector.<br/>
         <td><b>optional</b></td>
         <td>boolean</td>
         <td>
-          If true, don't block pod startup if the referenced ClusterTrustBundle(s)
+          optional indicates that if true, don't block pod startup if the referenced ClusterTrustBundle(s)
 aren't available.  If using name, then the named ClusterTrustBundle is
 allowed not to exist.  If using signerName, then the combination of
 signerName and labelSelector is allowed to match zero
@@ -42051,7 +43975,7 @@ ClusterTrustBundles.<br/>
         <td><b>signerName</b></td>
         <td>string</td>
         <td>
-          Select all ClusterTrustBundles that match this signer name.
+          signerName selects all ClusterTrustBundles that match this signer name.
 Mutually-exclusive with name.  The contents of all selected
 ClusterTrustBundles will be unified and deduplicated.<br/>
         </td>
@@ -42062,7 +43986,7 @@ ClusterTrustBundles will be unified and deduplicated.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -42076,7 +44000,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-Select all ClusterTrustBundles that match this label selector.  Only has
+labelSelector selects all ClusterTrustBundles that match this label selector.  Only has
 effect if signerName is set.  Mutually-exclusive with name.  If unset,
 interpreted as "match nothing".  If set but empty, interpreted as "match
 everything".
@@ -42189,7 +44113,7 @@ relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -42262,7 +44186,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -42291,7 +44215,7 @@ downwardAPI information about the downwardAPI data to project
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexdownwardapiitemsindex-1">items</a></b></td>
         <td>[]object</td>
         <td>
-          Items is a list of DownwardAPIVolume file<br/>
+          items is a list of DownwardAPIVolume file<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -42318,21 +44242,21 @@ DownwardAPIVolumeFile represents information to create the file containing the p
         <td><b>path</b></td>
         <td>string</td>
         <td>
-          Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
+          path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexdownwardapiitemsindexfieldref-1">fieldRef</a></b></td>
         <td>object</td>
         <td>
-          Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.<br/>
+          fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>mode</b></td>
         <td>integer</td>
         <td>
-          Optional: mode bits used to set permissions on this file, must be an octal value
+          mode is optional: mode bits used to set permissions on this file, must be an octal value
 between 0000 and 0777 or a decimal value between 0 and 511.
 YAML accepts both octal and decimal values, JSON requires decimal values for mode bits.
 If not specified, the volume defaultMode will be used.
@@ -42346,7 +44270,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td><b><a href="#opentelemetrycollectorspecvolumesindexprojectedsourcesindexdownwardapiitemsindexresourcefieldref-1">resourceFieldRef</a></b></td>
         <td>object</td>
         <td>
-          Selects a resource of the container: only resources limits and requests
+          resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.<br/>
         </td>
         <td>false</td>
@@ -42356,7 +44280,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -42370,7 +44294,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-Required: Selects a field of the pod: only annotations, labels, name, namespace and uid are supported.
+fieldRef selects a field of the pod: only annotations, labels, name, namespace and uid are supported. Required.
 
 <table>
     <thead>
@@ -42385,14 +44309,14 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
         <td><b>fieldPath</b></td>
         <td>string</td>
         <td>
-          Path of the field to select in the specified API version.<br/>
+          fieldPath is the path of the field to select in the specified API version.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>apiVersion</b></td>
         <td>string</td>
         <td>
-          Version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
+          apiVersion is the version of the schema the FieldPath is written in terms of, defaults to "v1".<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -42404,7 +44328,7 @@ Required: Selects a field of the pod: only annotations, labels, name, namespace 
 
 
 
-Selects a resource of the container: only resources limits and requests
+resourceFieldRef selects a resource of the container: only resources limits and requests
 (limits.cpu, limits.memory, requests.cpu and requests.memory) are currently supported.
 
 <table>
@@ -42420,21 +44344,22 @@ Selects a resource of the container: only resources limits and requests
         <td><b>resource</b></td>
         <td>string</td>
         <td>
-          Required: resource to select<br/>
+          resource is the resource to select<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>containerName</b></td>
         <td>string</td>
         <td>
-          Container name: required for volumes, optional for env vars<br/>
+          containerName is the name of the container: required for volumes, optional for env vars<br/>
         </td>
         <td>false</td>
       </tr><tr>
         <td><b>divisor</b></td>
         <td>int or string</td>
         <td>
-          Specifies the output format of the exposed resources, defaults to "1"<br/>
+          divisor optionally indicates how the resource from the container should be scaled.
+If unset or 0, the resource is not scaled (divisor is treated as 1).<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -42446,7 +44371,7 @@ Selects a resource of the container: only resources limits and requests
 
 
 
-Projects an auto-rotating credential bundle (private key and certificate
+podCertificate projects an auto-rotating credential bundle (private key and certificate
 chain) that the pod can use either as a TLS client or server.
 
 Kubelet generates a private key and uses it to send a
@@ -42485,24 +44410,26 @@ can read it atomically.
         <td><b>keyType</b></td>
         <td>string</td>
         <td>
-          The type of keypair Kubelet will generate for the pod.
+          keyType is the type of keypair Kubelet will generate for the pod.
 
 Valid values are "RSA3072", "RSA4096", "ECDSAP256", "ECDSAP384",
-"ECDSAP521", and "ED25519".<br/>
+"ECDSAP521", "ED25519", "MLDSA44", "MLDSA65", and "MLDSA87".
+
+MLDSA key types are only allowed when the PodCertificateMLDSA feature gate is enabled.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>signerName</b></td>
         <td>string</td>
         <td>
-          Kubelet's generated CSRs will be addressed to this signer.<br/>
+          signerName is the name of the signer. Kubelet's generated CSRs will be addressed to this signer.<br/>
         </td>
         <td>true</td>
       </tr><tr>
         <td><b>certificateChainPath</b></td>
         <td>string</td>
         <td>
-          Write the certificate chain at this path in the projected volume.
+          certificateChainPath is the path to write the certificate chain at this path in the projected volume.
 
 Most applications should use credentialBundlePath.  When using keyPath
 and certificateChainPath, your application needs to check that the key
@@ -42514,7 +44441,7 @@ files mid-rotation.<br/>
         <td><b>credentialBundlePath</b></td>
         <td>string</td>
         <td>
-          Write the credential bundle at this path in the projected volume.
+          credentialBundlePath is the path to write the credential bundle at in the projected volume.
 
 The credential bundle is a single file that contains multiple PEM blocks.
 The first PEM block is a PRIVATE KEY block, containing a PKCS#8 private
@@ -42533,7 +44460,7 @@ additionally check that the leaf certificate was issued to the key.<br/>
         <td><b>keyPath</b></td>
         <td>string</td>
         <td>
-          Write the key at this path in the projected volume.
+          keyPath is the path to write the key at in the projected volume.
 
 Most applications should use credentialBundlePath.  When using keyPath
 and certificateChainPath, your application needs to check that the key
@@ -42570,7 +44497,7 @@ longer than 24 hours.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -42631,7 +44558,7 @@ relative and may not contain the '..' path or start with '..'.<br/>
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -42704,7 +44631,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -42767,7 +44694,7 @@ and must be at least 10 minutes.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -42782,6 +44709,7 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 quobyte represents a Quobyte mount on the host that shares a pod's lifetime.
+
 Deprecated: Quobyte is deprecated and the in-tree quobyte type is no longer supported.
 
 <table>
@@ -42851,6 +44779,7 @@ Defaults to serivceaccount user<br/>
 
 
 rbd represents a Rados Block Device mount on the host that shares a pod's lifetime.
+
 Deprecated: RBD is deprecated and the in-tree rbd type is no longer supported.
 
 <table>
@@ -42967,7 +44896,7 @@ More info: https://examples.k8s.io/volumes/rbd/README.md#how-to-use-it
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -42986,6 +44915,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 scaleIO represents a ScaleIO persistent volume attached and mounted on Kubernetes nodes.
+
 Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supported.
 
 <table>
@@ -43005,18 +44935,18 @@ Deprecated: ScaleIO is deprecated and the in-tree scaleIO type is no longer supp
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b><a href="#opentelemetrycollectorspecvolumesindexscaleiosecretref-1">secretRef</a></b></td>
-        <td>object</td>
-        <td>
-          secretRef references to the secret for ScaleIO user and other
-sensitive information. If this is not provided, Login operation will fail.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
         <td><b>system</b></td>
         <td>string</td>
         <td>
           system is the name of the storage system as configured in ScaleIO.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>volumeName</b></td>
+        <td>string</td>
+        <td>
+          volumeName is the name of a volume already created in the ScaleIO system
+that is associated with this volume source.<br/>
         </td>
         <td>true</td>
       </tr><tr>
@@ -43047,6 +44977,14 @@ the ReadOnly setting in VolumeMounts.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#opentelemetrycollectorspecvolumesindexscaleiosecretref-1">secretRef</a></b></td>
+        <td>object</td>
+        <td>
+          secretRef references to the secret for ScaleIO user and other
+sensitive information. If this is not provided, Login operation will fail.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>sslEnabled</b></td>
         <td>boolean</td>
         <td>
@@ -43068,14 +45006,6 @@ Default is ThinProvisioned.<br/>
         <td>string</td>
         <td>
           storagePool is the ScaleIO Storage Pool associated with the protection domain.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b>volumeName</b></td>
-        <td>string</td>
-        <td>
-          volumeName is the name of a volume already created in the ScaleIO system
-that is associated with this volume source.<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -43103,7 +45033,7 @@ sensitive information. If this is not provided, Login operation will fail.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -43154,7 +45084,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           defaultUser is Optional: The owner UID of the created files by default.
 The defaultUser field is only used as a fallback when the item-level user field is unset.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -43244,7 +45174,7 @@ mode, like fsGroup, and the result can be other mode bits set.<br/>
         <td>
           user is Optional: The owner UID of the created file.
 If specified, the item-level user field takes precedence over defaultUser.
-(Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
+(Beta) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.<br/>
           <br/>
             <i>Format</i>: int64<br/>
         </td>
@@ -43258,7 +45188,8 @@ If specified, the item-level user field takes precedence over defaultUser.
 
 
 
-storageOS represents a StorageOS volume attached and mounted on Kubernetes nodes.
+storageos represents a StorageOS volume attached and mounted on Kubernetes nodes.
+
 Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer supported.
 
 <table>
@@ -43271,6 +45202,14 @@ Deprecated: StorageOS is deprecated and the in-tree storageos type is no longer 
         </tr>
     </thead>
     <tbody><tr>
+        <td><b>volumeName</b></td>
+        <td>string</td>
+        <td>
+          volumeName is the human-readable name of the StorageOS volume.  Volume
+names are only unique within a namespace.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
         <td><b>fsType</b></td>
         <td>string</td>
         <td>
@@ -43293,14 +45232,6 @@ the ReadOnly setting in VolumeMounts.<br/>
         <td>
           secretRef specifies the secret to use for obtaining the StorageOS API
 credentials.  If not specified, default values will be attempted.<br/>
-        </td>
-        <td>false</td>
-      </tr><tr>
-        <td><b>volumeName</b></td>
-        <td>string</td>
-        <td>
-          volumeName is the human-readable name of the StorageOS volume.  Volume
-names are only unique within a namespace.<br/>
         </td>
         <td>false</td>
       </tr><tr>
@@ -43340,7 +45271,7 @@ credentials.  If not specified, default values will be attempted.
         <td><b>name</b></td>
         <td>string</td>
         <td>
-          Name of the referent.
+          name of the referent.
 This field is effectively required, but due to backwards compatibility is
 allowed to be empty. Instances of this type with an empty value here are
 almost certainly wrong.
@@ -43359,6 +45290,7 @@ More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/nam
 
 
 vsphereVolume represents a vSphere volume attached and mounted on kubelets host machine.
+
 Deprecated: VsphereVolume is deprecated. All operations for the in-tree vsphereVolume type
 are redirected to the csi.vsphere.vmware.com CSI driver.
 
@@ -43489,14 +45421,6 @@ This should be when the underlying condition changed.  If that is not known, the
         </td>
         <td>true</td>
       </tr><tr>
-        <td><b>message</b></td>
-        <td>string</td>
-        <td>
-          message is a human readable message indicating details about the transition.
-This may be an empty string.<br/>
-        </td>
-        <td>true</td>
-      </tr><tr>
         <td><b>reason</b></td>
         <td>string</td>
         <td>
@@ -43523,6 +45447,16 @@ This field may not be empty.<br/>
           type of condition in CamelCase or in foo.example.com/CamelCase.<br/>
         </td>
         <td>true</td>
+      </tr><tr>
+        <td><b>message</b></td>
+        <td>string</td>
+        <td>
+          message is a human readable message indicating details about the transition.
+This may be an empty string.<br/>
+          <br/>
+            <i>Default</i>: <br/>
+        </td>
+        <td>false</td>
       </tr><tr>
         <td><b>observedGeneration</b></td>
         <td>integer</td>
